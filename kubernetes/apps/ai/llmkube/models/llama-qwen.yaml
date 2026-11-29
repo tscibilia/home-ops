@@ -45,7 +45,7 @@ metadata:
 spec:
   modelRef: llama-qwen
   runtime: llamacpp
-  image: ghcr.io/ggml-org/llama.cpp:server-cuda-b12826@sha256:a328222479b6f95db0ffc1a3c2410d0f9cfaf86303b0966beb3e0a29daad5e9c
+  image: ghcr.io/ggml-org/llama.cpp:server-cuda-b12843@sha256:c4077ed0aa6ac77c36651245188580cd39e28a6389c538431c8bcb4008871396
   rolloutPolicy:
     waitForIdle: true
     idleTimeoutSeconds: 3600
