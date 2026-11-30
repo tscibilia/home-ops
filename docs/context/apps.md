@@ -7,7 +7,7 @@
 - **Component flags listed here:** Each app's entry notes which app components it uses (kopiur, cnpg, zeroscaler, auth). Check before assuming.
 - **App components go in ks.yaml:** The four per-app components (`auth`, `cnpg`, `kopiur/backup`, `zeroscaler`) live in `spec.components` of the Flux Kustomization (`ks.yaml`), never in the app's `kustomization.yaml`.
 - **Namespace components are not listed here:** `alerts`, `secrets` and `kopiur/secret` are declared once per namespace in `kubernetes/apps/{ns}/kustomization.yaml` and apply to every app in it. The `[flags]` below track app components only — see `components.md`.
-- **`[auth]` vs `[oidc]`:** `[auth]` = the `components/auth` component (tinyauth forward auth). `[oidc]` = a `PocketIDOIDCClient` CR in the app dir (native OIDC, no component). They are alternatives, not companions — see `networking.md`.
+- **`[auth]` vs `[oidc]`:** `[auth]` = the `components/auth` component (tinyauth forward auth). `[oidc]` = a `PocketIDOIDCClient` CR in the app dir (native OIDC, no component). They are alternatives, not companions — see `security.md`.
 - **Forward-auth apps skip Gatus route monitoring:** Apps using the `auth` component sit behind a tinyauth redirect which breaks health checks. Route monitoring is disabled; service monitoring is enabled instead.
 - **Paseo worktrees get credentials by link:** `.mise.toml` expects `kubeconfig` and `talosconfig` at the checkout root. The `worktree.setup` hook in the tracked `paseo.json` links them from the project clone, falling back to `/etc/paseo`. A checkout without that hook entry reaches neither Kubernetes nor Talos.
 - **Paseo branch maintenance:** `/etc/paseo/prune-branches.sh` (from the `paseo-configmap`) fast-forwards each project's local default branch and deletes local branches already merged upstream; the `branch-maintenance` Paseo schedule runs it daily. It skips branches checked out in a worktree, branches with open PRs, and branch tips younger than 24 h.
@@ -56,7 +56,7 @@ Full list by namespace. The source of truth is `kubernetes/apps/`; the list belo
 - mailflow _(mail account syncer)_ [cnpg, oidc]
 - mealie _(recipes)_ [kopiur, cnpg, oidc]
 - obsidian-couchdb _(CouchDB for Obsidian LiveSync)_ [kopiur]
-- pairdrop _(airdrop alternative)_
+- pairdrop _(airdrop alternative)_ [auth]
 - radicale _(CalDAV/CardDAV)_ [kopiur]
 - rustfs _(S3-compatible object store)_ [kopiur, oidc]
 - searxng _(metasearch engine)_

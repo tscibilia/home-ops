@@ -5,6 +5,8 @@ kind: Kustomization
 metadata:
   name: &app pairdrop
 spec:
+  components:
+    - ../../../../components/auth
   dependsOn:
     - name: secret-stores
       namespace: external-secrets

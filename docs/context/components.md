@@ -155,7 +155,9 @@ service:
             gatus.home-operations.com/enabled: "true"
 ```
 
-Use this **only** for apps that cannot do OIDC themselves. Apps with native OIDC get a `PocketIDOIDCClient` CR instead and no component — that path is not a component at all, and is documented in `networking.md`. Never apply both to one app. ([ADR-0014](../adr/0014-pocket-id-tinyauth-over-authentik.md))
+Use this **only** for apps that cannot do OIDC themselves. Apps with native OIDC get a `PocketIDOIDCClient` CR instead and no component — that path is not a component at all, and is documented in `security.md`. Never apply both to one app. ([ADR-0014](../adr/0014-pocket-id-tinyauth-over-authentik.md))
+
+**Register the app in tinyauth.** The component only attaches the `SecurityPolicy`; tinyauth must also allow the app. Add `TINYAUTH_APPS_<ID>_CONFIG_DOMAIN`, `TINYAUTH_APPS_<ID>_OAUTH_WHITELIST: /.*/`, and `TINYAUTH_APPS_<ID>_OAUTH_GROUPS` to the tinyauth HelmRelease. `ACLS_POLICY: deny` locks out any app without them. See `security.md`.
 
 ### zeroscaler — scale-to-zero via native HPA + prometheus-adapter
 

@@ -56,84 +56,19 @@ spec:
                 memory: 128M
               limits:
                 memory: 256M
-          coturn:
-            image:
-              repository: coturn/coturn
-              tag: 4.19.2@sha256:ccdbc51e6f072130b0fc9eebda21f8d026d0a25581746c52557e887818011a3f
-            securityContext:
-              allowPrivilegeEscalation: false
-              readOnlyRootFilesystem: true
-              runAsNonRoot: true
-              runAsUser: 65534
-              runAsGroup: 65534
-            env:
-              TURN_USER:
-                valueFrom:
-                  secretKeyRef:
-                    name: coturn-secret
-                    key: username
-              TURN_PASSWORD:
-                valueFrom:
-                  secretKeyRef:
-                    name: coturn-secret
-                    key: password
-            args:
-              - --log-file=stdout
-              - --listening-ip=192.168.5.240
-              - --listening-port=3478
-              - --external-ip=192.168.5.240
-              - --relay-ip=192.168.5.240
-              - --min-port=10000
-              - --max-port=10099
-              - --fingerprint
-              - --lt-cred-mech
-              - --user=$(TURN_USER):$(TURN_PASSWORD)
-              - --realm=${GATUS_SUBDOMAIN}.${SECRET_DOMAIN}
-              - --server-name=pairdrop
-              - --no-tls
-              - --no-cli
-              - --no-multicast-peers
-              - --no-software-attribute
-              - --prometheus
-            resources:
-              requests:
-                cpu: 10m
-                memory: 64M
-              limits:
-                memory: 128M
     defaultPodOptions:
-      annotations:
-        k8s.v1.cni.cncf.io/networks: |-
-          [{
-            "name": "lan",
-            "namespace": "network",
-            "ips": ["192.168.5.240/24"],
-            "mac": "02:7f:b4:2c:e9:20"
-          }]
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000
         runAsGroup: 1000
     service:
       app:
+        annotations:
+          gatus.home-operations.com/enabled: "true"
         controller: *app
         ports:
           http:
             port: &port 3000
-      coturn:
-        controller: *app
-        ports:
-          metrics:
-            port: 9641
-    serviceMonitor:
-      coturn:
-        serviceName: pairdrop-coturn
-        endpoints:
-          - port: metrics
-            scheme: http
-            path: /metrics
-            interval: 1m
-            scrapeTimeout: 30s
     route:
       app:
         hostnames: ["${GATUS_SUBDOMAIN}.${SECRET_DOMAIN}"]
@@ -168,16 +103,3 @@ spec:
               - path: /app/rtc_config.json
                 subPath: rtc_config.json
                 readOnly: true
-      tmp:
-        type: emptyDir
-        advancedMounts:
-          *app :
-            coturn:
-              - path: /tmp
-      coturn:
-        type: emptyDir
-        advancedMounts:
-          *app :
-            coturn:
-              - path: /var/tmp
-              - path: /var/run
