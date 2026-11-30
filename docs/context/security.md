@@ -50,13 +50,15 @@ The tinyauth Pocket-ID client allows all five groups to authenticate. Which app 
 
 ```yaml
 TINYAUTH_AUTH_ACLS_POLICY: deny
+TINYAUTH_OAUTH_WHITELIST: /.*/
 TINYAUTH_APPS_<ID>_CONFIG_DOMAIN: <subdomain>.${SECRET_DOMAIN}
 TINYAUTH_APPS_<ID>_OAUTH_WHITELIST: /.*/
 TINYAUTH_APPS_<ID>_OAUTH_GROUPS: ID-Admin,ID-Home
 ```
 
 - `ACLS_POLICY: deny` — an app with no ACL entry is denied. Register every forward-auth app here or it locks out.
-- `OAUTH_WHITELIST: /.*/` — clears the OAuth user gate so the group list decides. Without it the empty whitelist abstains, and `deny` rejects the user before the group check runs.
+- `TINYAUTH_OAUTH_WHITELIST: /.*/` — global OAuth login gate. Under `deny` an empty value rejects every login (`Email not whitelisted`) before any per-app ACL runs.
+- `TINYAUTH_APPS_<ID>_OAUTH_WHITELIST: /.*/` — per-app user gate; same abstain→deny behavior inside the app ACL. Clears the gate so `OAUTH_GROUPS` decides.
 - `OAUTH_GROUPS` — exact OIDC claim values, any-of. The CR names are lowercase (`id-admin`); the claim values are display names (`ID-Admin`). Available: `ID-Admin`, `ID-Home`, `ID-Family`, `ID-Friends`, `ID-Users`.
 
 PairDrop is the only app open to all five; the rest list `ID-Admin,ID-Home`. The HelmRelease env block is the source of truth.
