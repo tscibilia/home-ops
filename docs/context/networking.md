@@ -52,6 +52,12 @@ The route is behind tinyauth (`components/auth`), so the TURN credentials are
 only served to authenticated sessions; the relay itself remains open to anyone
 holding the credential.
 
+PairDrop groups peers by the client IP it sees in `X-Forwarded-For`. Envoy sets
+that to each device's LAN IP, so two devices on the same network land in
+different rooms and never see each other. The route pins the header to
+`10.42.0.1` for the PairDrop backend only; the ext-auth still sees the real
+client IP.
+
 The LB VIP cannot carry the relay range: Cilium forwards only declared Service
 ports, and coturn's relay sockets live in the pod netns, so relayed packets
 leave with the pod/node source IP rather than the VIP. Do not re-add a
