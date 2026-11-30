@@ -49,6 +49,10 @@ PairDrop needs a UDP relay whenever peers cannot connect directly. The
 There is no in-cluster coturn; the VPS instance relays for both LAN and remote
 peers. Same-LAN relay goes through the VPS.
 
+The route is behind tinyauth (`components/auth`), so the TURN credentials are
+only served to authenticated sessions; the relay itself remains open to anyone
+holding the credential.
+
 The LB VIP cannot carry the relay range: Cilium forwards only declared Service
 ports, and coturn's relay sockets live in the pod netns, so relayed packets
 leave with the pod/node source IP rather than the VIP. Do not re-add a

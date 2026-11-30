@@ -18,6 +18,9 @@ and failed.
 - Do not run a coturn in the cluster. The VPS instance relays for both LAN and
   remote peers; a second relay is not worth the extra surface to operate.
 - Expose PairDrop on `envoy-external` (`air.t0m.co`) with `RATE_LIMIT=true`.
+- Put the route behind tinyauth forward auth (`components/auth`), so the
+  `ws-config` frame and the TURN credentials are only served to authenticated
+  sessions.
 - The cluster reads the TURN credentials from `/default/pairdrop`; the VPS
   reads them as text secrets `docker/vps-coturn/{username,password}`.
 
@@ -35,16 +38,21 @@ and failed.
   `--external-ip` unstable.
 - **No coturn (STUN only), as some home-ops repos run it.** Rejected: it only
   works when both peers have a direct path; the user's networks need relay.
+- **TURN REST API (time-limited credentials).** Rejected for now: coturn
+  supports it, but PairDrop only serves a static `RTC_CONFIG`; generating
+  ephemeral credentials needs a server change
+  ([schlagmichdoch/PairDrop#348](https://redirect.github.com/schlagmichdoch/PairDrop/issues/348)).
+  Forward auth gates the static credential until then.
 
 ## Consequences
 
 - Same-LAN relay goes through the VPS: it depends on the UDM hairpin NAT and
   the WAN path, and uses home upload/VPS bandwidth for large files. Direct P2P
   still normally wins on the LAN.
-- PairDrop is publicly reachable without auth. Files remain peer-to-peer; the
-  server stores nothing, but the signaling endpoint and TURN credentials are
-  public. Rate limiting is on. Forward auth (`components/auth`) or
-  Tailscale-only ingress are the follow-ups if that changes.
+- PairDrop sits behind tinyauth forward auth (`components/auth`); the signaling
+  endpoint and TURN credentials are only served to authenticated sessions. Files
+  remain peer-to-peer and the server stores nothing. The relay is still open to
+  anyone holding the credential, so rotate it if it leaks.
 - Rotate `/default/pairdrop` (cluster) and `docker/vps-coturn/*` (VPS) together.
 - VPS UFW must allow `3479/tcp`, `3479/udp`, and `20000:20099/udp`; coturn
   avoids `3478/udp` and `10001/udp`, which the UniFi container already

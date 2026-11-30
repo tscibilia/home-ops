@@ -56,7 +56,7 @@ Full list by namespace. The source of truth is `kubernetes/apps/`; the list belo
 - mailflow _(mail account syncer)_ [cnpg, oidc]
 - mealie _(recipes)_ [kopiur, cnpg, oidc]
 - obsidian-couchdb _(CouchDB for Obsidian LiveSync)_ [kopiur]
-- pairdrop _(airdrop alternative)_
+- pairdrop _(airdrop alternative)_ [auth]
 - radicale _(CalDAV/CardDAV)_ [kopiur]
 - rustfs _(S3-compatible object store)_ [kopiur, oidc]
 - searxng _(metasearch engine)_
