@@ -15,12 +15,6 @@ spec:
       namespace: security
     - name: id-home
       namespace: security
-    - name: id-family
-      namespace: security
-    - name: id-friends
-      namespace: security
-    - name: id-users
-      namespace: security
   secret:
     enabled: true
     name: tinyauth-oidc-secret
