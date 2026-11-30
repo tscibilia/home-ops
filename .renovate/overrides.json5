@@ -46,7 +46,9 @@
       matchDatasources: ["docker"],
       matchPackageNames: ["ghcr.io/searxng/searxng"],
       versioning: "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)-[a-f0-9]+$",
-      schedule: ["before 3am on Monday"],
+      // GitHub's hourly cron delivers only 2-4 runs/day, so the old 3-hour
+      // Monday window was routinely missed; a whole-day window is hit.
+      schedule: ["on Monday"],
     },
     {
       description: "Track FileBrowser Quantum 2.x.x-beta only (v2 config layout is still moving; a silent jump to stable risks a config migration, and stable/latest still resolve to the v1 line)",
