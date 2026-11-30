@@ -228,7 +228,8 @@ spec:
                 custom: true
                 spec: &dashboardProbeSpec
                   httpGet:
-                    path: /
+                    # `/` 302s to OIDC login; kubelet logs a ProbeWarning per hit.
+                    path: /api/health
                     port: *dashPort
                   periodSeconds: 30
                   timeoutSeconds: 5
