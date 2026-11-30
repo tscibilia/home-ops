@@ -97,7 +97,7 @@ Read the ADRs touching the area you're about to work in. Don't re-litigate a rec
 | [0025](docs/adr/0025-paseo-talos-credentials.md)                       | Paseo receives Talos credentials from a Talos ServiceAccount    | 2026-11-19 | accepted                                            |
 | [0026](docs/adr/0026-paseo-least-privilege-kubeconfig.md)              | Paseo gets a least-privilege kubeconfig                         | 2026-11-20 | accepted                                            |
 | [0027](docs/adr/0027-add-app-is-a-prose-procedure.md)                  | add-app is a prose procedure, not a scaffolder                  | 2026-11-23 | accepted                                            |
-| [0028](docs/adr/0028-pairdrop-public-turn.md)                          | PairDrop relay: LAN coturn on Multus, public coturn on the VPS  | 2026-11-30 | accepted                                            |
+| [0028](docs/adr/0028-pairdrop-public-turn.md)                          | PairDrop relay: public coturn on the VPS                        | 2026-11-30 | accepted                                            |
 
 **0005, 0006, 0007 and 0009 are reconstructed** — written after the fact from the commits that removed them, not from contemporaneous notes. Each says so. Trust their consequences more than their rationale.
 

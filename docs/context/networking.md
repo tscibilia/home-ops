@@ -40,13 +40,14 @@ route:
 
 ## WebRTC / TURN (PairDrop)
 
-PairDrop needs a UDP relay whenever peers cannot connect directly. Two coturn
-instances are advertised in the `coturn-secret` `rtc_config.json`:
+PairDrop needs a UDP relay whenever peers cannot connect directly. The
+`coturn-secret` `rtc_config.json` advertises one TURN server:
 
-- `turn:192.168.5.240:3478` — the pairdrop pod's Multus `lan` address (macvlan
-  on `bond0`, VLAN 5), relay range `10000-10099`.
 - `turn:198.23.244.18:3479` — coturn on the VPS (host network), relay range
   `20000-20099`. This is the only public UDP path; towonel carries TCP/443 only.
+
+There is no in-cluster coturn; the VPS instance relays for both LAN and remote
+peers. Same-LAN relay goes through the VPS.
 
 The LB VIP cannot carry the relay range: Cilium forwards only declared Service
 ports, and coturn's relay sockets live in the pod netns, so relayed packets

@@ -38,7 +38,7 @@
     - [Paseo receives Talos credentials from a Talos ServiceAccount](/docs/adr/0025-paseo-talos-credentials.md)
     - [Paseo gets a least-privilege kubeconfig](/docs/adr/0026-paseo-least-privilege-kubeconfig.md)
     - [add-app is a prose procedure, not a scaffolder](/docs/adr/0027-add-app-is-a-prose-procedure.md)
-    - [PairDrop relay: LAN coturn on Multus, public coturn on the VPS](/docs/adr/0028-pairdrop-public-turn.md)
+    - [PairDrop relay: public coturn on the VPS](/docs/adr/0028-pairdrop-public-turn.md)
 
 - **For agents**
     - [Domain Docs](/docs/agents/domain.md)
