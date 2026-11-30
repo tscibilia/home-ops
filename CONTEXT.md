@@ -51,7 +51,8 @@ Refer to the external [Dictionary of AI Coding](https://github.com/mattpocock/di
 | ----------------- | ------------------------------------------------------------------------------------------------ |
 | `nodes.md`        | Scheduling a pod, adding node selectors/tolerations, GPU workloads, storage class choice by node |
 | `apps.md`         | Checking if an app exists, finding its namespace, understanding what's deployed                  |
-| `networking.md`   | Adding ingress (HTTPRoute), enabling SSO, configuring Gatus monitoring, DNS                      |
+| `networking.md`   | Adding ingress (HTTPRoute), configuring Gatus monitoring, DNS                                    |
+| `security.md`     | Enabling SSO, forward auth, tinyauth ACLs                                                        |
 | `storage.md`      | Adding a PVC, wiring kopiur backup, connecting to CNPG, choosing a storage class                 |
 | `secrets.md`      | Creating an ExternalSecret, adding aKeyless credentials, understanding cluster-secrets vars      |
 | `components.md`   | Adding kopiur/cnpg/auth/zeroscaler to an app — exact `ks.yaml` stanzas                           |

@@ -7,6 +7,7 @@
     - [Networking](/docs/context/networking.md)
     - [Cluster Nodes](/docs/context/nodes.md)
     - [Secrets](/docs/context/secrets.md)
+    - [Security](/docs/context/security.md)
     - [Storage](/docs/context/storage.md)
     - [Teardown & Replacement](/docs/context/teardown.md)
 

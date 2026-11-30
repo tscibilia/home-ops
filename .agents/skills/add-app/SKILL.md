@@ -48,7 +48,8 @@ Ask only for missing values, in one form.
 | ----------------------------------------------------------------- | ------------------------------------- |
 | Does the namespace exist? Which flags does the app already have?  | `docs/context/apps.md` (generated)    |
 | App or namespace component stanza and substitutions               | `docs/context/components.md`          |
-| Route, native OIDC, forward auth, Gatus                           | `docs/context/networking.md`          |
+| Route, Gatus                                                      | `docs/context/networking.md`          |
+| Native OIDC, forward auth, tinyauth ACLs                          | `docs/context/security.md`            |
 | ExternalSecret, generators, seeded CNPG password, OIDC PushSecret | `docs/context/secrets.md`             |
 | Storage class, NFS, CNPG cluster                                  | `docs/context/storage.md`             |
 | Field order                                                       | `docs/agents/sorting-instructions.md` |
@@ -190,7 +191,7 @@ route hostname — because Flux renders the release name, not the YAML anchor.
   `${GATUS_SUBDOMAIN}.${SECRET_DOMAIN}` otherwise.
 - Gatus + forward auth: move monitoring from the route to the service — stanza in
   `components.md` → `auth` — and register the app in tinyauth's ACLs
-  (`networking.md` → SSO); `ACLS_POLICY: deny` locks out an unregistered app.
+  (`security.md` → SSO); `ACLS_POLICY: deny` locks out an unregistered app.
 - CNPG password: never create it by hand. The `${APP}-pgpass` ExternalSecret plus
   `PushSecret` pair seeds it; see `secrets.md` → Seeded CNPG passwords.
 - No Renovate annotations; Renovate discovers images from the repo.
