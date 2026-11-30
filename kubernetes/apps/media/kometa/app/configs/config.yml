@@ -224,10 +224,6 @@ mdblist:
   apikey: <<MDBLIST_API_KEY>>
   cache_expiration: 60
 
-omdb:
-  apikey: <<OMDB_API_KEY>>
-  cache_expiration: 60
-
 plex:
   url: http://plex.media:32400
   token: <<PLEX_API_KEY>>
@@ -237,7 +233,7 @@ plex:
   optimize: false
 
 radarr:
-  url: http://radarr.media:7878
+  url: http://radarr.media.svc.cluster.local:7878
   token: <<RADARR_API_KEY>>
   add_missing: false
   add_existing: false
@@ -252,7 +248,7 @@ radarr:
   upgrade_existing: false
 
 sonarr:
-  url: http://sonarr.media:8989
+  url: http://sonarr.media.svc.cluster.local:8989
   token: <<SONARR_API_KEY>>
   add_missing: false
   add_existing: false
