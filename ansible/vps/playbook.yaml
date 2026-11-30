@@ -116,6 +116,14 @@
             - name: towonel edge iroh
               port: "51820"
               protocol: udp
+            - name: coturn TURN/TCP
+              port: "3479"
+            - name: coturn TURN/UDP
+              port: "3479"
+              protocol: udp
+            - name: coturn relay UDP
+              port: "20000:20099"
+              protocol: udp
 
         # Needs `-e unifi_host=true`. The controller is served on :443 too,
         # but the UniFi iOS app only treats a non-standard port as a

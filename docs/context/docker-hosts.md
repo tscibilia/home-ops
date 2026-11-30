@@ -61,10 +61,11 @@ Path: `docker/vps/`
 | 04  | unifi                                       | `04-unifi/docker-compose.yaml`         |
 | 05  | node-exporter, fluent-bit, prometheus-agent | `05-observability/docker-compose.yaml` |
 | 06  | unifi-backup (restic→B2), ofelia scheduler  | `06-unfbkup/docker-compose.yaml`       |
+| 07  | coturn                                      | `07-coturn/docker-compose.yaml`        |
 
 <!-- END GENERATED: stacks:vps -->
 
-VPS role: towonel hub/edge ingress gateway (DNS-only → VPS:443 → SNI split → towonel tunnel → in-cluster `envoy-external`, which terminates TLS), UniFi controller. Ansible bootstrap (`ansible/vps/playbook.yaml`) provisions only the `/opt/doco-cd/` config directory, its three secret files, and the external `edge` network and `doco-cd_data` volume; doco-cd deploys every stack — including its own, from `docker/vps/.doco-cd/doco-cd.compose.yaml` — via its own git clone of the repo. ([ADR-0015](../adr/0015-towonel-over-pangolin.md))
+VPS role: towonel hub/edge ingress gateway (DNS-only → VPS:443 → SNI split → towonel tunnel → in-cluster `envoy-external`, which terminates TLS), UniFi controller, public WebRTC TURN relay for PairDrop. Ansible bootstrap (`ansible/vps/playbook.yaml`) provisions only the `/opt/doco-cd/` config directory, its three secret files, and the external `edge` network and `doco-cd_data` volume; doco-cd deploys every stack — including its own, from `docker/vps/.doco-cd/doco-cd.compose.yaml` — via its own git clone of the repo. ([ADR-0015](../adr/0015-towonel-over-pangolin.md), [ADR-0028](../adr/0028-pairdrop-public-turn.md))
 
 [`docker/vps/MIGRATION.md`](../../docker/vps/MIGRATION.md) — read before renaming a stack directory, editing an inline `configs:` block, debugging a missing certificate, changing ufw or `DOCKER-USER` rules, or touching `towonel-agent`. Traps and reasons only; the live architecture is in `docker/vps/README.md`.
 

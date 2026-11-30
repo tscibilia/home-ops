@@ -38,6 +38,21 @@ route:
                     port: *port # YAML anchor ref to port defined earlier in values
 ```
 
+## WebRTC / TURN (PairDrop)
+
+PairDrop needs a UDP relay whenever peers cannot connect directly. Two coturn
+instances are advertised in the `coturn-secret` `rtc_config.json`:
+
+- `turn:192.168.5.240:3478` — the pairdrop pod's Multus `lan` address (macvlan
+  on `bond0`, VLAN 5), relay range `10000-10099`.
+- `turn:198.23.244.18:3479` — coturn on the VPS (host network), relay range
+  `20000-20099`. This is the only public UDP path; towonel carries TCP/443 only.
+
+The LB VIP cannot carry the relay range: Cilium forwards only declared Service
+ports, and coturn's relay sockets live in the pod netns, so relayed packets
+leave with the pod/node source IP rather than the VIP. Do not re-add a
+`coturn-lb` Service expecting relay to work. ([ADR-0028](../adr/0028-pairdrop-public-turn.md))
+
 ## SSO / Authentication (pocket-id + tinyauth)
 
 `pocket-id` (`security` ns, at `id.${SECRET_DOMAIN}`) is the cluster IdP. `tinyauth` (`security` ns, at `auth.${SECRET_DOMAIN}`) is the forward-auth proxy in front of apps that have no OIDC support of their own. Both live in `kubernetes/apps/security/`. ([ADR-0014](../adr/0014-pocket-id-tinyauth-over-authentik.md))
