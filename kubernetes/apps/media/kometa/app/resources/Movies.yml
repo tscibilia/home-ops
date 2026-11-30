@@ -42,7 +42,6 @@ templates:
     sync_mode: sync
     smart_label: release.desc
     url_poster: <<poster>>
-    schedule: weekly(thursday)
   Movie:
     optional:
       - collection
@@ -52,7 +51,6 @@ templates:
     url_poster: <<poster>>
     sort_title: +_5<<collection_name>>
     collection_order: release
-    schedule: weekly(thursday)
 
 ############################
 #       COLLECTIONS        #
