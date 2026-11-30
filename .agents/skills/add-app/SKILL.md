@@ -33,7 +33,7 @@ no guessed value.
 | health path      | probes and Gatus; required unless exposure is none                                        |
 | subdomain        | required unless exposure is none; omit `GATUS_SUBDOMAIN` when it equals the app name      |
 | persistence      | yes/no; if yes, capacity (default `5Gi`) and the kopiur pairing in `ks.yaml`              |
-| auth             | none, native OIDC, or forward auth                                                        |
+| auth             | none, native OIDC, or forward auth (+ tinyauth ACL)                                       |
 | config files     | none, mounted config file, or config file rendered with secrets                           |
 | dependencies     | extra `dependsOn` entries, if any                                                         |
 
@@ -189,7 +189,8 @@ route hostname — because Flux renders the release name, not the YAML anchor.
 - Hostname: `{{ .Release.Name }}.${SECRET_DOMAIN}` when the subdomain equals the app name;
   `${GATUS_SUBDOMAIN}.${SECRET_DOMAIN}` otherwise.
 - Gatus + forward auth: move monitoring from the route to the service — stanza in
-  `components.md` → `auth`.
+  `components.md` → `auth` — and register the app in tinyauth's ACLs
+  (`networking.md` → SSO); `ACLS_POLICY: deny` locks out an unregistered app.
 - CNPG password: never create it by hand. The `${APP}-pgpass` ExternalSecret plus
   `PushSecret` pair seeds it; see `secrets.md` → Seeded CNPG passwords.
 - No Renovate annotations; Renovate discovers images from the repo.

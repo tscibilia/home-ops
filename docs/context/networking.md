@@ -98,6 +98,23 @@ The `auth` app component, one for both gateways — there is no internal/externa
 
 Full stanza, substitution vars and the required Gatus annotation swap: `components.md` → `auth`.
 
+### Per-app ACLs (tinyauth)
+
+The tinyauth Pocket-ID client allows all five groups to authenticate. Which app each group may reach is decided by tinyauth's ACLs, in `kubernetes/apps/security/tinyauth/app/helmrelease.yaml`:
+
+```yaml
+TINYAUTH_AUTH_ACLS_POLICY: deny
+TINYAUTH_APPS_<ID>_CONFIG_DOMAIN: <subdomain>.${SECRET_DOMAIN}
+TINYAUTH_APPS_<ID>_OAUTH_WHITELIST: /.*/
+TINYAUTH_APPS_<ID>_OAUTH_GROUPS: ID-Admin,ID-Home
+```
+
+- `ACLS_POLICY: deny` — an app with no ACL entry is denied. Register every forward-auth app here or it locks out.
+- `OAUTH_WHITELIST: /.*/` — clears the OAuth user gate so the group list decides. Without it the empty whitelist abstains, and `deny` rejects the user before the group check runs.
+- `OAUTH_GROUPS` — exact OIDC claim values, any-of. The CR names are lowercase (`id-admin`); the claim values are display names (`ID-Admin`). Available: `ID-Admin`, `ID-Home`, `ID-Family`, `ID-Friends`, `ID-Users`.
+
+PairDrop is the only app open to all five; the rest list `ID-Admin,ID-Home`. The HelmRelease env block is the source of truth.
+
 ## Gatus Health Monitoring
 
 The `gatus-sidecar` runs with `--auto-httproute --enable-httproute --enable-service`. **No annotation or action is needed** — it auto-discovers every HTTPRoute automatically.
