@@ -1,0 +1,69 @@
+---
+name: coturn
+
+services:
+  coturn:
+    image: coturn/coturn:4.19.2
+    container_name: coturn
+    restart: unless-stopped
+    # Host networking is required: the relay range is 10k UDP ports and
+    # Docker port publishing cannot carry a range without a proxy per port.
+    network_mode: host
+    user: "65534:65534"
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - >
+        exec turnserver
+        --log-file=stdout
+        --listening-ip=198.23.244.18
+        --listening-port=3479
+        --relay-ip=198.23.244.18
+        --external-ip=198.23.244.18
+        --min-port=20000
+        --max-port=20099
+        --fingerprint
+        --lt-cred-mech
+        --total-quota=100
+        --user-quota=50
+        --denied-peer-ip=0.0.0.0-0.255.255.255
+        --denied-peer-ip=10.0.0.0-10.255.255.255
+        --denied-peer-ip=127.0.0.0-127.255.255.255
+        --denied-peer-ip=169.254.0.0-169.254.255.255
+        --denied-peer-ip=172.16.0.0-172.31.255.255
+        --denied-peer-ip=192.168.0.0-192.168.255.255
+        --denied-peer-ip=224.0.0.0-239.255.255.255
+        --user="$${COTURN_USER}:$${COTURN_PASS}"
+        --realm=$${DOMAIN}
+        --server-name=pairdrop
+        --no-tls
+        --no-multicast-peers
+        --no-software-attribute
+        --prometheus
+    environment:
+      COTURN_USER: ${COTURN_USER}
+      COTURN_PASS: ${COTURN_PASS}
+      DOMAIN: ${DOMAIN}
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /var/tmp
+      - /var/run
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    healthcheck:
+      test: ["CMD-SHELL", "pidof turnserver || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    deploy:
+      resources:
+        limits:
+          memory: 128M

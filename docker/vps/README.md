@@ -28,6 +28,8 @@ graph LR
 `caddy-l4` owns `443` and `4443`. `towonel-hub` owns `51820/udp` and publishes
 its hub and edge metrics on loopback only. The UniFi container publishes its own
 device ports (`8080`, `8843`, `6789`, `3478/udp`, `10001/udp`) directly.
+`coturn` uses host networking on `3479/tcp+udp` with relay range
+`20000-20099/udp`, avoiding the UniFi-published `3478` and `10001`.
 
 The UniFi UI is served on **both** ports from one site block. `https://unf.t0m.co`
 is the browser URL and rides the layer4 SNI path; `:4443` is bound directly and
@@ -70,13 +72,16 @@ listeners and must come up first, `towonel` is the tunnel it feeds, and
 | 04  | `04-unifi/`         | unifi-network-application, unifi-db (mongo) | `/opt/unifi/`   |
 | 05  | `05-observability/` | node-exporter, fluent-bit, prometheus-agent | —               |
 | 06  | `06-unfbkup/`       | restic (UniFi → B2), ofelia (scheduler)     | —               |
+| 07  | `07-coturn/`        | coturn (public WebRTC TURN relay)           | —               |
 
 ## Monitoring
 
 `prometheus-agent` remote-writes to the cluster. Host-networked and loopback
 targets are static jobs; everything else is discovered from the Docker socket
-by the `docker` job. A container opts in with three labels — no edit here, and
-no published port, since the agent reaches it on its `edge` bridge IP:
+by the `docker` job. `coturn` is host-networked, so it is a static
+`localhost:9641` job in `config/scrape_configs.yml`. A bridge-networked
+container opts in with three labels — no edit here, and no published port,
+since the agent reaches it on its `edge` bridge IP:
 
 ```yaml
 labels:
@@ -183,6 +188,7 @@ mapping. Key paths:
 | UniFi restic/B2 backup   | `docker/vps-unifi/restic-*`, `docker/vps-unifi/b2-*`         |
 | CrowdSec bouncer key     | `docker/vps-crowdsec/bouncer-api-key`                        |
 | CrowdSec console enrol   | `docker/vps-crowdsec/enroll-key`                             |
+| PairDrop TURN creds      | `docker/vps-coturn/username`, `.../password`                 |
 
 ## SSH access
 

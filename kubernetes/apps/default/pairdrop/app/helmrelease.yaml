@@ -23,6 +23,7 @@ spec:
             env:
               RTC_CONFIG: /app/rtc_config.json
               IPV6_LOCALIZE: "false"
+              RATE_LIMIT: "true"
             probes:
               liveness: &probes
                 enabled: true
@@ -78,11 +79,12 @@ spec:
                     key: password
             args:
               - --log-file=stdout
-              - --listening-ip=0.0.0.0
+              - --listening-ip=192.168.5.240
               - --listening-port=3478
-              - --external-ip=192.168.42.102
+              - --external-ip=192.168.5.240
+              - --relay-ip=192.168.5.240
               - --min-port=10000
-              - --max-port=20000
+              - --max-port=10099
               - --fingerprint
               - --lt-cred-mech
               - --user=$(TURN_USER):$(TURN_PASSWORD)
@@ -100,6 +102,14 @@ spec:
               limits:
                 memory: 128M
     defaultPodOptions:
+      annotations:
+        k8s.v1.cni.cncf.io/networks: |-
+          [{
+            "name": "lan",
+            "namespace": "network",
+            "ips": ["192.168.5.240/24"],
+            "mac": "02:7f:b4:2c:e9:20"
+          }]
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000
@@ -115,20 +125,6 @@ spec:
         ports:
           metrics:
             port: 9641
-      coturn-lb:
-        controller: *app
-        type: LoadBalancer
-        annotations:
-          lbipam.cilium.io/ips: 192.168.42.102
-        ports:
-          turn-tcp:
-            port: 3478
-            protocol: TCP
-            targetPort: 3478
-          turn-udp:
-            port: 3478
-            protocol: UDP
-            targetPort: 3478
     serviceMonitor:
       coturn:
         serviceName: pairdrop-coturn
@@ -144,7 +140,7 @@ spec:
         annotations:
           gatus.home-operations.com/enabled: "false"
         parentRefs:
-          - name: envoy-internal
+          - name: envoy-external
             namespace: network
         rules:
           - backendRefs:
