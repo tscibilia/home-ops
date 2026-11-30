@@ -18,7 +18,7 @@ spec:
           app:
             image:
               repository: ghcr.io/wilbowes/echomuse-controller
-              tag: 2.27.1@sha256:319cc5cb7dd63dbd3f699a63458ebe293f4853d4cd9d59f2b94457e1162683eb
+              tag: 2.27.2@sha256:21dba23540f48dcfab66c2ca3135b0a2908e26093a3007e6853b5ac342a11908
             env:
               # Pinned to the multus IP: mDNS advertises and Dot registration
               SERVER_IP: 192.168.107.56
