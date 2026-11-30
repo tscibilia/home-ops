@@ -21,8 +21,8 @@ and failed.
 - Put the route behind tinyauth forward auth (`components/auth`), so the
   `ws-config` frame and the TURN credentials are only served to authenticated
   sessions.
-- The cluster reads the TURN credentials from `/default/pairdrop`; the VPS
-  reads them as text secrets `docker/vps-coturn/{username,password}`.
+- Both the cluster and the VPS read the TURN credentials as text secrets
+  `docker/vps-coturn/{username,password}`.
 
 ## Alternatives
 
@@ -53,7 +53,7 @@ and failed.
   endpoint and TURN credentials are only served to authenticated sessions. Files
   remain peer-to-peer and the server stores nothing. The relay is still open to
   anyone holding the credential, so rotate it if it leaks.
-- Rotate `/default/pairdrop` (cluster) and `docker/vps-coturn/*` (VPS) together.
+- Rotate `docker/vps-coturn/*` once; both the cluster and the VPS read it.
 - VPS UFW must allow `3479/tcp`, `3479/udp`, and `20000:20099/udp`; coturn
   avoids `3478/udp` and `10001/udp`, which the UniFi container already
   publishes. The VPS coturn denies private/multicast peer ranges and caps
