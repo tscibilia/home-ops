@@ -10,4 +10,4 @@ spec:
   images:
     - major: 18
       # renovate: datasource=docker depName=timescale/timescaledb-ha
-      image: timescale/timescaledb-ha:pg18.7-ts2.32.1@sha256:ff4362ab6890052930ef75a72d94b7072fcc510bc79c84722700c1b2b68f3474
+      image: timescale/timescaledb-ha:pg18.7-ts2.32.2@sha256:29d132863d373502b297f22452740662d7d5ade4a50cf18f2e857fbcecded00d
