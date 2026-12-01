@@ -7,7 +7,6 @@
 `- [ ] Task name - Started yyyy-mm-dd - brief context`
 
 - [ ] Watch [@LukeEvansTech/weekly-upstream-surveys](https://redirect.github.com/LukeEvansTech/talos-cluster/issues) for home-ops revisions
-- [ ] Extend `just docs test` to check add-app's cited apps and headings - Started 2026-11-23 - the gate skips `.agents/skills/**`, so a renamed or deleted reference app rots silently (see #5088)
 
 ## ⚠️ Known Issues
 
@@ -33,6 +32,7 @@
 
 `Descending order, newest on top`
 
+- ✅ add-app drift gate in `just docs test` **2026-11-30** (see issue [#5088](https://redirect.github.com/tscibilia/home-ops/issues/5088))
 - ✅ added openwakeword to ha **2026-10-26** (see PR [#4591](https://github.com/tscibilia/home-ops/pull/4591))
 - ✅ added echomuse to ha **2026-10-26** (see PR [#4588](https://github.com/tscibilia/home-ops/pull/4588))
 - ✅ added whisper to ha **2026-10-26** (see PR [#4584](https://github.com/tscibilia/home-ops/pull/4584))
