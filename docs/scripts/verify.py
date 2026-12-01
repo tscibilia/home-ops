@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Assert that the exact identifiers in docs/context/ still exist in the repo.
+"""Assert that the exact identifiers in docs/context/ and .agents/skills/ still exist.
 
 Not a prose linter. It checks only claims that name a real thing — a component,
 a storage class, a cluster, a probe job, a substitution default, an aKeyless
-path — because those are the claims that go silently wrong. Both sides of every
-comparison are derived from the repo; nothing is hardcoded here.
+path, a reference app, a cited heading — because those are the claims that go
+silently wrong. Both sides of every comparison are derived from the repo;
+nothing is hardcoded here.
 
 A doc sometimes names an identifier on purpose to say it is wrong. Suppress a
 single token with an HTML comment anywhere in the file:
@@ -16,11 +17,13 @@ from __future__ import annotations
 
 import re
 import sys
+from functools import cache
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 CONTEXT = ROOT / "docs" / "context"
 COMPONENTS = ROOT / "kubernetes" / "components"
+ADD_APP = ROOT / ".agents" / "skills" / "add-app"
 
 CHECKS: list[tuple[str, str, object]] = []
 
@@ -37,8 +40,27 @@ def context_text() -> str:
     return "\n".join(p.read_text() for p in sorted(CONTEXT.glob("*.md")))
 
 
-def ignored(slug: str) -> set[str]:
-    return set(re.findall(rf"<!--\s*verify-ignore:\s*{slug}\s+(\S+)\s*-->", context_text()))
+@cache
+def add_app_text() -> str:
+    return "\n".join(p.read_text() for p in sorted(ADD_APP.rglob("*.md")))
+
+
+def ignored(slug: str, *texts: str) -> set[str]:
+    """Suppression tokens for a check, read from docs/context/ unless given text."""
+    text = "\n".join(texts) if texts else context_text()
+    return set(re.findall(rf"<!--\s*verify-ignore:\s*{slug}\s+(\S+)\s*-->", text))
+
+
+def heading_exists(filename: str, cited: str) -> bool:
+    """A citation may be a heading prefix: `auth` names `### auth — tinyauth forward auth`."""
+    text = (CONTEXT / filename).read_text()
+    for heading in re.findall(r"^#+ (.+)$", text, re.M):
+        if (
+            heading[: len(cited)].lower() == cited.lower()
+            and heading[len(cited) :][:1] in ("", " ", "—", "–", "/", "(")
+        ):
+            return True
+    return False
 
 
 def section(filename: str, heading: str) -> str:
@@ -191,6 +213,47 @@ def akeyless_paths():
         f"docs name aKeyless path `{p}`, no manifest reads or writes it"
         for p in sorted(named - referenced - skip)
     ]
+
+
+@check("skill-apps", "reference apps cited by .agents/skills/add-app exist under kubernetes/apps/")
+def skill_apps():
+    # Bracketed placeholders (kubernetes/apps/{namespace}/{app}) and shell globs
+    # cannot match this class, so only concrete citations are checked.
+    text = add_app_text()
+    cited = set(re.findall(r"`(kubernetes/apps/[a-z0-9-]+/[a-z0-9-]+)`", text))
+    skip = ignored("skill-apps", text)
+    return [
+        f"skill cites {path}, no ks.yaml there"
+        for path in sorted(cited - skip)
+        if not (ROOT / path / "ks.yaml").is_file()
+    ]
+
+
+@check("skill-headings", "docs files and docs/context headings cited by .agents/skills/add-app exist")
+def skill_headings():
+    skip = ignored("skill-headings", add_app_text())
+    failures = set()
+
+    for source in sorted(ADD_APP.rglob("*.md")):
+        text = source.read_text()
+        for cited in set(re.findall(r"`([A-Za-z0-9_./-]+\.md)`", text)):
+            # A bare name is relative to the citing file, then to the repo, then to
+            # docs/context/ — the skill mixes all three.
+            if cited not in skip and not any(
+                (base / cited).is_file() for base in (source.parent, ROOT, CONTEXT)
+            ):
+                failures.add(f"skill cites {cited}, not on disk")
+
+        for name, quoted, bare in re.findall(
+            r"`([a-z-]+\.md)`\s*→\s*(?:`([^`]+)`|([^`\n,;.)]+))", text
+        ):
+            cited = (quoted or bare).strip()
+            if not cited or cited in skip or not (CONTEXT / name).is_file():
+                continue
+            if not heading_exists(name, cited):
+                failures.add(f"docs/context/{name}: no heading '{cited}'")
+
+    return sorted(failures)
 
 
 def main() -> int:
