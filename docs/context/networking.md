@@ -39,29 +39,22 @@ route:
 
 ## WebRTC / TURN (PairDrop)
 
-PairDrop needs a UDP relay whenever peers cannot connect directly. The
-`coturn-secret` `rtc_config.json` advertises one TURN server:
+PairDrop runs without `RTC_CONFIG`, so the server advertises the image's
+built-in ICE config: Google STUN only (`stun:stun.l.google.com:19302`). There
+is no TURN relay anywhere; the retired VPS coturn never carried media bytes
+(ADR-0029), and a verified LAN↔remote-WiFi transfer rode on STUN-derived
+`srflx` candidates. Peers that cannot traverse (e.g. CGNAT pairs) fail the
+transfer with a UI error; `WS_FALLBACK` stays off.
 
-- `turn:198.23.244.18:3479` — coturn on the VPS (host network), relay range
-  `20000-20099`. This is the only public UDP path; towonel carries TCP/443 only.
-
-There is no in-cluster coturn; the VPS instance relays for both LAN and remote
-peers. Same-LAN relay goes through the VPS.
-
-The route is behind tinyauth (`components/auth`), so the TURN credentials are
-only served to authenticated sessions; the relay itself remains open to anyone
-holding the credential.
+The route is behind tinyauth (`components/auth`). With the XFF pin below,
+discovery is one global room for every authenticated session, so the auth gate
+is the only boundary between the internet and the browsers.
 
 PairDrop groups peers by the client IP it sees in `X-Forwarded-For`. Envoy sets
 that to each device's LAN IP, so two devices on the same network land in
 different rooms and never see each other. The route pins the header to
 `10.42.0.1` for the PairDrop backend only; the ext-auth still sees the real
 client IP.
-
-The LB VIP cannot carry the relay range: Cilium forwards only declared Service
-ports, and coturn's relay sockets live in the pod netns, so relayed packets
-leave with the pod/node source IP rather than the VIP. Do not re-add a
-`coturn-lb` Service expecting relay to work. ([ADR-0028](../adr/0028-pairdrop-public-turn.md))
 
 ## Gatus Health Monitoring
 

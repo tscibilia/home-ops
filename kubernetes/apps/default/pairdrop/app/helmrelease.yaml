@@ -21,7 +21,6 @@ spec:
               repository: ghcr.io/schlagmichdoch/pairdrop
               tag: v1.11.3@sha256:14f2f9da12c7c26708b0077ca1c425a2bef799c333408baf0540ca4d7a9f0205
             env:
-              RTC_CONFIG: /app/rtc_config.json
               IPV6_LOCALIZE: "false"
               RATE_LIMIT: "true"
             probes:
@@ -100,12 +99,3 @@ spec:
           *app :
             app:
               - path: /root/.npm/_logs
-      rtc-config:
-        type: secret
-        name: coturn-secret
-        advancedMounts:
-          *app :
-            app:
-              - path: /app/rtc_config.json
-                subPath: rtc_config.json
-                readOnly: true

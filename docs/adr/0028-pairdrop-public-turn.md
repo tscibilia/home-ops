@@ -1,6 +1,6 @@
 # PairDrop relay: public coturn on the VPS
 
-**Status:** accepted
+**Status:** superseded by ADR-0029
 **Date:** 2026-11-30
 
 PairDrop's signaling works over HTTPS/WebSocket, but WebRTC media needs a UDP
