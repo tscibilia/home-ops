@@ -6,5 +6,8 @@ metadata:
   name: _
   annotations:
     kustomize.toolkit.fluxcd.io/prune: disabled
+    # Central movers run in kopiur-system, but kopiur also stages the source PVC here and
+    # mints kopiur-mover for it; root-requiring policies need the grant in both namespaces.
+    kopiur.home-operations.com/privileged-movers: "true"
   labels:
     resource.kubernetes.io/admin-access: "true"
