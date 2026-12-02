@@ -19,6 +19,11 @@ spec:
         value: "8080"
       - name: MCP_HTTP_HOST
         value: 0.0.0.0
+      # 2.12.0 enforces MCP_RATE_INIT_MAX=20/min on initialize/stale-session POSTs; LiteLLM's MCP client churns sessions and trips it (429 aborts the aggregate tools/list).
+      - name: MCP_RATE_INIT_MAX
+        value: "300"
+      - name: MCP_RATE_SESSION_MAX
+        value: "600"
     resources:
       requests:
         cpu: 10m
