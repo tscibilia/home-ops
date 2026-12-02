@@ -100,6 +100,7 @@ Read the ADRs touching the area you're about to work in. Don't re-litigate a rec
 | [0027](docs/adr/0027-add-app-is-a-prose-procedure.md)                  | add-app is a prose procedure, not a scaffolder                  | 2026-11-23 | accepted                                            |
 | [0028](docs/adr/0028-pairdrop-public-turn.md)                          | PairDrop relay: public coturn on the VPS                        | 2026-11-30 | superseded 2026-12-01                               |
 | [0029](docs/adr/0029-pairdrop-stun-only.md)                            | PairDrop without TURN: image-default STUN only                  | 2026-12-01 | accepted                                            |
+| [0030](docs/adr/0030-fluxinstance-synced-apps.md)                      | FluxInstance syncs `kubernetes/apps` directly                   | 2026-12-02 | accepted                                            |
 
 **0005, 0006, 0007 and 0009 are reconstructed** — written after the fact from the commits that removed them, not from contemporaneous notes. Each says so. Trust their consequences more than their rationale.
 

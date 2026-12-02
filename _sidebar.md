@@ -41,6 +41,7 @@
     - [add-app is a prose procedure, not a scaffolder](/docs/adr/0027-add-app-is-a-prose-procedure.md)
     - [PairDrop relay: public coturn on the VPS](/docs/adr/0028-pairdrop-public-turn.md)
     - [PairDrop without TURN: image-default STUN only](/docs/adr/0029-pairdrop-stun-only.md)
+    - [FluxInstance syncs kubernetes/apps directly](/docs/adr/0030-fluxinstance-synced-apps.md)
 
 - **For agents**
     - [Domain Docs](/docs/agents/domain.md)

@@ -148,7 +148,7 @@ Deviate for a documented image requirement or measured need, and say why in the 
 
 ### Do not restate cluster defaults
 
-`kubernetes/flux/cluster/ks.yaml` patches every app Kustomization and HelmRelease with
+The FluxInstance in `kubernetes/apps/flux-system/flux-instance/app/helmrelease.yaml` patches every app Kustomization and HelmRelease with
 `deletionPolicy: WaitForTermination`, plus the HelmRelease `install`, `upgrade`, `rollback`,
 `maxHistory`, and `uninstall` settings. No app file repeats those values; a deliberate
 non-default override is fine, but say why. No app `ks.yaml` carries a `patches:` block.
