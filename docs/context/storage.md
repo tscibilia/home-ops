@@ -19,7 +19,7 @@ The media library is **not** a storage class. Media apps mount it directly as a 
 
 ## Kopiur (PVC Backup/Restore via Kopia)
 
-Kopiur backs up PVCs via Kopia to a `ClusterRepository` on NFS (`clonenas.internal:/mnt/vault/backups/kubernetes/kopia`). Uses `kopiur.home-operations.com/v1alpha1` CRDs (SnapshotPolicy, SnapshotSchedule, Restore). rclone syncs the NFS repo to B2 separately. ([ADR-0013](../adr/0013-kopiur-over-volsync.md))
+Kopiur backs up PVCs via Kopia to a `ClusterRepository` on NFS (`clonenas.internal:/mnt/vault/backups/kubernetes/kopia`). Uses `kopiur.home-operations.com/v1alpha1` CRDs (SnapshotPolicy, SnapshotSchedule, Restore). Movers run centrally in `kopiur-system` (`execution.mode: Central`, [ADR-0032](../adr/0032-kopiur-central-execution.md)), which needs the `CrossNamespaceVolumeDataSource` gate on the API server and controller manager plus the CSI provisioner. rclone syncs the NFS repo to B2 separately. ([ADR-0013](../adr/0013-kopiur-over-volsync.md))
 
 Backing up an app's PVC, the substitution vars, and the restore procedure are all in `components.md` → `kopiur/backup`.
 

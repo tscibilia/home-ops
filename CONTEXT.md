@@ -102,6 +102,7 @@ Read the ADRs touching the area you're about to work in. Don't re-litigate a rec
 | [0029](docs/adr/0029-pairdrop-stun-only.md)                            | PairDrop without TURN: image-default STUN only                  | 2026-12-01 | accepted                                            |
 | [0030](docs/adr/0030-fluxinstance-synced-apps.md)                      | FluxInstance syncs `kubernetes/apps` directly                   | 2026-12-02 | accepted                                            |
 | [0031](docs/adr/0031-per-app-external-artifacts.md)                    | Per-app ExternalArtifacts via ArtifactGenerator                 | 2026-12-02 | accepted                                            |
+| [0032](docs/adr/0032-kopiur-central-execution.md)                      | Central kopiur movers                                           | 2026-12-02 | accepted                                            |
 
 **0005, 0006, 0007 and 0009 are reconstructed** — written after the fact from the commits that removed them, not from contemporaneous notes. Each says so. Trust their consequences more than their rationale.
 

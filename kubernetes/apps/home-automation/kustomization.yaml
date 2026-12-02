@@ -6,7 +6,6 @@ namespace: home-automation
 components:
   - ../../components/alerts
   - ../../components/secrets
-  - ../../components/kopiur/secret
 resources:
   - ./namespace.yaml
   - ./echomuse/ks.yaml

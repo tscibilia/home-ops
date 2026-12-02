@@ -25,6 +25,8 @@ metadata:
   name: kopiur-repository
 spec:
   dependsOn:
+    - name: secret-stores
+      namespace: external-secrets
     - name: kopiur
   interval: 1h
   path: ./kubernetes/apps/kopiur-system/kopiur/repository

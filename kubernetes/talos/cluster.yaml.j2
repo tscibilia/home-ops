@@ -7,6 +7,11 @@ machine:
     apidCheckExtKeyUsage: true
     diskQuotaSupport: true
     rbac: true
+  # talos-logs-relay listens here on the host network.
+  logging:
+    destinations:
+      - endpoint: tcp://127.0.0.1:6050/
+        format: json_lines
   token: ak://talos-m70q/MACHINE_TOKEN
   # Uncomment below if the tuppr upgrade complains about a mis-match in the image
   {# nodeAnnotations:
@@ -104,6 +109,11 @@ kind: RegistryAuthConfig
 name: ghcr.io
 username: ak://kubernetes/github/GHCR_USER
 password: ak://kubernetes/github/GHCR_TOKEN
+---
+apiVersion: v1alpha1
+kind: KmsgLogConfig
+name: talos-logs-relay
+url: tcp://127.0.0.1:6050/
 ---
 apiVersion: v1alpha1
 kind: KernelModuleConfig
