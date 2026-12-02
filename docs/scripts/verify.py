@@ -120,12 +120,15 @@ def storage_classes():
 
 def cnpg_on_disk() -> set[str]:
     """Directories that actually hold a CNPG Cluster, not every subdirectory."""
-    root = ROOT / "kubernetes" / "apps" / "database" / "cnpg"
     found = set()
-    for d in sorted(root.iterdir()):
-        manifest = d / "cluster.yaml"
-        if d.is_dir() and manifest.exists() and re.search(r"^kind: Cluster$", manifest.read_text(), re.M):
-            found.add(d.name)
+    for root in (
+        ROOT / "kubernetes" / "apps" / "database" / "cnpg",
+        ROOT / "kubernetes" / "apps" / "cnpg-system",
+    ):
+        for d in sorted(root.iterdir()):
+            manifest = d / "cluster.yaml"
+            if d.is_dir() and manifest.exists() and re.search(r"^kind: Cluster$", manifest.read_text(), re.M):
+                found.add(d.name)
     return found
 
 
@@ -133,14 +136,14 @@ def cnpg_in_table() -> set[str]:
     return set(re.findall(r"^\| `([a-z0-9-]+)`\s*\|", section("storage.md", "CNPG (PostgreSQL)"), re.M))
 
 
-@check("cnpg", "CNPG cluster names in docs exist under apps/database/cnpg/")
+@check("cnpg", "CNPG cluster names in docs exist under the CNPG app directories")
 def cnpg_clusters():
     named = cnpg_in_table()
     # "cluster" can lead or trail the name: pgsql-cluster, pgcluster-default.
     named |= set(re.findall(r"CNPG_NAME:[^\n#]*?\b([a-z0-9-]*cluster[a-z0-9-]*)\b", context_text()))
     skip = ignored("cnpg")
     return [
-        f"docs name CNPG cluster `{c}`, no directory under apps/database/cnpg/"
+        f"docs name CNPG cluster `{c}`, no directory under the CNPG app directories"
         for c in sorted(named - cnpg_on_disk() - skip)
     ]
 
@@ -155,7 +158,7 @@ def cnpg_clusters_documented():
     """
     skip = ignored("cnpg-undocumented")
     return [
-        f"CNPG cluster `{c}` exists under apps/database/cnpg/, not in storage.md's table"
+        f"CNPG cluster `{c}` exists in an app directory, not in storage.md's table"
         for c in sorted(cnpg_on_disk() - cnpg_in_table() - skip)
     ]
 
