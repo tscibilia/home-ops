@@ -64,7 +64,7 @@ jobs:
       - name: Setup Mise - Flate
         uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
         with:
-          version: 2026.11.14 # 2026.9.3 error publishing upstream
+          version: 2026.11.15 # 2026.9.3 error publishing upstream
           cache: false
           tool_versions: |
             github:home-operations/flate 0.8.1
@@ -102,7 +102,7 @@ jobs:
       - name: Setup Mise - Talos
         uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
         with:
-          version: 2026.11.14 # 2026.9.3 error publishing upstream
+          version: 2026.11.15 # 2026.9.3 error publishing upstream
           cache: false
           tool_versions: |
             talosctl latest
