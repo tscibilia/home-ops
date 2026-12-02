@@ -15,7 +15,8 @@ was one more reconcile hop with no rendered difference.
 - Point `FluxInstance.spec.sync.path` at `kubernetes/apps` and delete `kubernetes/flux/`.
 - Move the HelmRelease-defaults patch into `instance.kustomize.patches`, targeting the
   generated `flux-system` Kustomization. It adds `/spec/patches` to the root, which then
-  applies the same nested defaults to every child Kustomization as before.
+  applies the HelmRelease defaults to every child Kustomization. Child Kustomizations
+  keep Flux's default `deletionPolicy`; the root does not set one.
 - `FLATE_PATH`, the image-pull workflow, and local validation use `kubernetes/apps`.
 - Keep konflate, with `clusterPath: ./kubernetes/apps`. flate renders the entry path as
   a root Kustomization, so the root layer stays visible; remove konflate when kritika
