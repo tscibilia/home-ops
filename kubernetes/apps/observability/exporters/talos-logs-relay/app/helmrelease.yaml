@@ -47,6 +47,10 @@ spec:
         memory: 32Mi
       limits:
         memory: 128Mi
+    tolerations:
+      - key: nvidia.com/gpu
+        operator: Exists
+        effect: NoSchedule
     serviceMonitor:
       enabled: true
     hostVolumes: []
