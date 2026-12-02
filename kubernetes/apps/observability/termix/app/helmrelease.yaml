@@ -40,7 +40,7 @@ spec:
                 custom: true
                 spec: &probeSpec
                   httpGet:
-                    path: /health
+                    path: /health/live
                     port: *port
                   periodSeconds: 30
                   timeoutSeconds: 5
@@ -49,6 +49,9 @@ spec:
                 <<: *probes
                 spec:
                   <<: *probeSpec
+                  httpGet:
+                    path: /health/ready
+                    port: *port
                   periodSeconds: 10
               startup:
                 <<: *probes
