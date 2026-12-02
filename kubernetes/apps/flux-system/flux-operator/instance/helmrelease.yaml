@@ -16,11 +16,13 @@ spec:
         version: 2.x
       cluster:
         networkPolicy: false
+        size: medium
       components:
         - source-controller
         - kustomize-controller
         - helm-controller
         - notification-controller
+        - source-watcher
       sync:
         kind: GitRepository
         url: "https://github.com/tscibilia/home-ops.git"

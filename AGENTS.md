@@ -16,7 +16,7 @@ Home-ops monorepo. K8s cluster (Talos + Flux CD + Helm/Kustomize) on 3 bare-meta
 ## Repository map
 
 - `kubernetes/apps/<namespace>/<app>/`: application Flux Kustomizations, HelmReleases, chart sources, and configuration.
-- `kubernetes/apps/flux-system/flux-instance/`: Flux entry point; the FluxInstance syncs `kubernetes/apps` and carries the cluster-wide HelmRelease defaults.
+- `kubernetes/apps/flux-system/flux-operator/`: Flux entry point; `instance/` holds the FluxInstance that syncs `kubernetes/apps` and the cluster-wide HelmRelease defaults.
 - `kubernetes/components/`: reusable Kustomize components, including namespaces, CloudNativePG, and backups.
 - `kubernetes/talos/`: Talos templates, node overrides, version declarations, and operational recipes.
 - `kubernetes/bootstrap/`: cluster bootstrap configuration and recipes.

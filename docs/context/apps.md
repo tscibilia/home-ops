@@ -72,7 +72,6 @@ Full list by namespace. The source of truth is `kubernetes/apps/`; the list belo
 
 ## flux-system
 
-- flux-instance
 - flux-operator
 - konflate _(local manifest rendering)_
 

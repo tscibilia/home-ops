@@ -199,3 +199,8 @@ The one exception is `external-dns`: its OCIRepository points at a private
 chart `ocharted` proxy which wont resolve due to a race condition, so the
 bootstrap CRD source in `helmfile/crds.yaml` is pinned to the public
 `ghcr.io/home-operations/charts-mirror/external-dns` instead.
+
+Both templates read from `kubernetes/apps/<namespace>/<release>/app`. When a
+release's manifests live elsewhere, the helmfile release sets a `path` label,
+relative to the namespace directory. `flux-instance`, for example, sets
+`path: flux-operator/instance`.
