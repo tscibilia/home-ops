@@ -6,7 +6,6 @@ resources:
   - ./externalsecret.yaml
   - ./grafanaalert.yaml
   - ./helmrelease.yaml
-  - ./ocirepository.yaml
 configMapGenerator:
   - name: recyclarr-configmap
     files:

@@ -11,7 +11,7 @@ reconciled by the dedicated `llmkube-models` Flux Kustomization:
 
 ```
 llmkube/
-  ocirepository.yaml  helmrelease.yaml  kustomization.yaml   # the operator
+  helmrelease.yaml  kustomization.yaml   # the operator
   modelpool.yaml            # ai3090-slot — spans two apps, so it lives here
   modelrouter.yaml          # ai3090-router — activates a pool member on request
 

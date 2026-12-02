@@ -5,9 +5,12 @@ kind: HelmRelease
 metadata:
   name: litellm-operator
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: litellm-operator
+    spec:
+      url: oci://ghcr.io/home-operations/charts/litellm-operator
+      ref:
+        tag: 0.0.28
   interval: 30m
   upgrade:
     remediation:

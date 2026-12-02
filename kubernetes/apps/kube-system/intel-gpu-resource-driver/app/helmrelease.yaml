@@ -5,9 +5,12 @@ kind: HelmRelease
 metadata:
   name: &app intel-gpu-resource-driver
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: *app
+    spec:
+      url: oci://ghcr.io/intel/intel-resource-drivers-for-kubernetes/intel-gpu-resource-driver-chart
+      ref:
+        tag: 0.12.0
   interval: 1h
   values:
     cdi:

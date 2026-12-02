@@ -76,9 +76,9 @@ over any reference app's values.
 ### Versions — read, never recall
 
 ```bash
-# app-template chart tag (repo mode across app-template OCIRepositories)
-for f in kubernetes/apps/*/*/app/ocirepository.yaml; do
-  yq -r 'select(.spec.url == "oci://ghcr.io/bjw-s-labs/helm/app-template") | .spec.ref.tag' "$f"
+# app-template chart tag (repo mode across app-template chart templates)
+for f in kubernetes/apps/*/*/app/helmrelease.yaml; do
+  yq -r 'select(.spec.chart.spec.url == "oci://ghcr.io/bjw-s-labs/helm/app-template") | .spec.chart.spec.ref.tag' "$f"
 done | sort | uniq -c | sort -rn | head -1
 
 # postgres-init tag (only with CNPG)
@@ -93,7 +93,6 @@ done | sort | uniq -c | sort -rn | head -1
 | ----------------------------- | -------------------------------------------------- |
 | `ks.yaml`                     | always                                             |
 | `app/kustomization.yaml`      | always                                             |
-| `app/ocirepository.yaml`      | always                                             |
 | `app/helmrelease.yaml`        | always                                             |
 | `app/externalsecret.yaml`     | the app reads secrets                              |
 | `app/pocketidoidcclient.yaml` | auth is native OIDC                                |
@@ -108,7 +107,7 @@ done | sort | uniq -c | sort -rn | head -1
 `cluster-secrets` Secret; `retryInterval: 5m` with CNPG; `healthChecks` and
 `healthCheckExprs` with CNPG; `prune: true`; `sourceRef` to the app's `ExternalArtifact`; `targetNamespace`.
 
-**The HelmRelease carries:** `chartRef` to the app's OCIRepository; `interval: 1h`;
+**The HelmRelease carries:** an inline `chart` (`kind: OCIRepository` with `url` and `ref.tag`); `interval: 1h`;
 `values.controllers.<name>` with the app container; `values.service`; `values.route` when
 exposed; `values.persistence` for PVC, config, or emptyDir mounts.
 

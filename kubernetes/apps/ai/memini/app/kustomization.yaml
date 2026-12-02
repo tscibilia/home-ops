@@ -6,7 +6,6 @@ resources:
   - ./externalsecret.yaml
   - ./helmrelease.yaml
   - ./litellmkey.yaml
-  - ./ocirepository.yaml
   - ./pushsecret.yaml
 generatorOptions:
   disableNameSuffixHash: true

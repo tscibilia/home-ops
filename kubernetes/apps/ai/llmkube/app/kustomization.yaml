@@ -6,4 +6,3 @@ resources:
   - ./helmrelease.yaml
   - ./modelpool.yaml
   - ./modelrouter.yaml
-  - ./ocirepository.yaml

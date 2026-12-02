@@ -5,9 +5,12 @@ kind: HelmRelease
 metadata:
   name: &app external-dns
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: *app
+    spec:
+      url: oci://ocharted.t0m.co/kubernetes-sigs.github.io/external-dns/external-dns
+      ref:
+        tag: 1.24.0
   interval: 1h
   values:
     fullnameOverride: *app

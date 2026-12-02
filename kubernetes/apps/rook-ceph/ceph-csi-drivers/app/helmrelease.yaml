@@ -5,9 +5,12 @@ kind: HelmRelease
 metadata:
   name: &app ceph-csi-drivers
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: *app
+    spec:
+      url: oci://ocharted.t0m.co/ceph.github.io/ceph-csi-operator/ceph-csi-drivers
+      ref:
+        tag: 1.1.0
   interval: 1h
   values:
     drivers:

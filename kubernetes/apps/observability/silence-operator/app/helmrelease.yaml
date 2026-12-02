@@ -5,9 +5,12 @@ kind: HelmRelease
 metadata:
   name: &app silence-operator
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: *app
+    spec:
+      url: oci://gsoci.azurecr.io/charts/giantswarm/silence-operator
+      ref:
+        tag: 0.22.0
   interval: 1h
   values:
     alertmanagerAddress: http://alertmanager-operated.observability.svc.cluster.local:9093

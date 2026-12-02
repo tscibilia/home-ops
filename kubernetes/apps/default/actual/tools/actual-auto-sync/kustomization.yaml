@@ -5,6 +5,5 @@ kind: Kustomization
 resources:
   - ./externalsecret.yaml
   - ./helmrelease.yaml
-  - ./ocirepository.yaml
   - ./grafanaalert.yaml
   # - ./vmrule.yaml  # Replaced with grafanaalert.yaml (no VM operator needed)
