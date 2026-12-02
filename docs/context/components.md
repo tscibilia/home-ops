@@ -52,7 +52,7 @@ dependsOn:
 | `KOPIUR_PUID`          | `1000`               | mover runAsUser        |
 | `KOPIUR_PGID`          | `1000`               | mover runAsGroup       |
 
-The repository password lives beside the `ClusterRepository` in `kopiur-system`; central movers read it there, so app namespaces hold no copy. Do not add it per app. Because movers run centrally, a policy needing `KOPIUR_PUID`/`KOPIUR_PGID` other than `1000` (or any `privileged` securityContext) is satisfied by the `kopiur.home-operations.com/privileged-movers` annotation on the `kopiur-system` Namespace — never on the app's Namespace.
+The repository password lives beside the `ClusterRepository` in `kopiur-system`; central movers read it there, so app namespaces hold no copy. Do not add it per app. A policy needing `KOPIUR_PUID`/`KOPIUR_PGID` other than `1000` (or any privileged `securityContext`) needs the `kopiur.home-operations.com/privileged-movers` annotation on **both** the `kopiur-system` Namespace and the Namespace holding the `SnapshotPolicy` — kopiur mints `kopiur-mover` in each and checks both.
 
 **Restore:** edit the `Restore` CR (named `${APP}`, in the app's namespace) and set `spec.offset` to the number of snapshots back you want (0 = latest). The PVC is re-populated via the CSI populator; then delete and recreate the pod to mount it.
 
