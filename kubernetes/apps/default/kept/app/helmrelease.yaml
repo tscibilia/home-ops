@@ -31,7 +31,7 @@ spec:
           02-bootstrap:
             image: &image
               repository: ghcr.io/keptinventory/kept
-              tag: 1.14.8@sha256:9ac5c184fd55766166b6cb99c9e5c66b3974a5526c3533b4bf322ad161fa5b7b
+              tag: 1.14.10@sha256:8f67bdf03439ff15eee08fa9da771933f9d2f484d0513f4e1833857bbf7bb7b6
             command: ["sh", "-c"]
             args:
               - kept bootstrap && psql -v ON_ERROR_STOP=1 -c 'GRANT kept_owner TO kept'
