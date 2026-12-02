@@ -37,9 +37,13 @@ Full list by namespace. The source of truth is `kubernetes/apps/`; the list belo
 
 - cert-manager
 
+## cnpg-system
+
+- cloudnative-pg _(CloudNativePG operator + barman-cloud plugin)_
+
 ## database
 
-- cnpg _(CloudNativePG operator + clusters)_
+- cnpg _(CloudNativePG clusters)_
 - dragonfly _(Redis-compatible cache)_
 - pgadmin [kopiur]
 

@@ -119,11 +119,7 @@ def storage_classes():
 
 
 def cnpg_on_disk() -> set[str]:
-    """Directories that actually hold a CNPG Cluster, not every subdirectory.
-
-    apps/database/cnpg/ also contains app/ and barman-cloud/, which are the
-    operator and its plugin rather than clusters.
-    """
+    """Directories that actually hold a CNPG Cluster, not every subdirectory."""
     root = ROOT / "kubernetes" / "apps" / "database" / "cnpg"
     found = set()
     for d in sorted(root.iterdir()):
