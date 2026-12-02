@@ -10,4 +10,5 @@ resources:
   - ./qbittorrent-exporter/ks.yaml
   - ./radarr-exporter/ks.yaml
   - ./sonarr-exporter/ks.yaml
+  - ./talos-logs-relay/ks.yaml
   - ./nut-exporter/ks.yaml

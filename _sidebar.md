@@ -43,6 +43,7 @@
     - [PairDrop without TURN: image-default STUN only](/docs/adr/0029-pairdrop-stun-only.md)
     - [FluxInstance syncs kubernetes/apps directly](/docs/adr/0030-fluxinstance-synced-apps.md)
     - [Per-app ExternalArtifacts via ArtifactGenerator](/docs/adr/0031-per-app-external-artifacts.md)
+    - [Central kopiur movers](/docs/adr/0032-kopiur-central-execution.md)
 
 - **For agents**
     - [Domain Docs](/docs/agents/domain.md)

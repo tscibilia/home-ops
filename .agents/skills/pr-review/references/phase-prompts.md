@@ -145,8 +145,8 @@ TASKS
 1. Structure: kubernetes/apps/{namespace}/{app}/ with ks.yaml + app/.
 2. ks.yaml: dependsOn, postBuild.substitute, components, targetNamespace — per ADR-0002.
 3. Components in the right place: app components (auth, cnpg, kopiur/backup,
-   zeroscaler) in ks.yaml spec.components; namespace components (alerts, secrets,
-   kopiur/secret) in kubernetes/apps/{ns}/kustomization.yaml. These are never
+   zeroscaler) in ks.yaml spec.components; namespace components (alerts, secrets)
+   in kubernetes/apps/{ns}/kustomization.yaml. These are never
    interchangeable.
 4. Naming: lowercase-dashes resources, kebab-case files, ks.yaml name matches dir.
 5. YAML anchors for repeated values, anchored on first real usage — never a

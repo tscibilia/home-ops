@@ -6,7 +6,6 @@ namespace: default
 components:
   - ../../components/alerts
   - ../../components/secrets
-  - ../../components/kopiur/secret
 resources:
   - ./namespace.yaml
   - ./actual/ks.yaml

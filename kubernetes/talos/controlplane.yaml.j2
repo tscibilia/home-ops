@@ -13,7 +13,6 @@ cluster:
   aggregatorCA:
     crt: ak://talos-m70q/CLUSTER_AGGREGATORCA_CRT
     key: ak://talos-m70q/CLUSTER_AGGREGATORCA_KEY
-  allowSchedulingOnControlPlanes: true
   etcd:
     advertisedSubnets:
       - 192.168.5.0/24
@@ -42,7 +41,8 @@ certExtraSANs:
   - k8s.internal
 extraArgs:
   enable-aggregator-routing: "true"
-  feature-gates: HPAScaleToZero=true
+  # CrossNamespaceVolumeDataSource lets kopiur's central movers read a snapshot across namespaces.
+  feature-gates: CrossNamespaceVolumeDataSource=true,HPAScaleToZero=true
 image: registry.k8s.io/kube-apiserver:v1.37.3
 ---
 apiVersion: v1alpha1
@@ -78,7 +78,7 @@ apiVersion: v1alpha1
 kind: KubeControllerManagerConfig
 extraArgs:
   bind-address: 0.0.0.0
-  feature-gates: HPAScaleToZero=true
+  feature-gates: CrossNamespaceVolumeDataSource=true,HPAScaleToZero=true
 image: registry.k8s.io/kube-controller-manager:v1.37.3
 ---
 apiVersion: v1alpha1
@@ -92,7 +92,7 @@ config:
     - providers:
         - secretbox:
             keys:
-              - name: key1 # must match the key name the legacy secretboxEncryptionSecret field expands to
+              - name: key2 # must match the key name the legacy secretboxEncryptionSecret field expands to
                 secret: ak://talos-m70q/CLUSTER_SECRETBOXENCRYPTIONSECRET
         - identity: {}
       resources:

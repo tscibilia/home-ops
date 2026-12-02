@@ -6,7 +6,6 @@ namespace: kopiur-system
 components:
   - ../../components/alerts
   - ../../components/secrets
-  - ../../components/kopiur/secret
 resources:
   - ./namespace.yaml
   - ./kopiur/ks.yaml

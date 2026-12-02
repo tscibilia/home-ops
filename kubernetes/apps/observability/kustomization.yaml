@@ -6,7 +6,6 @@ namespace: observability
 components:
   - ../../components/alerts
   - ../../components/secrets
-  - ../../components/kopiur/secret
 resources:
   - ./namespace.yaml
   - ./exporters

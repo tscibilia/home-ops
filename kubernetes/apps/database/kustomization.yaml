@@ -6,7 +6,6 @@ namespace: database
 components:
   - ../../components/alerts
   - ../../components/secrets
-  - ../../components/kopiur/secret
 resources:
   - ./namespace.yaml
   - ./cnpg/ks.yaml
