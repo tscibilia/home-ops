@@ -40,6 +40,7 @@
     - [Paseo gets a least-privilege kubeconfig](/docs/adr/0026-paseo-least-privilege-kubeconfig.md)
     - [add-app is a prose procedure, not a scaffolder](/docs/adr/0027-add-app-is-a-prose-procedure.md)
     - [PairDrop relay: public coturn on the VPS](/docs/adr/0028-pairdrop-public-turn.md)
+    - [PairDrop without TURN: image-default STUN only](/docs/adr/0029-pairdrop-stun-only.md)
 
 - **For agents**
     - [Domain Docs](/docs/agents/domain.md)

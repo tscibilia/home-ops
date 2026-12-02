@@ -10,14 +10,6 @@ external_secrets:
     store_ref: akeyless
     remote_ref:
       key: docker/secret-domain
-  COTURN_USER:
-    store_ref: akeyless
-    remote_ref:
-      key: docker/vps-coturn/username
-  COTURN_PASS:
-    store_ref: akeyless
-    remote_ref:
-      key: docker/vps-coturn/password
   PROMETHEUS_USERNAME:
     store_ref: akeyless
     remote_ref:

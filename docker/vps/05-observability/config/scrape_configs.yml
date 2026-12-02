@@ -22,11 +22,6 @@ scrape_configs:
       - targets: ["localhost:9092"]
         labels:
           host: vps
-  - job_name: coturn
-    static_configs:
-      - targets: ["localhost:9641"]
-        labels:
-          host: vps
   # Label-driven discovery: a container opts in with `prometheus.scrape=true`
   # plus port/job labels. No edit here, and no published host port needed.
   - job_name: docker
