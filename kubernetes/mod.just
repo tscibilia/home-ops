@@ -127,8 +127,8 @@ restart-ks:
 [doc('Trigger a manual Kopiur snapshot')]
 [script]
 snapshot ns app:
-    just check-tools kubectl kopiur
-    kubectl kopiur snapshot now --policy {{ app }} -n {{ ns }} --wait --logs
+    just check-tools kopiur
+    kopiur snapshot now --policy {{ app }} -n {{ ns }} --wait --logs
 
 [doc('Restore a Kopiur snapshot for an app (in-place, direct-to-PVC, optional offset)')]
 [script]
@@ -139,7 +139,7 @@ restore ns app offset='0':
     kubectl -n {{ ns }} get deploy,sts -l app.kubernetes.io/name={{ app }} -o name \
         | xargs -r -I{} kubectl -n {{ ns }} scale {} --replicas=0
     kubectl -n {{ ns }} wait pod --for=delete --selector="app.kubernetes.io/name={{ app }}" --timeout=5m
-    kubectl kopiur restore --from-policy {{ app }} --to-pvc {{ app }} -n {{ ns }} --wait --logs --offset {{ offset }}
+    kopiur restore --from-policy {{ app }} --to-pvc {{ app }} -n {{ ns }} --wait --logs --offset {{ offset }}
     flux -n {{ ns }} resume kustomization {{ app }}
     flux -n {{ ns }} resume helmrelease {{ app }}
     flux -n {{ ns }} reconcile helmrelease {{ app }} --force
