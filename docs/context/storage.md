@@ -39,6 +39,10 @@ Clusters in the `database` namespace ([ADR-0004](../adr/0004-cloudnativepg-for-p
 They are still on disk as warm rollback copies and are deleted once the new
 clusters have soaked ([ADR-0021](../adr/0021-blue-green-rename-then-in-place-major-upgrade.md)).
 
+The operator, barman-cloud plugin, and the catalogs for the new clusters live in
+`cnpg-system`; the blue clusters still use the `database` catalogs until
+[#5207](https://redirect.github.com/tscibilia/home-ops/issues/5207) finishes.
+
 <!-- verify-ignore: cnpg-undocumented pgsql-cluster -->
 <!-- verify-ignore: cnpg-undocumented pgvector-cluster -->
 
