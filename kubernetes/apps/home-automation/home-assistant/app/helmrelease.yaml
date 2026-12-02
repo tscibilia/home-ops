@@ -7,9 +7,12 @@ metadata:
   labels:
     app.kubernetes.io/sidecar: &sidecar code-server
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: *app
+    spec:
+      url: oci://ghcr.io/bjw-s-labs/helm/app-template
+      ref:
+        tag: 5.3.0
   interval: 1h
   values:
     controllers:

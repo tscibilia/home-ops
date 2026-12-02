@@ -5,9 +5,12 @@ kind: HelmRelease
 metadata:
   name: &app metrics-server
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: *app
+    spec:
+      url: oci://ocharted.t0m.co/kubernetes-sigs.github.io/metrics-server/metrics-server
+      ref:
+        tag: 3.14.0
   interval: 1h
   values:
     args:

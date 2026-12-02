@@ -5,9 +5,12 @@ kind: HelmRelease
 metadata:
   name: &app cilium
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: *app
+    spec:
+      url: oci://quay.io/cilium/charts/cilium
+      ref:
+        tag: 1.20.5
   interval: 1h
   values:
     # yaml-language-server: $schema=https://github.com/cilium/cilium/raw/refs/tags/v1.18.0/install/kubernetes/cilium/values.schema.json

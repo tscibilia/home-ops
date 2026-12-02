@@ -189,13 +189,14 @@ re-populated PVC.
 
 ## Single source of truth
 
-The helmfiles define no chart versions or values of their own. Each release's
-chart and version are read from the app's `ocirepository.yaml` and its values
-from the app's `helmrelease.yaml` under `kubernetes/apps/` (see
-[helmfile/templates/](helmfile/templates/)). Bootstrap therefore installs
-exactly what Flux will later reconcile, and Renovate updates only one place.
+The helmfiles define no chart versions and no values of their own. Each release's
+chart and version are read from the `OCIRepository` chart template in the app's
+`helmrelease.yaml`, and its values from the same file, under
+`kubernetes/apps/` (see [helmfile/templates/](helmfile/templates/)). Bootstrap
+therefore installs exactly what Flux will later reconcile, and Renovate updates
+only one place.
 
-The one exception is `external-dns`: its OCIRepository points at a private
+The one exception is `external-dns`: its chart source points at a private
 chart `ocharted` proxy which wont resolve due to a race condition, so the
 bootstrap CRD source in `helmfile/crds.yaml` is pinned to the public
 `ghcr.io/home-operations/charts-mirror/external-dns` instead.

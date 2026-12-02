@@ -6,6 +6,5 @@ resources:
   - ./externalsecret.yaml
   - ./helmrelease.yaml
   - ./litellmkey.yaml
-  - ./ocirepository.yaml
   - ./pocketidoidcclient.yaml
   - ./pushsecret.yaml

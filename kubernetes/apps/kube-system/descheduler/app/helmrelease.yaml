@@ -5,9 +5,12 @@ kind: HelmRelease
 metadata:
   name: &app descheduler
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: *app
+    spec:
+      url: oci://ocharted.t0m.co/kubernetes-sigs.github.io/descheduler/descheduler
+      ref:
+        tag: 0.37.0
   interval: 1h
   values:
     kind: Deployment

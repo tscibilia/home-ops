@@ -75,7 +75,7 @@ jobs:
           OCHARTED_PASSWORD: ${{ steps.load-secrets.outputs.OCHARTED_PASSWORD }}
         run: |
           host="$(grep -rhoE 'oci://ocharted\.[^/]+' ./kubernetes/apps | sed 's|oci://||' | sort -u | head -1)"
-          if [[ -z "$host" ]]; then echo "No ocharted host found in OCIRepository urls" && exit 1; fi
+          if [[ -z "$host" ]]; then echo "No ocharted host found in chart urls" && exit 1; fi
           mkdir -p "$(dirname "$FLATE_REGISTRY_CONFIG")"
           umask 077
           jq -n --arg host "$host" \

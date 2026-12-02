@@ -5,9 +5,12 @@ kind: HelmRelease
 metadata:
   name: &app pocket-id-operator
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: *app
+    spec:
+      url: oci://ghcr.io/aclerici38/charts/pocket-id-operator
+      ref:
+        tag: 0.16.3
   interval: 1h
   values:
     instance:

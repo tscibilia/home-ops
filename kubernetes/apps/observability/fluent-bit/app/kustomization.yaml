@@ -10,4 +10,3 @@ metadata:
     pod-security.kubernetes.io/warn: *ps
 resources:
   - ./helmrelease.yaml
-  - ./ocirepository.yaml

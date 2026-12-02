@@ -23,7 +23,7 @@ defaultInherit: default
 releases:
   - name: external-dns
     namespace: network
-    # The app's OCIRepository points at a private ocharted proxy, race condition
+    # The app's chart source points at a private ocharted proxy, race condition
     # requires local bootstrap CRD from the public charts-mirror instead.
     chart: oci://ghcr.io/home-operations/charts-mirror/external-dns
     version: 1.21.1

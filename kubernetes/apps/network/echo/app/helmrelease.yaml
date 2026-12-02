@@ -5,9 +5,12 @@ kind: HelmRelease
 metadata:
   name: &app echo
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: *app
+    spec:
+      url: oci://ghcr.io/home-operations/charts/echo
+      ref:
+        tag: 0.2.7
   interval: 1h
   values:
     replicaCount: 1

@@ -5,9 +5,12 @@ kind: HelmRelease
 metadata:
   name: &app k8tz
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: *app
+    spec:
+      url: oci://ocharted.t0m.co/k8tz.github.io/k8tz/k8tz
+      ref:
+        tag: 0.22.0
   interval: 1h
   values:
     namespace: null

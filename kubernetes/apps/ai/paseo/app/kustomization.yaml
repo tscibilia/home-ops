@@ -6,7 +6,6 @@ resources:
   - ./externalsecret.yaml
   - ./helmrelease.yaml
   - ./litellmkey.yaml
-  - ./ocirepository.yaml
   - ./pvc.yaml
   - ./rbac.yaml
   - ./talos-serviceaccount.yaml

@@ -5,9 +5,12 @@ kind: HelmRelease
 metadata:
   name: &app grafana-operator
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: *app
+    spec:
+      url: oci://ghcr.io/grafana/helm-charts/grafana-operator
+      ref:
+        tag: 5.25.0
   interval: 1h
   values:
     dashboard:
