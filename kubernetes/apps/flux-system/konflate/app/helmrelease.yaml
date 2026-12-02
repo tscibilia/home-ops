@@ -10,6 +10,9 @@ spec:
     name: *app
   interval: 1h
   values:
+    image:
+      # main bundles flate 0.8.1, the first release that renders ExternalArtifacts; revert to the 0.7.1 tag when it ships
+      digest: sha256:c20ab6f824963a070df5b1f62fa7f7bfb1d82cc94eec8b804e015ea89f5b70d2
     config:
       repo: "github://tscibilia/home-ops"
       clusterPath: ./kubernetes/apps
@@ -35,4 +38,4 @@ spec:
       requests:
         cpu: 50m
       limits:
-        memory: 1Gi
+        memory: 2Gi
