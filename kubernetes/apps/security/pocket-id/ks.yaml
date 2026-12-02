@@ -18,9 +18,8 @@ spec:
         name: cluster-secrets
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: pocket-id
   targetNamespace: security
   wait: true
 ---
@@ -66,7 +65,6 @@ spec:
       current: status.conditions.filter(e, e.type == 'Ready').all(e, e.status == 'True')
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: pocket-id
   targetNamespace: security

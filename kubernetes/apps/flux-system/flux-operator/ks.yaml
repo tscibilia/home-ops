@@ -13,9 +13,8 @@ spec:
         name: cluster-secrets
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: flux-operator
   targetNamespace: flux-system
   wait: true
 ---
@@ -35,7 +34,6 @@ spec:
         name: cluster-secrets
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: flux-operator
   targetNamespace: flux-system

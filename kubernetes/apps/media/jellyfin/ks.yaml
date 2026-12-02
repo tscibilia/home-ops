@@ -24,9 +24,8 @@ spec:
         name: cluster-secrets
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: jellyfin
   targetNamespace: media
   wait: true
 ---
@@ -44,7 +43,6 @@ spec:
   path: ./kubernetes/apps/media/jellyfin/tools
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: jellyfin
   targetNamespace: media

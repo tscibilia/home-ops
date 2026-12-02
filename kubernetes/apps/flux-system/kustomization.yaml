@@ -9,5 +9,6 @@ components:
 resources:
   - ../../components/alerts/github-status
   - ./namespace.yaml
+  - ./artifactgenerator.yaml
   - ./flux-operator/ks.yaml
   - ./konflate/ks.yaml
