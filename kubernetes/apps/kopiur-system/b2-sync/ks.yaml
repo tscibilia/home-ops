@@ -7,6 +7,7 @@ metadata:
 spec:
   dependsOn:
     - name: kopiur
+    - name: kopiur-repository
     - name: secret-stores
       namespace: external-secrets
   interval: 1h

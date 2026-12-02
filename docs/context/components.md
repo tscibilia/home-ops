@@ -13,7 +13,7 @@ Components live in `kubernetes/components/`. They come in two kinds, and the dif
 | Kind                    | Declared in                               | Configured by             | Components                                    |
 | ----------------------- | ----------------------------------------- | ------------------------- | --------------------------------------------- |
 | **app component**       | `ks.yaml` → `spec.components`             | `postBuild.substitute`    | `auth`, `cnpg`, `kopiur/backup`, `zeroscaler` |
-| **namespace component** | `kubernetes/apps/{ns}/kustomization.yaml` | nothing — no per-app vars | `alerts`, `secrets`, `kopiur/secret`          |
+| **namespace component** | `kubernetes/apps/{ns}/kustomization.yaml` | nothing — no per-app vars | `alerts`, `secrets`                           |
 
 Neither kind ever goes in an app's own `app/kustomization.yaml`.
 
@@ -23,7 +23,7 @@ Each section below is complete: everything a component needs in a `ks.yaml` is s
 
 ### kopiur/backup — PVC backup to NFS (clonenas) via Kopia
 
-Uses `kopiur.home-operations.com` CRDs (SnapshotPolicy, SnapshotSchedule, Restore) with a `ClusterRepository` pointing to NFS on `clonenas.internal`. ([ADR-0013](../adr/0013-kopiur-over-volsync.md))
+Uses `kopiur.home-operations.com` CRDs (SnapshotPolicy, SnapshotSchedule, Restore) with a `ClusterRepository` pointing to NFS on `clonenas.internal`. ([ADR-0013](../adr/0013-kopiur-over-volsync.md), [ADR-0032](../adr/0032-kopiur-central-execution.md))
 
 ```yaml
 # ks.yaml
@@ -52,7 +52,7 @@ dependsOn:
 | `KOPIUR_PUID`          | `1000`               | mover runAsUser        |
 | `KOPIUR_PGID`          | `1000`               | mover runAsGroup       |
 
-The repository password comes from the `kopiur/secret` namespace component — see below. Do not add it per app.
+The repository password lives beside the `ClusterRepository` in `kopiur-system`; central movers read it there, so app namespaces hold no copy. Do not add it per app.
 
 **Restore:** edit the `Restore` CR (named `${APP}`, in the app's namespace) and set `spec.offset` to the number of snapshots back you want (0 = latest). The PVC is re-populated via the CSI populator; then delete and recreate the pod to mount it.
 
@@ -212,7 +212,6 @@ Declared once per namespace, alongside the `resources:` list of `ks.yaml` paths.
 components:
     - ../../components/alerts
     - ../../components/secrets
-    - ../../components/kopiur/secret # only where the namespace has kopiur-backed apps
 ```
 
 **Creating a new namespace:** `alerts` and `secrets` are not optional — every namespace has both. Omitting `secrets` is the usual cause of `${SECRET_DOMAIN}` failing to substitute for a new app.
@@ -229,9 +228,9 @@ Every namespace. Creates the `cluster-secrets` ExternalSecret, which is what mak
 
 The same file also declares the `password10` / `password32` / `password64` `Password` generator CRs. Being namespace-scoped, they only exist where this component is applied — which is why an app references one by name rather than declaring its own. See `secrets.md`.
 
-### kopiur/secret — the Kopia repository password
+### kopiur repository secret — the Kopia password
 
-Only namespaces containing kopiur-backed apps. Creates `kopiur-nas-secret` (`KOPIA_PASSWORD`) so the movers in that namespace can open the repository.
+The `kopiur-nas-secret` ExternalSecret (`KOPIA_PASSWORD`) sits beside the `ClusterRepository` in `kopiur-system`. Movers run there under `execution.mode: Central`, so no app namespace needs the password. ([ADR-0032](../adr/0032-kopiur-central-execution.md))
 
-⚠️ The aKeyless key it reads is `/kubernetes/volsync`, not `/kubernetes/kopiur` — a leftover from before [ADR-0013](../adr/0013-kopiur-over-volsync.md). Renaming it means updating the secret in aKeyless and the component together.
+⚠️ The aKeyless key it reads is `/kubernetes/volsync`, not `/kubernetes/kopiur` — a leftover from before [ADR-0013](../adr/0013-kopiur-over-volsync.md). Renaming it means updating the secret in aKeyless and the ExternalSecret together.
 <!-- verify-ignore: akeyless /kubernetes/kopiur -->  named deliberately above as the path that does *not* exist

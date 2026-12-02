@@ -17,8 +17,11 @@ spec:
   encryption:
     passwordSecretRef:
       name: kopiur-nas-secret
-      namespace: kopiur-system
+      namespace: &namespace kopiur-system
       key: KOPIA_PASSWORD
+  # Central movers keep the repository password out of app namespaces.
+  execution:
+    mode: Central
   moverDefaults:
     cache:
       capacity: 1Mi
@@ -40,7 +43,7 @@ spec:
     auth:
       insecure:
         acknowledgeInsecure: true
-    namespace: kopiur-system
+    namespace: *namespace
     readOnly: true
     podSecurityContext:
       fsGroup: 1000

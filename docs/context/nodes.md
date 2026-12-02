@@ -8,6 +8,7 @@
 - **Pod slots are the real node limit:** kubelet `maxPods` is 150 (default 110). At 110, ~240 pods over 3 schedulable nodes meant every node held ~80, so evacuating one needed 120 slots on each of the other two and new pods went `Pending` with `Too many pods`. A cordon is not an eviction signal: descheduler's `RemovePodsViolatingNodeTaints` excludes `node.kubernetes.io/unschedulable`, so cordoning one node no longer evacuates all of it onto the others.
 - **`local-hdd` is ai3090-only:** Static PV on the ai3090 HDD (`/var/mnt/local-hdd`), no dynamic provisioning — a pod using it is pinned to that node. See `storage.md`.
 - **Talos has no SSH:** use `talosctl`; edit templates in `kubernetes/talos/`, then `just talos apply-node <node>`.
+- **Host logs ship from the node, not the pod network:** `talos-logs-relay` listens on `127.0.0.1:6050` in the host network namespace; `machine.logging.destinations` and `KmsgLogConfig` send there, and the pod stamps each line with its own `spec.nodeName`. Query them in VictoriaLogs; the alert fires on the relay's chunk backlog, not on errors, because Fluent Bit does not count delivery failures as errors.
 
 ## All Nodes (base config)
 
