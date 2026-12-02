@@ -16,7 +16,7 @@ Home-ops monorepo. K8s cluster (Talos + Flux CD + Helm/Kustomize) on 3 bare-meta
 ## Repository map
 
 - `kubernetes/apps/<namespace>/<app>/`: application Flux Kustomizations, HelmReleases, chart sources, and configuration.
-- `kubernetes/flux/cluster/`: Flux entry point and cluster-wide application patches.
+- `kubernetes/apps/flux-system/flux-operator/`: Flux entry point; `instance/` holds the FluxInstance that syncs `kubernetes/apps` and the cluster-wide HelmRelease defaults.
 - `kubernetes/components/`: reusable Kustomize components, including namespaces, CloudNativePG, and backups.
 - `kubernetes/talos/`: Talos templates, node overrides, version declarations, and operational recipes.
 - `kubernetes/bootstrap/`: cluster bootstrap configuration and recipes.
@@ -84,8 +84,8 @@ Home-ops monorepo. K8s cluster (Talos + Flux CD + Helm/Kustomize) on 3 bare-meta
 - Then inspect the rendered impact when tools and network access permit:
 
 ```sh
-flate test all --path ./kubernetes/flux/cluster
-flate diff all --path ./kubernetes/flux/cluster --base origin/main
+flate test all --path ./kubernetes/apps
+flate diff all --path ./kubernetes/apps --base origin/main
 ```
 
 _These commands may fetch upstream sources. They do not replace checking CRDs, secrets, or runtime behavior omitted from rendered output. For documentation-only changes, targeted reference and whitespace checks are sufficient. Report which checks ran and any validation gaps; do not claim an unavailable render or test passed._

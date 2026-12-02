@@ -85,7 +85,7 @@ jobs:
       - name: Extract Images
         id: extract
         run: |
-          images="$(flate diff images -p ./kubernetes/flux/cluster -o json)"
+          images="$(flate diff images -p ./kubernetes/apps -o json)"
           printf 'images<<EOF\n%s\nEOF\n' "$images" >> "$GITHUB_OUTPUT"
 
   pull:
