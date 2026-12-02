@@ -47,6 +47,22 @@ spec:
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
+  name: cnpg-catalog
+spec:
+  dependsOn:
+    - name: cnpg-operator
+  interval: 1h
+  path: ./kubernetes/apps/database/cnpg/catalog
+  prune: true
+  sourceRef:
+    kind: ExternalArtifact
+    name: cnpg
+  targetNamespace: database
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
   name: cnpg-pgcluster-default
 spec:
   dependsOn:
@@ -78,6 +94,7 @@ spec:
   dependsOn:
     - name: cnpg-operator
     - name: cnpg-barman-cloud
+    - name: cnpg-catalog
     - name: openebs
       namespace: openebs-system
   interval: 1h

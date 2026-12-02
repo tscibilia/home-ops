@@ -22,6 +22,7 @@
 - [ ] ⚠️ **bookorbit:** no audiobook creation for read-aloud sync, must use kokoro in realtime or explore [epub2tts-kokoro](https://github.com/aedocw/epub2tts-kokoro) to generate audiobooks
 - [ ] ⚠️ **bookorbit:** write-to-file issues on smb/nfs share see [bookorbit/bookorbit#1914](https://redirect.github.com/bookorbit/bookorbit/issues/1914)
 - [ ] ⚠️ **omp** when memini plugin updates to support omp 19.2.x: cp ~/.bun/bin/omp-19.4.1.bak ~/.bun/bin/omp (and re-enable update.auto if you want auto-updates back). Delete the .bak when you're satisfied.
+- [ ] ⚠️ **flate** track upstream issue [home-operations/flate#1770](https://redirect.github.com/home-operations/flate/issues/1770)
 
 ## ⛔ Blocked
 
