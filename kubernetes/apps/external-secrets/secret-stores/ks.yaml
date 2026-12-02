@@ -16,8 +16,7 @@ spec:
   path: ./kubernetes/apps/external-secrets/secret-stores/akeyless
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: secret-stores
   targetNamespace: external-secrets
   wait: true

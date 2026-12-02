@@ -12,9 +12,8 @@ spec:
   path: ./kubernetes/apps/network/tailscale/app
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: tailscale
   targetNamespace: network
   wait: true
 ---
@@ -36,7 +35,6 @@ spec:
         kind: Secret
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: tailscale
   targetNamespace: network

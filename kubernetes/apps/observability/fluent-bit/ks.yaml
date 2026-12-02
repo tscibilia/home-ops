@@ -9,7 +9,6 @@ spec:
   path: ./kubernetes/apps/observability/fluent-bit/app
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: fluent-bit
   targetNamespace: observability

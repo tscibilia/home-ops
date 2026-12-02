@@ -106,7 +106,7 @@ done | sort | uniq -c | sort -rn | head -1
 `pocket-id` as selected; `interval: 1h`; `path`; `postBuild.substitute.APP`; `GATUS_PATH` set to the health path;
 `GATUS_SUBDOMAIN` when it differs from the app name; `postBuild.substituteFrom` the
 `cluster-secrets` Secret; `retryInterval: 5m` with CNPG; `healthChecks` and
-`healthCheckExprs` with CNPG; `prune: true`; `sourceRef`; `targetNamespace`.
+`healthCheckExprs` with CNPG; `prune: true`; `sourceRef` to the app's `ExternalArtifact`; `targetNamespace`.
 
 **The HelmRelease carries:** `chartRef` to the app's OCIRepository; `interval: 1h`;
 `values.controllers.<name>` with the app container; `values.service`; `values.route` when

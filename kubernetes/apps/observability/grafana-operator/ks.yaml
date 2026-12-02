@@ -12,9 +12,8 @@ spec:
   path: ./kubernetes/apps/observability/grafana-operator/app
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: grafana-operator
   targetNamespace: observability
   wait: true
 ---
@@ -56,7 +55,6 @@ spec:
       current: status.conditions.filter(e, e.type == 'Ready').all(e, e.status == 'True')
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: grafana-operator
   targetNamespace: observability
