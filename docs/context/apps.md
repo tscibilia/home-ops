@@ -185,7 +185,7 @@ Full list by namespace. The source of truth is `kubernetes/apps/`; the list belo
 - pocket-id _(OIDC identity provider)_ [kopiur, cnpg]
 - tinyauth _(forward-auth proxy)_ [oidc]
 
-## system-upgrade
+## tuppr-system
 
 - tuppr _(Talos upgrade controller)_
 

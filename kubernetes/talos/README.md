@@ -64,7 +64,7 @@ whose hardware diverges from the fleet. No overrides exist today.
 ## tuppr — Automatic Upgrades
 
 [Tuppr](https://github.com/home-operations/tuppr) is the upgrade controller. It manages Talos and
-Kubernetes version upgrades through a `TalosUpgrade` CR. See `apps/system-upgrade/tuppr/`.
+Kubernetes version upgrades through a `TalosUpgrade` CR. See `apps/tuppr-system/tuppr/`.
 
 To trigger a Talos upgrade:
 
