@@ -9,3 +9,4 @@ components:
 resources:
   - ./namespace.yaml
   - ./cloudnative-pg/ks.yaml
+  - ./pg-default/ks.yaml

@@ -27,13 +27,14 @@ Backing up an app's PVC, the substitution vars, and the restore procedure are al
 
 **Backups:** layered — pgdumps (via `cnpg` component CronJob) to NFS on `clonenas.internal` (`/mnt/vault/backups/kubernetes/postgres`), and continuous WAL archival via barman-cloud to Backblaze B2.
 
-Clusters in the `database` namespace ([ADR-0004](../adr/0004-cloudnativepg-for-postgresql.md), [ADR-0011](../adr/0011-pgvector-cluster-split.md)):
+Clusters in the `database` namespace, plus the `pg-default` replica in `cnpg-system` ([ADR-0004](../adr/0004-cloudnativepg-for-postgresql.md), [ADR-0011](../adr/0011-pgvector-cluster-split.md)):
 
 | Cluster               | Purpose                | Notes                                                            |
 | --------------------- | ---------------------- | ---------------------------------------------------------------- |
 | `pgcluster-default`   | All general apps       | Default                                                          |
 | `pgcluster-vector`    | Immich + pgvector apps | Shared cluster for apps needing vector search; adds vectorchord  |
 | `pgcluster-timescale` | tracearr               | Time-series; built from an `ImageCatalog`, not a plain image tag |
+| `pg-default`          | Blue/green target      | Replica of `pgcluster-default` in `cnpg-system`; cutover pending |
 
 `pgsql-cluster` and `pgvector-cluster` are the pre-rename names of the first two.
 They are still on disk as warm rollback copies and are deleted once the new
@@ -47,13 +48,17 @@ The operator, barman-cloud plugin, and the catalogs for the new clusters live in
 <!-- verify-ignore: cnpg-undocumented pgvector-cluster -->
 
 The PostgreSQL major version is not recorded here — it is whatever `imageName`
-says in each cluster's manifest under `kubernetes/apps/database/cnpg/`. Renovate
-bumps that, so a version written here would be stale the day it changes.
+or `imageCatalogRef` selects in each cluster's manifest. Renovate bumps that, so
+a version written here would be stale the day it changes.
 
 **Connection endpoints:**
 
 - Read-write: `${CNPG_NAME}-rw.database.svc.cluster.local:5432`
 - Read-only: `${CNPG_NAME}-ro.database.svc.cluster.local:5432`
+
+While it is a replica, `pg-default` lives at
+`pg-default-rw.cnpg-system.svc.cluster.local:5432`; consumers stay on the
+`database` endpoints until the cutover.
 
 Secret keys (from component-generated ExternalSecret):
 
