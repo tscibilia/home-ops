@@ -29,13 +29,14 @@ Backing up an app's PVC, the substitution vars, and the restore procedure are al
 
 Clusters serving apps in `cnpg-system` and `database` ([ADR-0004](../adr/0004-cloudnativepg-for-postgresql.md), [ADR-0011](../adr/0011-pgvector-cluster-split.md)):
 
-| Cluster               | Purpose                | Notes                                                            |
-| --------------------- | ---------------------- | ---------------------------------------------------------------- |
-| `pg-default`          | All general apps       | Serving from `cnpg-system`; catalog 18.7                         |
-| `pg-vector`           | Immich + pgvector apps | Serving from `cnpg-system`; catalog 18.7 + vchord 1.5.0          |
-| `pgcluster-default`   | Warm rollback          | Blue copy of the default cluster; delete after the soak          |
-| `pgcluster-vector`    | Warm rollback          | Blue copy of the vector cluster; delete after the soak           |
-| `pgcluster-timescale` | tracearr               | Time-series; built from an `ImageCatalog`, not a plain image tag |
+| Cluster               | Purpose                | Notes                                                              |
+| --------------------- | ---------------------- | ------------------------------------------------------------------ |
+| `pg-default`          | All general apps       | Serving from `cnpg-system`; catalog 18.7                           |
+| `pg-vector`           | Immich + pgvector apps | Serving from `cnpg-system`; catalog 18.7 + vchord 1.5.0            |
+| `pgcluster-default`   | Warm rollback          | Blue copy of the default cluster; delete after the soak            |
+| `pgcluster-vector`    | Warm rollback          | Blue copy of the vector cluster; delete after the soak             |
+| `pgcluster-timescale` | tracearr               | Time-series; built from an `ImageCatalog`, not a plain image tag   |
+| `pg-timescale`        | Blue/green target      | Replica of `pgcluster-timescale` in `cnpg-system`; cutover pending |
 
 `pgsql-cluster` and `pgvector-cluster` are the pre-rename names of the first two.
 They are still on disk as warm rollback copies and are deleted once the new

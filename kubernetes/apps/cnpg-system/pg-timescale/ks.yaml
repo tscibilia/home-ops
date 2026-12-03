@@ -1,0 +1,26 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: pg-timescale
+spec:
+  dependsOn:
+    - name: cnpg-operator
+    - name: cnpg-barman-cloud
+    - name: openebs
+      namespace: openebs-system
+  interval: 1h
+  path: ./kubernetes/apps/cnpg-system/pg-timescale
+  postBuild:
+    substituteFrom:
+      - kind: Secret
+        name: cnpg-operator-secret
+      - kind: Secret
+        name: cluster-secrets
+  prune: true
+  sourceRef:
+    kind: ExternalArtifact
+    name: pg-timescale
+  targetNamespace: cnpg-system
+  wait: true
