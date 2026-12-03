@@ -5,6 +5,4 @@ kind: Kustomization
 resources:
   - ./cluster.yaml
   - ./objectstore.yaml
-  - ./objectstore-source.yaml
   - ./scheduledbackup.yaml
-  - ./service.yaml

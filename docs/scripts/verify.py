@@ -122,9 +122,10 @@ def cnpg_on_disk() -> set[str]:
     """Directories that actually hold a CNPG Cluster, not every subdirectory."""
     found = set()
     for root in (
-        ROOT / "kubernetes" / "apps" / "database" / "cnpg",
         ROOT / "kubernetes" / "apps" / "cnpg-system",
     ):
+        if not root.is_dir():
+            continue
         for d in sorted(root.iterdir()):
             manifest = d / "cluster.yaml"
             if d.is_dir() and manifest.exists() and re.search(r"^kind: Cluster$", manifest.read_text(), re.M):

@@ -44,10 +44,6 @@ Full list by namespace. The source of truth is `kubernetes/apps/`; the list belo
 - pg-timescale _(serving timescale PostgreSQL cluster)_
 - pg-vector _(serving vector PostgreSQL cluster)_
 
-## database
-
-- cnpg _(CloudNativePG clusters)_
-
 ## default
 
 - actual _(budgeting)_ [kopiur, oidc]

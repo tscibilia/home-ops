@@ -6,6 +6,4 @@ resources:
   - ./cluster.yaml
   - ./imagecatalog.yaml
   - ./objectstore.yaml
-  - ./objectstore-source.yaml
   - ./scheduledbackup.yaml
-  - ./service.yaml
