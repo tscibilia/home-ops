@@ -73,7 +73,6 @@ SOURCE = {
 # row, so a new release, an archive or a missing image still reports. Date each review.
 QUIET = {
     "ghcr.io/onedr0p/exportarr": "2026-12-03: v2.3.0 is the latest tag",
-    "ghcr.io/schlagmichdoch/pairdrop": "2026-12-03: latest release",
     "quay.io/poseidon/matchbox": "2026-12-03: v0.11.0 is the latest release; only used by clonenas matchbox",
 }
 
