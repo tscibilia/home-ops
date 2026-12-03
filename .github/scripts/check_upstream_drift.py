@@ -42,27 +42,31 @@ EXIT_CLEAN, EXIT_FINDINGS, EXIT_INCOMPLETE = 0, 10, 11
 WATCH = "watch: "
 
 # image (no tag): reason
-# Private packages pulled with an imagePullSecret; the check reads registries anonymously.
-PRIVATE = {
+# Images whose tags we move ourselves, so Renovate raising them would be noise. Drift is still
+# checked and reported (a tag that can no longer be pulled, an archived upstream, a moved repo);
+# only the "Renovate cannot update this" reasons are excused.
+IGNORE = {
     # Own images, rebuilt by our pipelines; Renovate tracks their tags.
-    "ghcr.io/home-operations/actions-runner": "our own image",
-    "ghcr.io/home-operations/bazarr": "our own image",
-    "ghcr.io/home-operations/busybox": "our own image",
-    "ghcr.io/home-operations/esphome": "our own image",
-    "ghcr.io/home-operations/external-dns-unifi-webhook": "our own image",
-    "ghcr.io/home-operations/home-assistant": "our own image",
-    "ghcr.io/home-operations/plex": "our own image",
-    "ghcr.io/home-operations/postgres-init": "our own image",
-    "ghcr.io/home-operations/prowlarr": "our own image",
-    "ghcr.io/home-operations/qbittorrent": "our own image",
-    "ghcr.io/home-operations/qbittorrent-libtorrentv1": "our own image",
-    "ghcr.io/home-operations/radarr": "our own image",
-    "ghcr.io/home-operations/sonarr": "our own image",
-    "ghcr.io/tscibilia/akeyless-proxy": "our own image",
-    "ghcr.io/tscibilia/ce-transcript-api": "our own image",
-    "ghcr.io/tscibilia/ce-transcript-web": "our own image",
-    "ghcr.io/tscibilia/greenlight": "our own image",
-    "ghcr.io/tscibilia/paseo": "our own image",
+    "ghcr.io/home-operations/actions-runner": "our own image, rebuilt by our pipeline",
+    "ghcr.io/home-operations/bazarr": "our own image, rebuilt by our pipeline",
+    "ghcr.io/home-operations/busybox": "our own image, rebuilt by our pipeline",
+    "ghcr.io/home-operations/esphome": "our own image, rebuilt by our pipeline",
+    "ghcr.io/home-operations/external-dns-unifi-webhook": "our own image, rebuilt by our pipeline",
+    "ghcr.io/home-operations/home-assistant": "our own image, rebuilt by our pipeline",
+    "ghcr.io/home-operations/plex": "our own image, rebuilt by our pipeline",
+    "ghcr.io/home-operations/postgres-init": "our own image, rebuilt by our pipeline",
+    "ghcr.io/home-operations/prowlarr": "our own image, rebuilt by our pipeline",
+    "ghcr.io/home-operations/qbittorrent": "our own image, rebuilt by our pipeline",
+    "ghcr.io/home-operations/qbittorrent-libtorrentv1": "our own image, rebuilt by our pipeline",
+    "ghcr.io/home-operations/radarr": "our own image, rebuilt by our pipeline",
+    "ghcr.io/home-operations/sonarr": "our own image, rebuilt by our pipeline",
+    "ghcr.io/tscibilia/akeyless-proxy": "our own image, rebuilt by our pipeline",
+    "ghcr.io/tscibilia/ce-transcript-api": "our own image, rebuilt by our pipeline",
+    "ghcr.io/tscibilia/ce-transcript-web": "our own image, rebuilt by our pipeline",
+    "ghcr.io/tscibilia/greenlight": "our own image, rebuilt by our pipeline",
+    "ghcr.io/tscibilia/paseo": "our own image, rebuilt by our pipeline",
+    # `server-cuda-bNNNNN` / `server-vulkan-bNNNNN` tracks, versioned by the llamacpp preset.
+    "ghcr.io/ggml-org/llama.cpp": "`server` track, versioned by the llamacpp Renovate preset",
 }
 
 # image (no tag): reason
@@ -71,8 +75,6 @@ PRIVATE = {
 AUTH_ONLY = {
     "cr.fluentbit.io/fluent/fluent-bit": "cr.fluentbit.io answers 403 to anonymous API calls",
 }
-
-IGNORE = {}
 
 # image (no tag): upstream `owner/name`, for images whose source label is missing or names a base.
 SOURCE = {
@@ -443,7 +445,7 @@ Ref = tuple[str, str]
 
 def collect() -> tuple[list[Ref], dict[Ref, dict], dict[Ref, str | None], dict, list[str]]:
     """Look up each image: refs, registry metadata, source repos, upstream, pending."""
-    refs = [ref for ref in image_refs() if ref[0] not in PRIVATE and ref[0] not in AUTH_ONLY]
+    refs = [ref for ref in image_refs() if ref[0] not in AUTH_ONLY]
     with cf.ThreadPoolExecutor(16) as pool:
         metas = dict(zip(refs, pool.map(lambda ref: safe_meta(*ref), refs)))
     repos = {ref: source_repo(ref[0], metas[ref]) for ref in refs}
