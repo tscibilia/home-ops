@@ -37,6 +37,13 @@ spec:
       ports:
         - port: 9999
           protocol: TCP
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: dragonfly-system
+      ports:
+        - port: 9999
+          protocol: TCP
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/networking.k8s.io/networkpolicy_v1.json
 apiVersion: networking.k8s.io/v1
