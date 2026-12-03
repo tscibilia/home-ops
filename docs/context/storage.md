@@ -2,7 +2,7 @@
 
 ## ⚠️ Gotchas & Interactions
 
-- **CNPG endpoints are named after the cluster, not the app:** the `host` key is `{cluster}-rw.${CNPG_NAMESPACE}.svc.cluster.local` — `pg-default-rw.cnpg-system` or `pgcluster-vector-rw.database`, shared by every app on that cluster. Use the `host` key from `${APP}-pguser-secret` rather than composing a name. Never point an app at `-ro`; that is the read replica.
+- **CNPG endpoints are named after the cluster, not the app:** the `host` key is `{cluster}-rw.${CNPG_NAMESPACE}.svc.cluster.local` — `pg-default-rw.cnpg-system` or `pg-vector-rw.cnpg-system`, shared by every app on that cluster. Use the `host` key from `${APP}-pguser-secret` rather than composing a name. Never point an app at `-ro`; that is the read replica.
 - **Ceph mutes four `AUTH_INSECURE_*` warnings on purpose:** Ceph Tentacle (v20) flags the older `aes` cephx cipher. Daemon keys (mon/mgr/osd) are rotated to `aes256k` via `security.cephx.daemon`, but CSI keys are pinned to `aes` because `aes256k` needs a host kernel of 7.0+ and the Talos nodes are below that. The remaining warnings cannot clear, so they are muted declaratively in `cephClusterSpec.healthCheck.muteHealthWarning`. Unmute — and drop `security.cephx.csi.keyType` — once the nodes reach kernel 7.0+.
 - **openebs-hostpath is node-local:** Data is tied to the node. A pod rescheduling to a different node loses access to its PVC.
 
@@ -27,27 +27,15 @@ Backing up an app's PVC, the substitution vars, and the restore procedure are al
 
 **Backups:** layered — pgdumps (via `cnpg` component CronJob) to NFS on `clonenas.internal` (`/mnt/vault/backups/kubernetes/postgres`), and continuous WAL archival via barman-cloud to Backblaze B2.
 
-Clusters in `cnpg-system`, plus the blue copies in `database` ([ADR-0004](../adr/0004-cloudnativepg-for-postgresql.md), [ADR-0011](../adr/0011-pgvector-cluster-split.md)):
+Clusters in `cnpg-system` ([ADR-0004](../adr/0004-cloudnativepg-for-postgresql.md), [ADR-0011](../adr/0011-pgvector-cluster-split.md)):
 
-| Cluster               | Purpose                | Notes                                                     |
-| --------------------- | ---------------------- | --------------------------------------------------------- |
-| `pg-default`          | All general apps       | Serving from `cnpg-system`; catalog 18.7                  |
-| `pg-vector`           | Immich + pgvector apps | Serving from `cnpg-system`; catalog 18.7 + vchord 1.5.0   |
-| `pgcluster-default`   | Warm rollback          | Blue copy of the default cluster; delete after the soak   |
-| `pgcluster-vector`    | Warm rollback          | Blue copy of the vector cluster; delete after the soak    |
-| `pg-timescale`        | tracearr               | Serving from `cnpg-system`; `timescaledb` catalog         |
-| `pgcluster-timescale` | Warm rollback          | Blue copy of the timescale cluster; delete after the soak |
+| Cluster        | Purpose                | Notes                                                   |
+| -------------- | ---------------------- | ------------------------------------------------------- |
+| `pg-default`   | All general apps       | Serving from `cnpg-system`; catalog 18.7                |
+| `pg-vector`    | Immich + pgvector apps | Serving from `cnpg-system`; catalog 18.7 + vchord 1.5.0 |
+| `pg-timescale` | tracearr               | Serving from `cnpg-system`; `timescaledb` catalog       |
 
-`pgsql-cluster` and `pgvector-cluster` are the pre-rename names of the first two.
-They are still on disk as warm rollback copies and are deleted once the new
-clusters have soaked ([ADR-0021](../adr/0021-blue-green-rename-then-in-place-major-upgrade.md)).
-
-The operator, barman-cloud plugin, and the catalogs for the new clusters live in
-`cnpg-system`; the blue clusters still use the `database` catalogs until
-[#5207](https://redirect.github.com/tscibilia/home-ops/issues/5207) finishes.
-
-<!-- verify-ignore: cnpg-undocumented pgsql-cluster -->
-<!-- verify-ignore: cnpg-undocumented pgvector-cluster -->
+The operator, barman-cloud plugin, and the catalogs live in `cnpg-system`.
 
 The PostgreSQL major version is not recorded here — it is whatever `imageName`
 or `imageCatalogRef` selects in each cluster's manifest. Renovate bumps that, so
@@ -58,7 +46,7 @@ a version written here would be stale the day it changes.
 - Read-write: `${CNPG_NAME}-rw.${CNPG_NAMESPACE}.svc.cluster.local:5432`
 - Read-only: `${CNPG_NAME}-ro.${CNPG_NAMESPACE}.svc.cluster.local:5432`
 
-All serving apps use `CNPG_NAMESPACE=cnpg-system`; the blue clusters in `database` are rollback only, and no app points at them.
+All apps use `CNPG_NAMESPACE=cnpg-system`.
 
 Secret keys (from component-generated ExternalSecret):
 
