@@ -26,6 +26,7 @@ spec:
               PORT: &port 5580
               LOG_LEVEL: debug
               PRODUCTION_MODE: "true" # dashboard behind the envoy route
+              NODE_OPTIONS: --max-old-space-size=768
             args:
               - --storage-path=/data
               - --primary-interface=net1
@@ -55,8 +56,10 @@ spec:
               requests:
                 cpu: 50m
                 memory: 100M
+              # Node/V8 needs headroom above the 128M the Python server ran in; the
+              # first start also migrates the legacy node data.
               limits:
-                memory: 128M
+                memory: 1Gi
             securityContext:
               privileged: true
         pod:
