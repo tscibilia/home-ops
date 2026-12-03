@@ -45,21 +45,9 @@ WATCH = "watch: "
 # Images whose tags we move ourselves, so Renovate raising them would be noise. Drift is still
 # checked and reported (a tag that can no longer be pulled, an archived upstream, a moved repo);
 # only the "Renovate cannot update this" reasons are excused.
+# ghcr.io/home-operations/* is a public org, not ours; kept in the check so a stopped build or
+# deprecation there is reported, not excused.
 IGNORE = {
-    # Own images, rebuilt by our pipelines; Renovate tracks their tags.
-    "ghcr.io/home-operations/actions-runner": "our own image, rebuilt by our pipeline",
-    "ghcr.io/home-operations/bazarr": "our own image, rebuilt by our pipeline",
-    "ghcr.io/home-operations/busybox": "our own image, rebuilt by our pipeline",
-    "ghcr.io/home-operations/esphome": "our own image, rebuilt by our pipeline",
-    "ghcr.io/home-operations/external-dns-unifi-webhook": "our own image, rebuilt by our pipeline",
-    "ghcr.io/home-operations/home-assistant": "our own image, rebuilt by our pipeline",
-    "ghcr.io/home-operations/plex": "our own image, rebuilt by our pipeline",
-    "ghcr.io/home-operations/postgres-init": "our own image, rebuilt by our pipeline",
-    "ghcr.io/home-operations/prowlarr": "our own image, rebuilt by our pipeline",
-    "ghcr.io/home-operations/qbittorrent": "our own image, rebuilt by our pipeline",
-    "ghcr.io/home-operations/qbittorrent-libtorrentv1": "our own image, rebuilt by our pipeline",
-    "ghcr.io/home-operations/radarr": "our own image, rebuilt by our pipeline",
-    "ghcr.io/home-operations/sonarr": "our own image, rebuilt by our pipeline",
     "ghcr.io/tscibilia/akeyless-proxy": "our own image, rebuilt by our pipeline",
     "ghcr.io/tscibilia/ce-transcript-api": "our own image, rebuilt by our pipeline",
     "ghcr.io/tscibilia/ce-transcript-web": "our own image, rebuilt by our pipeline",
