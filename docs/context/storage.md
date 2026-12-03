@@ -34,6 +34,7 @@ Clusters serving apps in `cnpg-system` and `database` ([ADR-0004](../adr/0004-cl
 | `pg-default`          | All general apps       | Serving from `cnpg-system`; catalog 18.7                         |
 | `pgcluster-default`   | Warm rollback          | Blue copy of the default cluster; delete after the soak          |
 | `pgcluster-vector`    | Immich + pgvector apps | Shared cluster for apps needing vector search; adds vectorchord  |
+| `pg-vector`           | Blue/green target      | Replica of `pgcluster-vector` in `cnpg-system`; cutover pending  |
 | `pgcluster-timescale` | tracearr               | Time-series; built from an `ImageCatalog`, not a plain image tag |
 
 `pgsql-cluster` and `pgvector-cluster` are the pre-rename names of the first two.
