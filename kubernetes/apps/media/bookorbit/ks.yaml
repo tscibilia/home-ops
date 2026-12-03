@@ -28,6 +28,7 @@ spec:
       # Read-aloud scratch: ~4x audio + 7x EPUB + 512Mi per job, folders kept 7d
       KOPIUR_CAPACITY: 10Gi
       CNPG_NAME: &postgresAppName pgcluster-vector
+      CNPG_NAMESPACE: database
     substituteFrom:
       - kind: Secret
         name: cluster-secrets

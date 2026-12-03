@@ -2,7 +2,7 @@
 
 ## ⚠️ Gotchas & Interactions
 
-- **CNPG endpoints are named after the cluster, not the app:** the `host` key is `{cluster}-rw.database.svc.cluster.local` — `pgcluster-default-rw` or `pgcluster-vector-rw`, shared by every app on that cluster. Use the `host` key from `${APP}-pguser-secret` rather than composing a name. Never point an app at `-ro`; that is the read replica.
+- **CNPG endpoints are named after the cluster, not the app:** the `host` key is `{cluster}-rw.${CNPG_NAMESPACE}.svc.cluster.local` — `pg-default-rw.cnpg-system` or `pgcluster-vector-rw.database`, shared by every app on that cluster. Use the `host` key from `${APP}-pguser-secret` rather than composing a name. Never point an app at `-ro`; that is the read replica.
 - **Ceph mutes four `AUTH_INSECURE_*` warnings on purpose:** Ceph Tentacle (v20) flags the older `aes` cephx cipher. Daemon keys (mon/mgr/osd) are rotated to `aes256k` via `security.cephx.daemon`, but CSI keys are pinned to `aes` because `aes256k` needs a host kernel of 7.0+ and the Talos nodes are below that. The remaining warnings cannot clear, so they are muted declaratively in `cephClusterSpec.healthCheck.muteHealthWarning`. Unmute — and drop `security.cephx.csi.keyType` — once the nodes reach kernel 7.0+.
 - **openebs-hostpath is node-local:** Data is tied to the node. A pod rescheduling to a different node loses access to its PVC.
 
@@ -27,14 +27,14 @@ Backing up an app's PVC, the substitution vars, and the restore procedure are al
 
 **Backups:** layered — pgdumps (via `cnpg` component CronJob) to NFS on `clonenas.internal` (`/mnt/vault/backups/kubernetes/postgres`), and continuous WAL archival via barman-cloud to Backblaze B2.
 
-Clusters in the `database` namespace, plus the `pg-default` replica in `cnpg-system` ([ADR-0004](../adr/0004-cloudnativepg-for-postgresql.md), [ADR-0011](../adr/0011-pgvector-cluster-split.md)):
+Clusters serving apps in `cnpg-system` and `database` ([ADR-0004](../adr/0004-cloudnativepg-for-postgresql.md), [ADR-0011](../adr/0011-pgvector-cluster-split.md)):
 
 | Cluster               | Purpose                | Notes                                                            |
 | --------------------- | ---------------------- | ---------------------------------------------------------------- |
-| `pgcluster-default`   | All general apps       | Default                                                          |
+| `pg-default`          | All general apps       | Serving from `cnpg-system`; catalog 18.7                         |
+| `pgcluster-default`   | Warm rollback          | Blue copy of the default cluster; delete after the soak          |
 | `pgcluster-vector`    | Immich + pgvector apps | Shared cluster for apps needing vector search; adds vectorchord  |
 | `pgcluster-timescale` | tracearr               | Time-series; built from an `ImageCatalog`, not a plain image tag |
-| `pg-default`          | Blue/green target      | Replica of `pgcluster-default` in `cnpg-system`; cutover pending |
 
 `pgsql-cluster` and `pgvector-cluster` are the pre-rename names of the first two.
 They are still on disk as warm rollback copies and are deleted once the new
@@ -53,12 +53,10 @@ a version written here would be stale the day it changes.
 
 **Connection endpoints:**
 
-- Read-write: `${CNPG_NAME}-rw.database.svc.cluster.local:5432`
-- Read-only: `${CNPG_NAME}-ro.database.svc.cluster.local:5432`
+- Read-write: `${CNPG_NAME}-rw.${CNPG_NAMESPACE}.svc.cluster.local:5432`
+- Read-only: `${CNPG_NAME}-ro.${CNPG_NAMESPACE}.svc.cluster.local:5432`
 
-While it is a replica, `pg-default` lives at
-`pg-default-rw.cnpg-system.svc.cluster.local:5432`; consumers stay on the
-`database` endpoints until the cutover.
+General apps use `CNPG_NAMESPACE=cnpg-system`; vector and timescale apps use `database`. `pgcluster-default` remains reachable at its old endpoint for rollback, but no app points at it.
 
 Secret keys (from component-generated ExternalSecret):
 

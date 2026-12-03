@@ -10,8 +10,8 @@ spec:
   dependsOn:
     - name: secret-stores
       namespace: external-secrets
-    - name: cnpg-pgcluster-default
-      namespace: database
+    - name: pg-default
+      namespace: cnpg-system
     - name: pocket-id
       namespace: security
   interval: 1h
@@ -22,7 +22,8 @@ spec:
       APP: *app
       GATUS_SUBDOMAIN: mail
       GATUS_PATH: /api/health
-      CNPG_NAME: &postgresAppName pgcluster-default
+      CNPG_NAME: &postgresAppName pg-default
+      CNPG_NAMESPACE: cnpg-system
     substituteFrom:
       - kind: Secret
         name: cluster-secrets
@@ -30,7 +31,7 @@ spec:
     - apiVersion: &postgresVersion postgresql.cnpg.io/v1
       kind: &postgresKind Cluster
       name: *postgresAppName
-      namespace: database
+      namespace: cnpg-system
   healthCheckExprs:
     - apiVersion: *postgresVersion
       kind: *postgresKind

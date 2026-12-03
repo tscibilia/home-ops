@@ -38,7 +38,7 @@ spec:
       min_refresh_interval: 2s
     database:
       name: *app
-      host: "${CNPG_NAME}-rw.database.svc.cluster.local:5432"
+      host: "${CNPG_NAME}-rw.${CNPG_NAMESPACE}.svc.cluster.local:5432"
       ssl_mode: disable
       type: postgres
     log:

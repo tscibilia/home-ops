@@ -26,6 +26,7 @@ spec:
       GATUS_SUBDOMAIN: img
       GATUS_PATH: /api/server/ping
       CNPG_NAME: &postgresAppName pgcluster-vector
+      CNPG_NAMESPACE: database
       PG_VER: "18"
     substituteFrom:
       - kind: Secret

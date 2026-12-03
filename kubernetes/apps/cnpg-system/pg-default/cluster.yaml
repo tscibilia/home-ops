@@ -19,27 +19,6 @@ spec:
     size: 20Gi
     storageClass: openebs-hostpath
 
-  # Blue/green rename of pgcluster-default. A Cluster cannot be renamed, so this
-  # one bootstraps from blue's object store and replays its archived WAL until
-  # promotion. https://cloudnative-pg.io/plugin-barman-cloud/docs/usage/#restoring-a-cluster
-  bootstrap:
-    recovery:
-      source: blue
-
-  # Promotion (enabled: false) is irreversible.
-  replica:
-    enabled: true
-    source: blue
-
-  externalClusters:
-    - name: blue
-      plugin:
-        name: barman-cloud.cloudnative-pg.io
-        parameters:
-          # Read-only: the OLD cluster's prefix. Never written to.
-          barmanObjectName: pgcluster-default
-          serverName: pgcluster-default-v18
-
   superuserSecret:
     name: cnpg-operator-secret
   enableSuperuserAccess: true

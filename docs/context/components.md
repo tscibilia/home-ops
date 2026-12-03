@@ -65,20 +65,21 @@ components:
 postBuild:
     substitute:
         APP: *app
-        CNPG_NAME: &postgresAppName pgcluster-default # or pgcluster-vector
+        CNPG_NAME: &postgresAppName pg-default
+        CNPG_NAMESPACE: cnpg-system
 healthChecks:
     - apiVersion: &postgresVersion postgresql.cnpg.io/v1
       kind: &postgresKind Cluster
       name: *postgresAppName
-      namespace: database
+      namespace: cnpg-system
 healthCheckExprs:
     - apiVersion: *postgresVersion
       kind: *postgresKind
       failed: status.conditions.filter(e, e.type == 'Ready').all(e, e.status == 'False')
       current: status.conditions.filter(e, e.type == 'Ready').all(e, e.status == 'True')
 dependsOn:
-    - name: cnpg-pgcluster-default
-      namespace: database
+    - name: pg-default
+      namespace: cnpg-system
 interval: 1h
 retryInterval: 5m
 ```
@@ -112,7 +113,7 @@ initContainers:
                   name: "{{ .Release.Name }}-initdb-secret"
 ```
 
-`CNPG_NAME` picks the cluster: `pgcluster-default` for general apps, `pgcluster-vector` for apps needing vector search ([ADR-0011](../adr/0011-pgvector-cluster-split.md)). It defaults to `pgcluster-default` in the component (`${CNPG_NAME:=pgcluster-default}`) — but set it explicitly anyway, because the `healthChecks` block below needs the anchor. Both clusters live in the `database` namespace; `storage.md` says what each is for.
+`CNPG_NAME` picks the cluster and `CNPG_NAMESPACE` its namespace: `pg-default` in `cnpg-system` for general apps; `pgcluster-vector` and `pgcluster-timescale` in `database` for apps needing vector search or time-series ([ADR-0011](../adr/0011-pgvector-cluster-split.md)). The component defaults to `pg-default` / `cnpg-system`, but set both explicitly anyway, because the `healthChecks` and `dependsOn` blocks below need the anchor and the correct namespace.
 
 The generated `host` is `{cluster}-rw…`, shared by every app on that cluster — apps read it from the Secret, they never compose it.
 

@@ -10,8 +10,8 @@ spec:
   dependsOn:
     - name: secret-stores
       namespace: external-secrets
-    - name: cnpg-pgcluster-default
-      namespace: database
+    - name: pg-default
+      namespace: cnpg-system
   interval: 1h
   retryInterval: 5m
   path: ./kubernetes/apps/observability/gatus/app
@@ -20,7 +20,8 @@ spec:
       APP: *app
       GATUS_PATH: /health
       GATUS_SUBDOMAIN: status
-      CNPG_NAME: &postgresAppName pgcluster-default
+      CNPG_NAME: &postgresAppName pg-default
+      CNPG_NAMESPACE: cnpg-system
     substituteFrom:
       - name: cluster-secrets
         kind: Secret
@@ -28,7 +29,7 @@ spec:
     - apiVersion: &postgresVersion postgresql.cnpg.io/v1
       kind: &postgresKind Cluster
       name: *postgresAppName
-      namespace: database
+      namespace: cnpg-system
   healthCheckExprs:
     - apiVersion: *postgresVersion
       kind: *postgresKind

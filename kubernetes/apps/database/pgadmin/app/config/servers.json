@@ -1,9 +1,9 @@
 {
   "Servers": {
     "1": {
-      "Name": "pgcluster-default",
+      "Name": "pg-default",
       "Group": "Servers",
-      "Host": "pgcluster-default-rw.database.svc.cluster.local",
+      "Host": "pg-default-rw.cnpg-system.svc.cluster.local",
       "Port": 5432,
       "MaintenanceDB": "postgres",
       "Username": "postgres",
