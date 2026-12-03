@@ -86,7 +86,7 @@ Full list by namespace. The source of truth is `kubernetes/apps/`; the list belo
 - echomuse _(Echo Dot voice assistant controller)_ [kopiur]
 - esphome [kopiur]
 - home-assistant [kopiur]
-- matter-server [kopiur]
+- matter-server _(Matter controller)_ [kopiur]
 - mosquitto _(MQTT broker)_
 - music-assistant _(Music library manager and player bridge)_ [kopiur]
 - openwakeword

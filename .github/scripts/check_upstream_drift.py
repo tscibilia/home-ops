@@ -9,9 +9,10 @@ Renovate only compares tags of the same shape on the same image path, so it goes
 project renames its image, changes tag shape (a suffix, a part count, calver to semver), stops
 publishing, or archives. This asks each image's upstream GitHub repository instead of its tag
 list. Updates that already have an open Renovate PR or a Dependency Dashboard entry are
-dropped, so what is left is what Renovate will never raise. IGNORE lists deliberate
-exceptions and QUIET reviewed-stale images; say why. The issue stays open while any row,
-watch rows included, remains.
+dropped, so what is left is what Renovate will never raise. A floating tag is only reported
+when the manifest pins no digest: `latest@sha256:...` hands Renovate the digest to track.
+IGNORE lists deliberate exceptions and QUIET reviewed-stale images; say why. The issue stays
+open while any row, watch rows included, remains.
 
 Run locally:  GH_TOKEN=$(gh auth token) python3 .github/scripts/check_upstream_drift.py
 Prints a Markdown report. Exits 0 when clean, 10 with findings, 11 when some images could not be
@@ -72,7 +73,13 @@ SOURCE = {
 # image (no tag): why its age alone is accepted. Excuses only the "image built N days ago" watch
 # row, so a new release, an archive or a missing image still reports. Date each review.
 QUIET = {
+    # PR #1300 replaces Selenium with DrissionPage for shadow-root access; it is still open and
+    # no release after v3.5.2 carries it, so the fork is the only image with the fix.
+    "mirror.gcr.io/alexfozor/flaresolverr": "2026-12-03: PR #1300 still unmerged; no release includes the shadow-root fix (tracked in #5278)",
+    "ghcr.io/jsclayton/prometheus-plex-exporter": "2026-12-03: upstream stopped publishing images in 2024; main/latest still resolve to the pinned digest",
     "ghcr.io/onedr0p/exportarr": "2026-12-03: v2.3.0 is the latest tag",
+    "ghcr.io/opspotes/jellyseerr-exporter": "2026-12-03: v1.4.0 is the latest tag; upstream untouched since 2025-02",
+    "mirror.gcr.io/rhasspy/wyoming-openwakeword": "2026-12-03: 2.1.0 is the latest release (2025-10-28)",
     "quay.io/poseidon/matchbox": "2026-12-03: v0.11.0 is the latest release; only used by clonenas matchbox",
 }
 
@@ -80,11 +87,16 @@ QUIET = {
 # kube-prometheus-stack's prompp block splits the reference across registry/repository/tag lines.
 PAIR_RE = re.compile(
     r"^\s*(?:registry:\s*\"?([\w./:-]+)\"?\s*\n(?:\s*#.*\n)*\s*)?"
-    r"repository:\s*\"?([\w./-]+)\"?\s*\n(?:\s*#.*\n)*\s*tag:\s*\"?([\w.+-]+)",
+    r"repository:\s*\"?([\w./-]+)\"?\s*\n(?:\s*#.*\n)*\s*tag:\s*\"?([\w.+-]+)"
+    r"(?:@sha256:([0-9a-f]{64}))?",
     re.M,
 )
 # `image:`, CNPG's `imageName:`, and env values such as `SIDECAR_IMAGE:` all deploy an image.
-IMAGE_RE = re.compile(r"^\s*-?\s*(?:image|imageName|[A-Z_]+_IMAGE):\s*\"?((?:[\w.-]+/)+[\w.-]+):([\w.+-]+)", re.M)
+IMAGE_RE = re.compile(
+    r"^\s*-?\s*(?:image|imageName|[A-Z_]+_IMAGE):\s*\"?((?:[\w.-]+/)+[\w.-]+):([\w.+-]+)"
+    r"(?:@sha256:([0-9a-f]{64}))?",
+    re.M,
+)
 VERSION_RE = re.compile(r"\d+(?:\.\d+)+")
 PRERELEASE_RE = re.compile(r"[-.](alpha|beta|rc|pre|dev)\.?\d*", re.I)
 AMD64 = {"os": "linux", "architecture": "amd64"}
@@ -101,25 +113,26 @@ ACCEPT = ", ".join(
 class Skip(Exception):
     """The registry could not be asked (rate limit, network); not evidence of drift."""
 
-def image_refs() -> list[tuple[str, str]]:
-    """Every distinct (image, tag) under kubernetes/ and docker/; one image can follow several tracks."""
-    refs: set[tuple[str, str]] = set()
+def image_refs() -> list[tuple[str, str, bool]]:
+    """Every distinct (image, tag, digest-pinned) under kubernetes/ and docker/; one image can follow several tracks."""
+    refs: dict[tuple[str, str], bool] = {}
     paths = [
         *(ROOT / "kubernetes").rglob("*.yaml"),
         *(ROOT / "kubernetes").rglob("*.sh"),
         *(ROOT / "docker").rglob("*.yaml"),
     ]
     for path in paths:
-        refs.update(extract(path.read_text(errors="ignore")))
-    return sorted(refs)
+        for image, tag, pinned in extract(path.read_text(errors="ignore")):
+            refs[(image, tag)] = refs.get((image, tag), False) or pinned
+    return sorted((image, tag, pinned) for (image, tag), pinned in refs.items())
 
-def extract(text: str) -> list[tuple[str, str]]:
-    """(image, tag) pairs declared in one manifest, templated ones dropped."""
+def extract(text: str) -> list[tuple[str, str, bool]]:
+    """(image, tag, digest-pinned) triples declared in one manifest, templated ones dropped."""
     pairs = PAIR_RE.findall(text)
-    found = [(f"{reg}/{repo}" if reg else repo, tag) for reg, repo, tag in pairs]
-    found += IMAGE_RE.findall(text)
+    found = [(f"{reg}/{repo}" if reg else repo, tag, bool(digest)) for reg, repo, tag, digest in pairs]
+    found += [(image, tag, bool(digest)) for image, tag, digest in IMAGE_RE.findall(text)]
     # A tag with no digit on an unqualified name is a values key such as `repository: foo`.
-    return [(image, tag) for image, tag in found if "$" not in image and ("/" in image or re.search(r"\d", tag))]
+    return [(i, t, p) for i, t, p in found if "$" not in i and ("/" in i or re.search(r"\d", t))]
 
 def hub_repo(image: str) -> str | None:
     """Docker Hub `namespace/name`, or None for other registries."""
@@ -400,11 +413,13 @@ def assess(
     tag: str,
     meta: dict,
     source: tuple[str | None, dict | None],
+    pinned: bool,
     now: datetime,
 ) -> list[str]:
     """Reasons Renovate will not move this image; empty when it is fine.
 
-    `source` is the (repository from the image's label, upstream info for it) pair.
+    `source` is the (repository from the image's label, upstream info for it) pair. `pinned`
+    says the manifest carries an `@sha256:` digest, which Renovate tracks even on a floating tag.
     """
     if "error" in meta:
         return [f"image cannot be pulled ({meta['error']})"]
@@ -412,8 +427,11 @@ def assess(
     reasons = []
     built = age_days(meta.get("created"), now)
     stale = built is not None and built > STALE_IMAGE_DAYS
-    if not re.search(r"\d", tag) or SHA_RE.fullmatch(tag):
-        reasons.append(f"floating tag `{tag}` gives Renovate nothing to compare")
+    if not re.search(r"\d", tag):
+        if not pinned:
+            reasons.append(f"floating tag `{tag}` has no digest pin, so Renovate cannot compare it")
+    elif SHA_RE.fullmatch(tag) and not pinned:
+        reasons.append(f"commit tag `{tag}` has no digest pin, so Renovate cannot track it")
     if info:
         release = (info.get("latestRelease") or {}).get("tagName", "")
         # GitHub redirects old renames forever; a move matters once it carries newer releases.
@@ -430,16 +448,18 @@ def assess(
 
 Ref = tuple[str, str]
 
-def collect() -> tuple[list[Ref], dict[Ref, dict], dict[Ref, str | None], dict, list[str]]:
-    """Look up each image: refs, registry metadata, source repos, upstream, pending."""
-    refs = [ref for ref in image_refs() if ref[0] not in AUTH_ONLY]
+def collect() -> tuple[list[Ref], set[Ref], dict[Ref, dict], dict[Ref, str | None], dict, list[str]]:
+    """Look up each image: refs, digest-pinned refs, registry metadata, source repos, upstream, pending."""
+    declared = [ref for ref in image_refs() if ref[0] not in AUTH_ONLY]
+    refs = [(image, tag) for image, tag, _ in declared]
+    pinned = {(image, tag) for image, tag, digest in declared if digest}
     with cf.ThreadPoolExecutor(16) as pool:
         metas = dict(zip(refs, pool.map(lambda ref: safe_meta(*ref), refs)))
     repos = {ref: source_repo(ref[0], metas[ref]) for ref in refs}
     info = upstream(sorted({r for r in repos.values() if r}))
-    return refs, metas, repos, info, renovate_pending()
+    return refs, pinned, metas, repos, info, renovate_pending()
 
-def render(rows: list[str], watch: list[str], skipped: list[str], checked: int) -> None:
+def render(rows: list[str], watch: list[str], skipped: list[tuple[str, str]], checked: int) -> None:
     """Print the Markdown report."""
     print(
         f"Checked {checked} images ({len(IGNORE)} ignored, {len(AUTH_ONLY)} auth-only, "
@@ -455,24 +475,25 @@ def render(rows: list[str], watch: list[str], skipped: list[str], checked: int) 
             print(f"### {title}\n\n| Image | Upstream | Why |\n| --- | --- | --- |")
             print("\n".join(items) + "\n")
     if skipped:
-        names = ", ".join(f"`{s}`" for s in skipped)
-        print(f"\nNot checked this run (registry unreachable or rate-limited): {names}")
+        print("\n### Not checked this run\n\n| Image | Why |\n| --- | --- |")
+        print("\n".join(f"| `{name}` | {why} |" for name, why in skipped))
 
 def main() -> int:
     """Print the drift report and return an EXIT_* status."""
-    refs, metas, repos, info, pending = collect()
+    refs, pinned, metas, repos, info, pending = collect()
     now = datetime.now(timezone.utc)
     rows: list[str] = []
     watch: list[str] = []
-    skipped = [f"{i}:{t}" for (i, t), meta in metas.items() if "skipped" in meta]
+    skipped = [(f"{i}:{t}", meta["skipped"]) for (i, t), meta in metas.items() if "skipped" in meta]
+    skipped_names = {name for name, _ in skipped}
     for image, tag in refs:
-        if f"{image}:{tag}" in skipped:
+        if f"{image}:{tag}" in skipped_names:
             continue
         repo = repos[(image, tag)]
         try:
-            reasons = assess(image, tag, metas[(image, tag)], (repo, info.get(repo or "")), now)
-        except Skip:
-            skipped.append(f"{image}:{tag}")
+            reasons = assess(image, tag, metas[(image, tag)], (repo, info.get(repo or "")), (image, tag) in pinned, now)
+        except Skip as why:
+            skipped.append((f"{image}:{tag}", str(why)))
             continue
         if image in IGNORE:
             # An ignore excuses the drift it names; a tag that can no longer be pulled is new.

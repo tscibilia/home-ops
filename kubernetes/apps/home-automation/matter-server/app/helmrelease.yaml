@@ -20,25 +20,22 @@ spec:
         containers:
           app:
             image:
-              repository: ghcr.io/home-assistant-libs/python-matter-server
-              tag: 8.1.0@sha256:170aa093ce91c76cde4cc390918307590f0f5558fcec93f913af3cb019e6562a
+              repository: ghcr.io/matter-js/matterjs-server
+              tag: 1.6.1@sha256:5591f9f65926ca4b13b34cfd9c9888cb9d9ee9f147fe0b04c8e025cbeeee0eb7
             env:
-              MATTER_SERVER__INSTANCE_NAME: "{{ .Release.Name }}"
-              MATTER_SERVER__PORT: &port 5580
-              MATTER_SERVER__APPLICATION_URL: &host "${GATUS_SUBDOMAIN}.${SECRET_DOMAIN}"
-              MATTER_SERVER__LOG_LEVEL: info
+              PORT: &port 5580
+              LOG_LEVEL: debug
+              PRODUCTION_MODE: "true" # dashboard behind the envoy route
             args:
               - --storage-path=/data
               - --primary-interface=net1
-              - --log-level=debug
-              - --log-level-sdk=info
             probes:
               liveness: &probes
                 enabled: true
                 custom: true
                 spec: &probeSpec
                   httpGet:
-                    path: /
+                    path: /health
                     port: *port
                   periodSeconds: 30
                   timeoutSeconds: 5
@@ -67,7 +64,7 @@ spec:
             feature.node.kubernetes.io/usb-zigbee: "true"
     defaultPodOptions:
       annotations:
-        external-dns.kubernetes.io/hostname: *host
+        external-dns.kubernetes.io/hostname: &host "${GATUS_SUBDOMAIN}.${SECRET_DOMAIN}"
         k8s.v1.cni.cncf.io/networks: |
           [{
             "name": "iot",

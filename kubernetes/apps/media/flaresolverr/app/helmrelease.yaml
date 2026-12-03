@@ -20,7 +20,7 @@ spec:
         containers:
           app:
             image:
-              repository: docker.io/alexfozor/flaresolverr
+              repository: mirror.gcr.io/alexfozor/flaresolverr
               tag: "pr-1300@sha256:6cbd506462cc85a2ce1dfc0033e35129c21405f042eb9f136dbec88ddb1470b9"
             env:
               CAPTCHA_SOLVER: none
@@ -56,7 +56,7 @@ spec:
                 memory: 1Gi
           solver:
             image:
-              repository: docker.io/alexfozor/flaresolverr
+              repository: mirror.gcr.io/alexfozor/flaresolverr
               tag: "pr-1300@sha256:6cbd506462cc85a2ce1dfc0033e35129c21405f042eb9f136dbec88ddb1470b9"
             command:
               - /bin/sh

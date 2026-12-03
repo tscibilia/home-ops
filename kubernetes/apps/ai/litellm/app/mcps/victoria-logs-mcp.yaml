@@ -9,7 +9,7 @@ spec:
   params:
     allow_all_keys: true
   workload:
-    image: ghcr.io/victoriametrics/mcp-victorialogs:latest
+    image: ghcr.io/victoriametrics/mcp-victorialogs:1.11.0@sha256:0b3acd058159adc196ace66b2168895d4fbe6cb2ed75bbad49799863ac4dc56e
     port: 8080
     env:
       - name: MCP_SERVER_MODE

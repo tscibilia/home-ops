@@ -9,7 +9,8 @@ spec:
   params:
     allow_all_keys: true
   workload:
-    image: mcp/grafana:latest
+    # Docker publishes only `latest`; the digest is the only handle Renovate can compare.
+    image: mirror.gcr.io/mcp/grafana:latest@sha256:9362bcf6aa0e44e61f645b905cec03fb346a946a34a4dafecd7f3e28d3724014
     port: 8080
     args: ["-t", "streamable-http", "--address", "0.0.0.0:8080", "--allowed-hosts", "*"]
     env:
