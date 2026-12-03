@@ -5,7 +5,8 @@
   },
   "daemon": {
     "relay": { "enabled": true },
-    "mcp": { "enabled": false },
+    "mcp": { "enabled": true, "injectIntoAgents": true },
+    "browserTools": { "enabled": true },
     "terminalProfiles": [
       {
         "id": "opencode",
