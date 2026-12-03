@@ -7,7 +7,7 @@ clusters with recovery from Barman backups.
 
 - `pg-default` - Main PostgreSQL cluster
 - `pg-vector` - Secondary cluster with the vchord/vector extensions
-- `pg-timescale` - Flux-managed only and is not part of this overlay.
+- `pg-timescale` - TimescaleDB cluster
 
 ## When to Use
 
@@ -27,8 +27,9 @@ clusters with recovery from Barman backups.
 This overlay:
 
 1. References the base cluster config from
-   `kubernetes/apps/cnpg-system/pg-default/cluster.yaml` and
-   `kubernetes/apps/cnpg-system/pg-vector/cluster.yaml`
+   `kubernetes/apps/cnpg-system/pg-default/cluster.yaml`,
+   `kubernetes/apps/cnpg-system/pg-vector/cluster.yaml`, and
+   `kubernetes/apps/cnpg-system/pg-timescale/cluster.yaml`
 2. Adds the `bootstrap.recovery` section to restore from the new clusters'
    Barman backups
 3. Restores from the **latest available backup** by default
@@ -41,9 +42,9 @@ This overlay:
 just bootstrap cnpg
 ```
 
-Applies the restore overlay to create both clusters. If backups exist they
-are restored from the latest Barman backup; if not, cluster creation fails
-and Flux creates fresh clusters normally.
+Applies the restore overlay to create all three clusters. If backups exist
+they are restored from the latest Barman backup; if not, cluster creation
+fails and Flux creates fresh clusters normally.
 
 ### Fresh Rebuild (Full Chain)
 
@@ -92,7 +93,7 @@ If you need to restore to a specific backup (not latest):
 ```
 bootstrap/
 └── cnpg/                   # Bootstrap-specific config
-    ├── kustomization.yaml  # Recovery overlay (pg-default + pg-vector)
+    ├── kustomization.yaml  # Recovery overlay (pg-default, pg-vector, pg-timescale)
     └── README.md           # This file
 
 kubernetes/apps/cnpg-system/

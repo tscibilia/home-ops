@@ -112,19 +112,21 @@ cnpg:
         just log info "Waiting for CNPG operator to be ready. Retrying in 5 seconds..." "stage" "{{ recipe_name() }}"
         sleep 5
     done
-    # Wait for Flux to create the catalog and ObjectStores used by recovery.
-    until kubectl get imagecatalog.postgresql.cnpg.io -n cnpg-system postgresql &>/dev/null; do
-        just log info "Waiting for the CNPG catalog. Retrying in 5 seconds..." "stage" "{{ recipe_name() }}"
-        sleep 5
+    # Wait for Flux to create the catalogs and ObjectStores used by recovery.
+    for catalog in postgresql timescaledb; do
+        until kubectl get imagecatalog.postgresql.cnpg.io -n cnpg-system "$catalog" &>/dev/null; do
+            just log info "Waiting for ImageCatalog/$catalog. Retrying in 5 seconds..." "stage" "{{ recipe_name() }}"
+            sleep 5
+        done
     done
-    for objectstore in pg-default pg-vector; do
+    for objectstore in pg-default pg-vector pg-timescale; do
         until kubectl get objectstore.barmancloud.cnpg.io -n cnpg-system "$objectstore" &>/dev/null; do
             just log info "Waiting for ObjectStore/$objectstore. Retrying in 5 seconds..." "stage" "{{ recipe_name() }}"
             sleep 5
         done
     done
     # Delete clusters that were created with initdb (Flux race) so recovery can proceed
-    for cluster in pg-default pg-vector; do
+    for cluster in pg-default pg-vector pg-timescale; do
         if kubectl get cluster -n cnpg-system "$cluster" &>/dev/null; then
             bootstrap=$(kubectl get cluster -n cnpg-system "$cluster" -o jsonpath='{.spec.bootstrap}' 2>/dev/null)
             if echo "$bootstrap" | grep -q '"initdb"'; then

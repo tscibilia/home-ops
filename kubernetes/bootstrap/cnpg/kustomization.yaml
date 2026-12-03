@@ -4,10 +4,11 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: cnpg-system
 resources:
-  # Flux creates the ObjectStores and catalog; the bootstrap stage waits for
+  # Flux creates the ObjectStores and catalogs; the bootstrap stage waits for
   # them before applying these recovery-patched cluster manifests.
   - ../../apps/cnpg-system/pg-default/cluster.yaml
   - ../../apps/cnpg-system/pg-vector/cluster.yaml
+  - ../../apps/cnpg-system/pg-timescale/cluster.yaml
 patches:
   # Add recovery for pg-default
   - patch: |-
@@ -47,3 +48,22 @@ patches:
     target:
       kind: Cluster
       name: pg-vector
+  # Add recovery for pg-timescale
+  - patch: |-
+      - op: add
+        path: /spec/bootstrap
+        value:
+          recovery:
+            source: source
+      - op: add
+        path: /spec/externalClusters
+        value:
+          - name: source
+            plugin:
+              name: barman-cloud.cloudnative-pg.io
+              parameters:
+                barmanObjectName: pg-timescale
+                serverName: pg-timescale-v18
+    target:
+      kind: Cluster
+      name: pg-timescale
