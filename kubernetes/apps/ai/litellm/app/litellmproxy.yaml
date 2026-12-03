@@ -66,7 +66,7 @@ spec:
     - name: PROXY_BASE_URL
       value: "https://${APP}.${SECRET_DOMAIN}"
     - name: REDIS_HOST
-      value: dragonfly-cluster.database.svc.cluster.local
+      value: dragonfly-cluster.dragonfly-system.svc.cluster.local
     - name: REDIS_PORT
       value: "6379"
     - name: DATABASE_URL

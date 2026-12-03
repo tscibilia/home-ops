@@ -47,7 +47,6 @@ Full list by namespace. The source of truth is `kubernetes/apps/`; the list belo
 ## database
 
 - cnpg _(CloudNativePG clusters)_
-- dragonfly _(Redis-compatible cache)_
 
 ## default
 
@@ -71,6 +70,10 @@ Full list by namespace. The source of truth is `kubernetes/apps/`; the list belo
 - spoolman _(filament tracker)_ [kopiur, auth]
 - thelounge _(IRC)_ [kopiur]
 - vaultwarden _(Bitwarden)_ [kopiur]
+
+## dragonfly-system
+
+- dragonfly _(Redis-compatible cache)_
 
 ## external-secrets
 

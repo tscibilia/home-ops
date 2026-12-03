@@ -9,7 +9,7 @@ spec:
     - ../../../../components/cnpg
   dependsOn:
     - name: dragonfly-cluster
-      namespace: database
+      namespace: dragonfly-system
     - name: secret-stores
       namespace: external-secrets
     - name: pg-default

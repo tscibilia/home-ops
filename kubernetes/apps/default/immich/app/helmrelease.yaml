@@ -27,7 +27,7 @@ spec:
             env:
               IMMICH_LOG_LEVEL: log
               IMMICH_ENV: production
-              REDIS_HOSTNAME: dragonfly-cluster.database.svc.cluster.local
+              REDIS_HOSTNAME: dragonfly-cluster.dragonfly-system.svc.cluster.local
               REDIS_DBINDEX: 2
               IMMICH_TELEMETRY_INCLUDE: all
               IMMICH_CONFIG_FILE: /config/immich-config.yaml
