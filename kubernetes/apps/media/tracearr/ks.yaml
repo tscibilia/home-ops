@@ -13,7 +13,7 @@ spec:
     - name: pg-timescale
       namespace: cnpg-system
     - name: dragonfly-cluster
-      namespace: database
+      namespace: dragonfly-system
   interval: 1h
   retryInterval: 5m
   path: ./kubernetes/apps/media/tracearr/app

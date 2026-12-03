@@ -36,7 +36,7 @@ spec:
               HOST: "0.0.0.0"
               NODE_ENV: production
               PORT: &port 3000
-              REDIS_URL: redis://dragonfly-cluster.database.svc.cluster.local:6379/5
+              REDIS_URL: redis://dragonfly-cluster.dragonfly-system.svc.cluster.local:6379/5
             envFrom:
               - secretRef:
                   name: "{{ .Release.Name }}-secret"

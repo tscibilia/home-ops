@@ -3,15 +3,16 @@
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: &app dragonfly-operator
+  # Temporary while the old database release is pruned; rename to dragonfly-operator afterward.
+  name: &app dragonfly-system-operator
 spec:
   interval: 1h
-  path: ./kubernetes/apps/database/dragonfly/app
+  path: ./kubernetes/apps/dragonfly-system/dragonfly/app
   prune: true
   sourceRef:
     kind: ExternalArtifact
     name: dragonfly
-  targetNamespace: database
+  targetNamespace: dragonfly-system
   wait: true
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
@@ -21,7 +22,7 @@ metadata:
   name: &app dragonfly-cluster
 spec:
   dependsOn:
-    - name: dragonfly-operator
+    - name: dragonfly-system-operator
     - name: secret-stores
       namespace: external-secrets
   healthCheckExprs:
@@ -29,7 +30,7 @@ spec:
       kind: Dragonfly
       current: status.phase == 'Ready'
   interval: 1h
-  path: ./kubernetes/apps/database/dragonfly/cluster
+  path: ./kubernetes/apps/dragonfly-system/dragonfly/cluster
   postBuild:
     substituteFrom:
       - kind: Secret
@@ -38,5 +39,5 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: dragonfly
-  targetNamespace: database
+  targetNamespace: dragonfly-system
   wait: true
