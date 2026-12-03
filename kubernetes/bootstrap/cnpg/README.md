@@ -1,11 +1,13 @@
 # CNPG Clusters Bootstrap with Recovery
 
-This directory contains a Kustomize overlay for bootstrapping CNPG PostgreSQL clusters with recovery from Barman backups.
+This directory contains a Kustomize overlay for bootstrapping CNPG PostgreSQL
+clusters with recovery from Barman backups.
 
 **Clusters managed:**
 
-- `pgsql-cluster` - Main PostgreSQL cluster
-- `pgvector-cluster` - Secondary cluster with vectorchord extension
+- `pg-default` - Main PostgreSQL cluster
+- `pg-vector` - Secondary cluster with the vchord/vector extensions
+- `pg-timescale` - Flux-managed only and is not part of this overlay.
 
 ## When to Use
 
@@ -24,8 +26,11 @@ This directory contains a Kustomize overlay for bootstrapping CNPG PostgreSQL cl
 
 This overlay:
 
-1. References the base cluster config from `kubernetes/apps/database/cnpg/pgsql-cluster`
-2. Adds the `bootstrap.recovery` section to restore from Barman backups
+1. References the base cluster config from
+   `kubernetes/apps/cnpg-system/pg-default/cluster.yaml` and
+   `kubernetes/apps/cnpg-system/pg-vector/cluster.yaml`
+2. Adds the `bootstrap.recovery` section to restore from the new clusters'
+   Barman backups
 3. Restores from the **latest available backup** by default
 
 ## Usage
@@ -36,7 +41,7 @@ This overlay:
 just bootstrap cnpg
 ```
 
-Applies the restore-overlay to create both clusters. If backups exist they
+Applies the restore overlay to create both clusters. If backups exist they
 are restored from the latest Barman backup; if not, cluster creation fails
 and Flux creates fresh clusters normally.
 
@@ -51,7 +56,7 @@ the CNPG operator (deployed in the `apps` stage) is up. Verify they are
 healthy:
 
 ```bash
-kubectl get cluster -n database
+kubectl get cluster -n cnpg-system
 ```
 
 ### Restore to Specific Point in Time
@@ -87,15 +92,14 @@ If you need to restore to a specific backup (not latest):
 ```
 bootstrap/
 └── cnpg/                   # Bootstrap-specific config
-    ├── kustomization.yaml  # Recovery overlay (both clusters)
+    ├── kustomization.yaml  # Recovery overlay (pg-default + pg-vector)
     └── README.md           # This file
 
-kubernetes/apps/database/cnpg/
-├── app/                    # CNPG operator (Flux GitOps)
-├── pgsql-cluster/          # Main cluster (Flux GitOps)
-├── pgvector-cluster/       # pgvector + vector search (Flux GitOps)
-├── barman-cloud/           # Barman-cloud backups (Flux GitOps)
-└── ks.yaml                 # Flux Kustomization
+kubernetes/apps/cnpg-system/
+├── cloudnative-pg/         # CNPG operator, barman plugin, catalog (Flux GitOps)
+├── pg-default/             # Main cluster (Flux GitOps)
+├── pg-vector/              # vector + vchord cluster (Flux GitOps)
+└── pg-timescale/           # TimescaleDB cluster (Flux GitOps)
 ```
 
 ## Troubleshooting
@@ -104,10 +108,10 @@ kubernetes/apps/database/cnpg/
 
 ```bash
 # Check CNPG operator logs
-kubectl logs -n database -l app.kubernetes.io/name=cloudnative-pg -f
+kubectl logs -n cnpg-system -l app.kubernetes.io/name=cloudnative-pg -f
 
 # Check cluster events
-kubectl describe cluster -n database pgsql-cluster
+kubectl describe cluster -n cnpg-system pg-default
 ```
 
 **Backup not found:**

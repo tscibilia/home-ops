@@ -2,14 +2,14 @@
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.config.k8s.io/kustomization_v1beta1.json
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
-namespace: database
+namespace: cnpg-system
 resources:
-  # PostgreSQL cluster
-  - ../../apps/database/cnpg/pgsql-cluster
-  # PostgreSQL pgvector cluster
-  - ../../apps/database/cnpg/pgvector-cluster
+  # Flux creates the ObjectStores and catalog; the bootstrap stage waits for
+  # them before applying these recovery-patched cluster manifests.
+  - ../../apps/cnpg-system/pg-default/cluster.yaml
+  - ../../apps/cnpg-system/pg-vector/cluster.yaml
 patches:
-  # Add recovery for pgsql-cluster
+  # Add recovery for pg-default
   - patch: |-
       - op: add
         path: /spec/bootstrap
@@ -23,12 +23,12 @@ patches:
             plugin:
               name: barman-cloud.cloudnative-pg.io
               parameters:
-                barmanObjectName: pgsql-cluster
-                serverName: pgsql-cluster
+                barmanObjectName: pg-default
+                serverName: pg-default-v18
     target:
       kind: Cluster
-      name: pgsql-cluster
-  # Add recovery for pgvector-cluster
+      name: pg-default
+  # Add recovery for pg-vector
   - patch: |-
       - op: add
         path: /spec/bootstrap
@@ -42,8 +42,8 @@ patches:
             plugin:
               name: barman-cloud.cloudnative-pg.io
               parameters:
-                barmanObjectName: pgvector-cluster
-                serverName: pgvector-cluster
+                barmanObjectName: pg-vector
+                serverName: pg-vector-v18
     target:
       kind: Cluster
-      name: pgvector-cluster
+      name: pg-vector

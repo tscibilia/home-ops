@@ -80,7 +80,9 @@ releases:
     needs:
       - flux-system/flux-operator
 
-  - name: cnpg
-    namespace: database
+  - name: cnpg-operator
+    namespace: cnpg-system
+    labels:
+      path: cloudnative-pg/app
     needs:
       - external-secrets/external-secrets
