@@ -27,16 +27,16 @@ Backing up an app's PVC, the substitution vars, and the restore procedure are al
 
 **Backups:** layered — pgdumps (via `cnpg` component CronJob) to NFS on `clonenas.internal` (`/mnt/vault/backups/kubernetes/postgres`), and continuous WAL archival via barman-cloud to Backblaze B2.
 
-Clusters serving apps in `cnpg-system` and `database` ([ADR-0004](../adr/0004-cloudnativepg-for-postgresql.md), [ADR-0011](../adr/0011-pgvector-cluster-split.md)):
+Clusters in `cnpg-system`, plus the blue copies in `database` ([ADR-0004](../adr/0004-cloudnativepg-for-postgresql.md), [ADR-0011](../adr/0011-pgvector-cluster-split.md)):
 
-| Cluster               | Purpose                | Notes                                                              |
-| --------------------- | ---------------------- | ------------------------------------------------------------------ |
-| `pg-default`          | All general apps       | Serving from `cnpg-system`; catalog 18.7                           |
-| `pg-vector`           | Immich + pgvector apps | Serving from `cnpg-system`; catalog 18.7 + vchord 1.5.0            |
-| `pgcluster-default`   | Warm rollback          | Blue copy of the default cluster; delete after the soak            |
-| `pgcluster-vector`    | Warm rollback          | Blue copy of the vector cluster; delete after the soak             |
-| `pgcluster-timescale` | tracearr               | Time-series; built from an `ImageCatalog`, not a plain image tag   |
-| `pg-timescale`        | Blue/green target      | Replica of `pgcluster-timescale` in `cnpg-system`; cutover pending |
+| Cluster               | Purpose                | Notes                                                     |
+| --------------------- | ---------------------- | --------------------------------------------------------- |
+| `pg-default`          | All general apps       | Serving from `cnpg-system`; catalog 18.7                  |
+| `pg-vector`           | Immich + pgvector apps | Serving from `cnpg-system`; catalog 18.7 + vchord 1.5.0   |
+| `pgcluster-default`   | Warm rollback          | Blue copy of the default cluster; delete after the soak   |
+| `pgcluster-vector`    | Warm rollback          | Blue copy of the vector cluster; delete after the soak    |
+| `pg-timescale`        | tracearr               | Serving from `cnpg-system`; `timescaledb` catalog         |
+| `pgcluster-timescale` | Warm rollback          | Blue copy of the timescale cluster; delete after the soak |
 
 `pgsql-cluster` and `pgvector-cluster` are the pre-rename names of the first two.
 They are still on disk as warm rollback copies and are deleted once the new
@@ -58,7 +58,7 @@ a version written here would be stale the day it changes.
 - Read-write: `${CNPG_NAME}-rw.${CNPG_NAMESPACE}.svc.cluster.local:5432`
 - Read-only: `${CNPG_NAME}-ro.${CNPG_NAMESPACE}.svc.cluster.local:5432`
 
-General and vector apps use `CNPG_NAMESPACE=cnpg-system`; timescale apps use `database`. `pgcluster-default` and `pgcluster-vector` remain reachable at their old endpoints for rollback, but no app points at them.
+All serving apps use `CNPG_NAMESPACE=cnpg-system`; the blue clusters in `database` are rollback only, and no app points at them.
 
 Secret keys (from component-generated ExternalSecret):
 

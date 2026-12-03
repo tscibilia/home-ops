@@ -10,8 +10,8 @@ spec:
   dependsOn:
     - name: secret-stores
       namespace: external-secrets
-    - name: cnpg-pgcluster-timescale
-      namespace: database
+    - name: pg-timescale
+      namespace: cnpg-system
     - name: dragonfly-cluster
       namespace: database
   interval: 1h
@@ -21,8 +21,8 @@ spec:
     substitute:
       APP: *app
       GATUS_PATH: /health
-      CNPG_NAME: &postgresAppName pgcluster-timescale
-      CNPG_NAMESPACE: database
+      CNPG_NAME: &postgresAppName pg-timescale
+      CNPG_NAMESPACE: cnpg-system
       PG_VER: "18"
     substituteFrom:
       - kind: Secret
@@ -31,7 +31,7 @@ spec:
     - apiVersion: &postgresVersion postgresql.cnpg.io/v1
       kind: &postgresKind Cluster
       name: *postgresAppName
-      namespace: database
+      namespace: cnpg-system
   healthCheckExprs:
     - apiVersion: *postgresVersion
       kind: *postgresKind
