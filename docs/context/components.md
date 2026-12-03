@@ -113,7 +113,7 @@ initContainers:
                   name: "{{ .Release.Name }}-initdb-secret"
 ```
 
-`CNPG_NAME` picks the cluster and `CNPG_NAMESPACE` its namespace: `pg-default` and `pg-vector` in `cnpg-system` for general and vector apps; `pgcluster-timescale` in `database` for time-series. The component defaults to `pg-default` / `cnpg-system`, but set both explicitly anyway, because the `healthChecks` and `dependsOn` blocks below need the anchor and the correct namespace.
+`CNPG_NAME` picks the cluster and `CNPG_NAMESPACE` its namespace: `pg-default`, `pg-vector`, and `pg-timescale` all live in `cnpg-system`. The component defaults to `pg-default` / `cnpg-system`, but set both explicitly anyway, because the `healthChecks` and `dependsOn` blocks below need the anchor and the correct namespace.
 
 The generated `host` is `{cluster}-rw…`, shared by every app on that cluster — apps read it from the Secret, they never compose it.
 

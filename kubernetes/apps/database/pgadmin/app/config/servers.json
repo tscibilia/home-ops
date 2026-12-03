@@ -29,9 +29,9 @@
       "TunnelAuthentication": 0
     },
     "3": {
-      "Name": "pgcluster-timescale",
+      "Name": "pg-timescale",
       "Group": "Servers",
-      "Host": "pgcluster-timescale-rw.database.svc.cluster.local",
+      "Host": "pg-timescale-rw.cnpg-system.svc.cluster.local",
       "Port": 5432,
       "MaintenanceDB": "postgres",
       "Username": "postgres",
