@@ -12,8 +12,8 @@ spec:
   dependsOn:
     - name: secret-stores
       namespace: external-secrets
-    - name: cnpg-pgcluster-vector
-      namespace: database
+    - name: pg-vector
+      namespace: cnpg-system
     - name: kopiur
       namespace: kopiur-system
     - name: pocket-id
@@ -27,8 +27,8 @@ spec:
       GATUS_SUBDOMAIN: read
       # Read-aloud scratch: ~4x audio + 7x EPUB + 512Mi per job, folders kept 7d
       KOPIUR_CAPACITY: 10Gi
-      CNPG_NAME: &postgresAppName pgcluster-vector
-      CNPG_NAMESPACE: database
+      CNPG_NAME: &postgresAppName pg-vector
+      CNPG_NAMESPACE: cnpg-system
     substituteFrom:
       - kind: Secret
         name: cluster-secrets
@@ -36,7 +36,7 @@ spec:
     - apiVersion: &postgresVersion postgresql.cnpg.io/v1
       kind: &postgresKind Cluster
       name: *postgresAppName
-      namespace: database
+      namespace: cnpg-system
   healthCheckExprs:
     - apiVersion: *postgresVersion
       kind: *postgresKind

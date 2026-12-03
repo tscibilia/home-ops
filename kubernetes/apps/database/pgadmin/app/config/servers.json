@@ -15,9 +15,9 @@
       "TunnelAuthentication": 0
     },
     "2": {
-      "Name": "pgcluster-vector",
+      "Name": "pg-vector",
       "Group": "Servers",
-      "Host": "pgcluster-vector-rw.database.svc.cluster.local",
+      "Host": "pg-vector-rw.cnpg-system.svc.cluster.local",
       "Port": 5432,
       "MaintenanceDB": "postgres",
       "Username": "postgres",

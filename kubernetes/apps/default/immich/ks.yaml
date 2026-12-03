@@ -9,8 +9,8 @@ spec:
     - ../../../../components/cnpg
     # Uses separate app/horizontalpodautoscaler.yaml for immich-server
   dependsOn:
-    - name: cnpg-pgcluster-vector
-      namespace: database
+    - name: pg-vector
+      namespace: cnpg-system
     - name: dragonfly-cluster
       namespace: database
     - name: secret-stores
@@ -25,8 +25,8 @@ spec:
       APP: *app
       GATUS_SUBDOMAIN: img
       GATUS_PATH: /api/server/ping
-      CNPG_NAME: &postgresAppName pgcluster-vector
-      CNPG_NAMESPACE: database
+      CNPG_NAME: &postgresAppName pg-vector
+      CNPG_NAMESPACE: cnpg-system
       PG_VER: "18"
     substituteFrom:
       - kind: Secret
@@ -35,7 +35,7 @@ spec:
     - apiVersion: &postgresVersion postgresql.cnpg.io/v1
       kind: &postgresKind Cluster
       name: *postgresAppName
-      namespace: database
+      namespace: cnpg-system
   healthCheckExprs:
     - apiVersion: *postgresVersion
       kind: *postgresKind

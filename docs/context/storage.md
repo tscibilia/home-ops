@@ -32,9 +32,9 @@ Clusters serving apps in `cnpg-system` and `database` ([ADR-0004](../adr/0004-cl
 | Cluster               | Purpose                | Notes                                                            |
 | --------------------- | ---------------------- | ---------------------------------------------------------------- |
 | `pg-default`          | All general apps       | Serving from `cnpg-system`; catalog 18.7                         |
+| `pg-vector`           | Immich + pgvector apps | Serving from `cnpg-system`; catalog 18.7 + vchord 1.5.0          |
 | `pgcluster-default`   | Warm rollback          | Blue copy of the default cluster; delete after the soak          |
-| `pgcluster-vector`    | Immich + pgvector apps | Shared cluster for apps needing vector search; adds vectorchord  |
-| `pg-vector`           | Blue/green target      | Replica of `pgcluster-vector` in `cnpg-system`; cutover pending  |
+| `pgcluster-vector`    | Warm rollback          | Blue copy of the vector cluster; delete after the soak           |
 | `pgcluster-timescale` | tracearr               | Time-series; built from an `ImageCatalog`, not a plain image tag |
 
 `pgsql-cluster` and `pgvector-cluster` are the pre-rename names of the first two.
@@ -57,7 +57,7 @@ a version written here would be stale the day it changes.
 - Read-write: `${CNPG_NAME}-rw.${CNPG_NAMESPACE}.svc.cluster.local:5432`
 - Read-only: `${CNPG_NAME}-ro.${CNPG_NAMESPACE}.svc.cluster.local:5432`
 
-General apps use `CNPG_NAMESPACE=cnpg-system`; vector and timescale apps use `database`. `pgcluster-default` remains reachable at its old endpoint for rollback, but no app points at it.
+General and vector apps use `CNPG_NAMESPACE=cnpg-system`; timescale apps use `database`. `pgcluster-default` and `pgcluster-vector` remain reachable at their old endpoints for rollback, but no app points at them.
 
 Secret keys (from component-generated ExternalSecret):
 
