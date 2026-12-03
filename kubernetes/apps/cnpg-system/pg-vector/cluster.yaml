@@ -19,25 +19,6 @@ spec:
     size: 20Gi
     storageClass: openebs-hostpath
 
-  # Blue/green rename of pgcluster-vector. Bootstrap from blue's object store
-  # and follow its archived WAL until promotion.
-  bootstrap:
-    recovery:
-      source: blue
-
-  replica:
-    enabled: true
-    source: blue
-
-  externalClusters:
-    - name: blue
-      plugin:
-        name: barman-cloud.cloudnative-pg.io
-        parameters:
-          # Read-only: the OLD cluster's prefix. Never written to.
-          barmanObjectName: pgcluster-vector
-          serverName: pgcluster-vector-v18
-
   superuserSecret:
     name: cnpg-operator-secret
   enableSuperuserAccess: true

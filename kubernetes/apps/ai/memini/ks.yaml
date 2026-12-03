@@ -10,16 +10,16 @@ spec:
   dependsOn:
     - name: secret-stores
       namespace: external-secrets
-    - name: cnpg-pgcluster-vector
-      namespace: database
+    - name: pg-vector
+      namespace: cnpg-system
   interval: 1h
   retryInterval: 5m
   path: ./kubernetes/apps/ai/memini/app
   postBuild:
     substitute:
       APP: *app
-      CNPG_NAME: &postgresAppName pgcluster-vector
-      CNPG_NAMESPACE: database
+      CNPG_NAME: &postgresAppName pg-vector
+      CNPG_NAMESPACE: cnpg-system
       PG_VER: "18"
     substituteFrom:
       - kind: Secret
@@ -28,7 +28,7 @@ spec:
     - apiVersion: &postgresVersion postgresql.cnpg.io/v1
       kind: &postgresKind Cluster
       name: *postgresAppName
-      namespace: database
+      namespace: cnpg-system
   healthCheckExprs:
     - apiVersion: *postgresVersion
       kind: *postgresKind

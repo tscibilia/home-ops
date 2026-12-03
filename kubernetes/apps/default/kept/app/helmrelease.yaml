@@ -36,7 +36,7 @@ spec:
             args:
               - kept bootstrap && psql -v ON_ERROR_STOP=1 -c 'GRANT kept_owner TO kept'
             env:
-              PGHOST: ${CNPG_NAME}-rw.database.svc.cluster.local
+              PGHOST: ${CNPG_NAME}-rw.${CNPG_NAMESPACE}.svc.cluster.local
               PGPORT: "5432"
               PGUSER: postgres
               PGDATABASE: *app
@@ -55,7 +55,7 @@ spec:
             command: ["kept"]
             args: ["migrate"]
             env:
-              KEPT_OWNER_DATABASE_URL: "postgres://kept_owner:$(KEPT_DB_OWNER_PASSWORD)@${CNPG_NAME}-rw.database.svc.cluster.local:5432/kept?sslmode=disable"
+              KEPT_OWNER_DATABASE_URL: "postgres://kept_owner:$(KEPT_DB_OWNER_PASSWORD)@${CNPG_NAME}-rw.${CNPG_NAMESPACE}.svc.cluster.local:5432/kept?sslmode=disable"
               KEPT_PUBLIC_URL: "https://{{ .Release.Name }}.${SECRET_DOMAIN}"
               KEPT_SMTP_URL: smtp://smtp-relay.default.svc.cluster.local:2525
               KEPT_SMTP_FROM: kept@mail.${SECRET_DOMAIN}
@@ -84,10 +84,10 @@ spec:
               # The four passwords arrive via envFrom, not env: app-template sorts env
               # alphabetically, and $(VAR) only expands from variables declared earlier, so
               # KEPT_DATABASE_URL would otherwise resolve to the literal string.
-              KEPT_DATABASE_URL: "postgres://kept_app:$(KEPT_DB_APP_PASSWORD)@${CNPG_NAME}-rw.database.svc.cluster.local:5432/kept?sslmode=disable"
-              KEPT_AUTH_DATABASE_URL: "postgres://kept_auth:$(KEPT_DB_AUTH_PASSWORD)@${CNPG_NAME}-rw.database.svc.cluster.local:5432/kept?sslmode=disable"
-              KEPT_SYSTEM_DATABASE_URL: "postgres://kept_system:$(KEPT_DB_SYSTEM_PASSWORD)@${CNPG_NAME}-rw.database.svc.cluster.local:5432/kept?sslmode=disable"
-              KEPT_OWNER_DATABASE_URL: "postgres://kept_owner:$(KEPT_DB_OWNER_PASSWORD)@${CNPG_NAME}-rw.database.svc.cluster.local:5432/kept?sslmode=disable"
+              KEPT_DATABASE_URL: "postgres://kept_app:$(KEPT_DB_APP_PASSWORD)@${CNPG_NAME}-rw.${CNPG_NAMESPACE}.svc.cluster.local:5432/kept?sslmode=disable"
+              KEPT_AUTH_DATABASE_URL: "postgres://kept_auth:$(KEPT_DB_AUTH_PASSWORD)@${CNPG_NAME}-rw.${CNPG_NAMESPACE}.svc.cluster.local:5432/kept?sslmode=disable"
+              KEPT_SYSTEM_DATABASE_URL: "postgres://kept_system:$(KEPT_DB_SYSTEM_PASSWORD)@${CNPG_NAME}-rw.${CNPG_NAMESPACE}.svc.cluster.local:5432/kept?sslmode=disable"
+              KEPT_OWNER_DATABASE_URL: "postgres://kept_owner:$(KEPT_DB_OWNER_PASSWORD)@${CNPG_NAME}-rw.${CNPG_NAMESPACE}.svc.cluster.local:5432/kept?sslmode=disable"
             envFrom:
               - secretRef:
                   name: kept-secret
