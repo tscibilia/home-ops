@@ -3,7 +3,7 @@
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
-  name: &app dragonfly-system-operator
+  name: &app dragonfly-operator
 spec:
   chart:
     kind: OCIRepository
@@ -149,7 +149,7 @@ spec:
               apiVersion: monitoring.coreos.com/v1
               kind: ServiceMonitor
               metadata:
-                name: dragonfly-system-operator
+                name: dragonfly-operator
                 namespace: dragonfly-system
               spec:
                 fallbackScrapeProtocol: PrometheusText1.0.0
