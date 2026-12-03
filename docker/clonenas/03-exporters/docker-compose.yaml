@@ -35,7 +35,7 @@ services:
         target: /fluent-bit/etc/conf/enrich.lua
 
   nut-server:
-    image: instantlinux/nut-upsd:latest
+    image: ghcr.io/instantlinux/nut-upsd:2.8.5-r1
     container_name: nut-server
     restart: unless-stopped
     network_mode: host
