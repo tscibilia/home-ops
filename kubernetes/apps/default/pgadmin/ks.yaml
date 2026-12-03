@@ -16,7 +16,7 @@ spec:
       namespace: cnpg-system
   interval: 1h
   retryInterval: 5m
-  path: ./kubernetes/apps/database/pgadmin/app
+  path: ./kubernetes/apps/default/pgadmin/app
   postBuild:
     substitute:
       APP: *app
@@ -42,4 +42,4 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: pgadmin
-  targetNamespace: database
+  targetNamespace: default
