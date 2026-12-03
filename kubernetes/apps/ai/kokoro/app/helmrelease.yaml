@@ -59,7 +59,7 @@ spec:
           bridge:
             image:
               repository: ghcr.io/roryeckel/wyoming_openai
-              tag: 0.9.1@sha256:20f045e5fa8de49d2eb1a532927fdfdb900b4e6fbe711d09d8539fd5c3e1e232
+              tag: 0.10.0@sha256:72a726ca303af77de9fd7419dca4d6cdd7ce4b093569d0b803e565745bc185bb
             env:
               WYOMING_URI: tcp://0.0.0.0:10200
               TTS_OPENAI_URL: http://localhost:8880/v1
