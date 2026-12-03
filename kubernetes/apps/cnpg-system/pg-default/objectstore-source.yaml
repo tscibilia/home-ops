@@ -5,7 +5,8 @@ kind: ObjectStore
 metadata:
   name: pgcluster-default
 spec:
-  # Read-only source for the replica bootstrap; this CR is never the WAL archiver.
+  # Read-only source for the replica bootstrap. Kept through the soak;
+  # remove with the blue cluster. This CR is never the WAL archiver.
   retentionPolicy: 7d
   configuration:
     destinationPath: s3://${AWS_CNPG_BUCKET}

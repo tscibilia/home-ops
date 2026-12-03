@@ -24,6 +24,7 @@ spec:
     substitute:
       APP: *app
       CNPG_NAME: &postgresAppName pgcluster-vector
+      CNPG_NAMESPACE: database
       KOPIUR_CAPACITY: 20Gi
       # Kept runs as 10001, so the kopiur mover has to read as 10001 too.
       KOPIUR_PUID: "10001"

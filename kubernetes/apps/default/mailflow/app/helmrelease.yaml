@@ -19,7 +19,7 @@ spec:
           reloader.stakater.com/auto: "true"
         strategy: RollingUpdate
         initContainers:
-          # Sizing the DB after backfill (psql against CNPG cluster pgcluster-default, ns database):
+          # Sizing the DB after backfill (psql against CNPG cluster pg-default, ns cnpg-system):
           #   SELECT pg_size_pretty(pg_total_relation_size('messages'));  -- table + all its indexes
           #   SELECT count(*), pg_size_pretty(sum(length(coalesce(body_text,'')))) FROM messages;  -- body footprint
           01-init-db:
