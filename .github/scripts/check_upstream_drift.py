@@ -136,6 +136,10 @@ def extract(text: str) -> list[tuple[str, str, bool]]:
 
 def hub_repo(image: str) -> str | None:
     """Docker Hub `namespace/name`, or None for other registries."""
+    # Google's mirror is a Docker Hub pull-through; ask Hub directly so a mirror-side 429
+    # does not read as an unreachable image (Renovate aliases it the same way).
+    if image.startswith("mirror.gcr.io/"):
+        image = image.removeprefix("mirror.gcr.io/")
     first, _, rest = image.partition("/")
     if first == "docker.io":
         image = rest
