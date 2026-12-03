@@ -141,15 +141,15 @@ graph LR
    the minimal release chain Flux needs before it can take over:
 
     cilium → coredns → spegel → cert-manager → external-secrets →
-    flux-operator → flux-instance → cnpg
+    flux-operator → flux-instance → cnpg-operator
 
     Once `flux-instance` is healthy, Flux reconciles `kubernetes/` and manages
     these same releases from then on.
 
-6. **cnpg** - Creates the CNPG clusters (`pgsql-cluster`,
-   `pgvector-cluster`) with `bootstrap.recovery` from Barman backups when
-   they exist. Cluster creation intentionally fails when no backups exist,
-   letting Flux create fresh clusters normally.
+6. **cnpg** - Creates the CNPG clusters (`pg-default`, `pg-vector`) with
+   `bootstrap.recovery` from Barman backups when they exist. Cluster creation
+   intentionally fails when no backups exist, letting Flux create fresh
+   clusters normally.
 
 > [!TIP]
 > Every stage is safe to re-run. If bootstrap fails partway, fix the issue

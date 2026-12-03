@@ -108,21 +108,34 @@ cnpg:
     just log info "Running stage..." "stage" "{{ recipe_name() }}"
     just check-tools kustomize kubectl
     # Wait for CNPG operator to be ready
-    until kubectl wait --for=condition=available deployment/cnpg-operator-cloudnative-pg -n database --timeout=5s &>/dev/null; do
+    until kubectl wait --for=condition=available deployment/cnpg-operator-cloudnative-pg -n cnpg-system --timeout=5s &>/dev/null; do
         just log info "Waiting for CNPG operator to be ready. Retrying in 5 seconds..." "stage" "{{ recipe_name() }}"
         sleep 5
     done
+    # Wait for Flux to create the catalog and ObjectStores used by recovery.
+    until kubectl get imagecatalog.postgresql.cnpg.io -n cnpg-system postgresql &>/dev/null; do
+        just log info "Waiting for the CNPG catalog. Retrying in 5 seconds..." "stage" "{{ recipe_name() }}"
+        sleep 5
+    done
+    for objectstore in pg-default pg-vector; do
+        until kubectl get objectstore.barmancloud.cnpg.io -n cnpg-system "$objectstore" &>/dev/null; do
+            just log info "Waiting for ObjectStore/$objectstore. Retrying in 5 seconds..." "stage" "{{ recipe_name() }}"
+            sleep 5
+        done
+    done
     # Delete clusters that were created with initdb (Flux race) so recovery can proceed
-    for cluster in pgsql-cluster pgvector-cluster; do
-        if kubectl get cluster -n database "$cluster" &>/dev/null; then
-            bootstrap=$(kubectl get cluster -n database "$cluster" -o jsonpath='{.spec.bootstrap}' 2>/dev/null)
+    for cluster in pg-default pg-vector; do
+        if kubectl get cluster -n cnpg-system "$cluster" &>/dev/null; then
+            bootstrap=$(kubectl get cluster -n cnpg-system "$cluster" -o jsonpath='{.spec.bootstrap}' 2>/dev/null)
             if echo "$bootstrap" | grep -q '"initdb"'; then
                 just log info "Cluster $cluster exists with initdb bootstrap, deleting for recovery..." "stage" "{{ recipe_name() }}" "cluster" "$cluster"
-                kubectl delete cluster -n database "$cluster"
+                kubectl delete cluster -n cnpg-system "$cluster"
             fi
         fi
     done
     # Apply clusters with recovery - if backups do not exist, cluster creation will fail and continue normally via Flux
-    if ! kustomize build "{{ source_directory() }}/cnpg" | kubectl apply --server-side --field-manager bootstrap --force-conflicts -f - 2>&1; then
+    TZ_VALUE=$(kubectl get secret -n flux-system cluster-secrets -o jsonpath='{.data.TIMEZONE}' 2>/dev/null | base64 -d || true)
+    TZ_VALUE=${TZ_VALUE:-UTC}
+    if ! kustomize build --load-restrictor LoadRestrictionsNone "{{ source_directory() }}/cnpg" | sed "s|\${TIMEZONE:-UTC}|${TZ_VALUE}|g" | kubectl apply --server-side --field-manager bootstrap --force-conflicts -f - 2>&1; then
         just log info "CNPG cluster creation failed (likely no backups exist). Clusters will be created by Flux." "stage" "{{ recipe_name() }}"
     fi
