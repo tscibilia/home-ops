@@ -10,4 +10,3 @@ resources:
   - ./namespace.yaml
   - ./cnpg/ks.yaml
   - ./dragonfly/ks.yaml
-  - ./pgadmin/ks.yaml

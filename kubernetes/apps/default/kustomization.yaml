@@ -20,6 +20,7 @@ resources:
   - ./mealie/ks.yaml
   - ./obsidian-couchdb/ks.yaml
   - ./pairdrop/ks.yaml
+  - ./pgadmin/ks.yaml
   - ./radicale/ks.yaml
   - ./rustfs/ks.yaml
   - ./searxng/ks.yaml

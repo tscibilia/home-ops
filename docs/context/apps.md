@@ -48,7 +48,6 @@ Full list by namespace. The source of truth is `kubernetes/apps/`; the list belo
 
 - cnpg _(CloudNativePG clusters)_
 - dragonfly _(Redis-compatible cache)_
-- pgadmin [kopiur]
 
 ## default
 
@@ -64,6 +63,7 @@ Full list by namespace. The source of truth is `kubernetes/apps/`; the list belo
 - mealie _(recipes)_ [kopiur, cnpg, oidc]
 - obsidian-couchdb _(CouchDB for Obsidian LiveSync)_ [kopiur]
 - pairdrop _(airdrop alternative)_ [auth]
+- pgadmin _(PostgreSQL web UI)_ [kopiur]
 - radicale _(CalDAV/CardDAV)_ [kopiur]
 - rustfs _(S3-compatible object store)_ [kopiur, oidc]
 - searxng _(metasearch engine)_
