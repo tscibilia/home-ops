@@ -2,7 +2,7 @@
 
 This component adds two things to an app: `${APP}-pguser-secret` (host/user/password/uri/dsn) and a `${APP}-pg-backups` CronJob. All of it reads the role password from aKeyless `/database/cnpg-users`, field `${APP}_postgres_password`.
 
-`${CNPG_NAME:=pg-default}` and `${CNPG_NAMESPACE:=cnpg-system}` come from each app's `ks.yaml` `postBuild.substitute`.
+`${CNPG_NAME:=pg-main}` and `${CNPG_NAMESPACE:=cnpg-system}` come from each app's `ks.yaml` `postBuild.substitute`.
 
 ### Getting the password into aKeyless
 

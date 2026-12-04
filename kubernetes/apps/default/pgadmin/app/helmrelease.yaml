@@ -55,7 +55,7 @@ spec:
                   httpGet:
                     path: ${GATUS_PATH}
                     port: &port 80
-                  initialDelaySeconds: 240
+                  initialDelaySeconds: 10
                   periodSeconds: 10
                   timeoutSeconds: 1
                   failureThreshold: 3
@@ -67,7 +67,7 @@ spec:
                   httpGet:
                     path: ${GATUS_PATH}
                     port: *port
-                  initialDelaySeconds: 240
+                  initialDelaySeconds: 10
                   failureThreshold: 30
                   periodSeconds: 10
             resources:
