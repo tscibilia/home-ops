@@ -53,8 +53,7 @@ spec:
   dependsOn:
     - name: secret-stores
       namespace: external-secrets
-    - name: pg-default
-      namespace: cnpg-system
+    - name: airwave-database
   interval: 1h
   retryInterval: 5m
   path: ./kubernetes/apps/media/airwave/app
@@ -62,7 +61,7 @@ spec:
     substitute:
       APP: *app
       GATUS_SUBDOMAIN: tv
-      CNPG_NAME: &postgresAppName pg-default
+      CNPG_NAME: &postgresAppName pg-main
       CNPG_NAMESPACE: cnpg-system
     substituteFrom:
       - kind: Secret
