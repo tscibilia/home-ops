@@ -53,15 +53,14 @@ spec:
   dependsOn:
     - name: secret-stores
       namespace: external-secrets
-    - name: pg-vector
-      namespace: cnpg-system
+    - name: memini-database
   interval: 1h
   retryInterval: 5m
   path: ./kubernetes/apps/ai/memini/app
   postBuild:
     substitute:
       APP: *app
-      CNPG_NAME: &postgresAppName pg-vector
+      CNPG_NAME: &postgresAppName pg-main
       CNPG_NAMESPACE: cnpg-system
       PG_VER: "18"
     substituteFrom:
