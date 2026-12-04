@@ -20,7 +20,7 @@ spec:
 apiVersion: postgresql.cnpg.io/v1
 kind: DatabaseRole
 metadata:
-  name: kept_owner
+  name: kept-owner
 spec:
   cluster:
     name: pg-main
@@ -35,7 +35,7 @@ spec:
 apiVersion: postgresql.cnpg.io/v1
 kind: DatabaseRole
 metadata:
-  name: kept_app
+  name: kept-app
 spec:
   cluster:
     name: pg-main
@@ -50,7 +50,7 @@ spec:
 apiVersion: postgresql.cnpg.io/v1
 kind: DatabaseRole
 metadata:
-  name: kept_auth
+  name: kept-auth
 spec:
   cluster:
     name: pg-main
@@ -65,7 +65,7 @@ spec:
 apiVersion: postgresql.cnpg.io/v1
 kind: DatabaseRole
 metadata:
-  name: kept_system
+  name: kept-system
 spec:
   cluster:
     name: pg-main

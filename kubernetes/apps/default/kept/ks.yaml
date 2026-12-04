@@ -29,19 +29,19 @@ spec:
       namespace: cnpg-system
     - apiVersion: *postgresVersion
       kind: DatabaseRole
-      name: kept_owner
+      name: kept-owner
       namespace: cnpg-system
     - apiVersion: *postgresVersion
       kind: DatabaseRole
-      name: kept_app
+      name: kept-app
       namespace: cnpg-system
     - apiVersion: *postgresVersion
       kind: DatabaseRole
-      name: kept_auth
+      name: kept-auth
       namespace: cnpg-system
     - apiVersion: *postgresVersion
       kind: DatabaseRole
-      name: kept_system
+      name: kept-system
       namespace: cnpg-system
   healthCheckExprs:
     - apiVersion: *postgresVersion
