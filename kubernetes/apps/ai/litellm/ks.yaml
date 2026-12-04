@@ -101,21 +101,18 @@ spec:
       namespace: dragonfly-system
     - name: secret-stores
       namespace: external-secrets
-    - name: pg-default
-      namespace: cnpg-system
+    - name: litellm-database
     - name: litellm-operator
     - name: pocket-id
       namespace: security
-  # litellm-operator has no initContainer support, so the database/user must be
-  # bootstrapped externally on first deploy.
   interval: 1h
   retryInterval: 5m
   path: ./kubernetes/apps/ai/litellm/app
   postBuild:
     substitute:
       APP: *app
-      CNPG_NAME: &postgresAppName pg-default
-      CNPG_NAMESPACE: cnpg-system
+      CNPG_NAME: &postgresAppName pg-litellm
+      CNPG_NAMESPACE: ai
       PG_VER: "18"
     substituteFrom:
       - kind: Secret
@@ -124,7 +121,7 @@ spec:
     - apiVersion: &postgresVersion postgresql.cnpg.io/v1
       kind: &postgresKind Cluster
       name: *postgresAppName
-      namespace: cnpg-system
+      namespace: ai
   healthCheckExprs:
     - apiVersion: *postgresVersion
       kind: *postgresKind
