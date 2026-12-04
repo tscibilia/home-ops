@@ -10,7 +10,7 @@ spec:
     spec:
       url: oci://ocharted.t0m.co/pkgs.tailscale.com/helmcharts/tailscale-operator
       ref:
-        tag: 1.104.7
+        tag: 1.106.3
   interval: 1h
   values:
     # Not supported in this chart version, use postRenderers
