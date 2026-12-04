@@ -71,8 +71,7 @@ spec:
   dependsOn:
     - name: grafana-operator
       namespace: observability
-    - name: pg-default
-      namespace: cnpg-system
+    - name: grafana-database
     - name: pocket-id
       namespace: security
   interval: 1h
@@ -81,7 +80,7 @@ spec:
   postBuild:
     substitute:
       APP: grafana
-      CNPG_NAME: &postgresAppName pg-default
+      CNPG_NAME: &postgresAppName pg-main
       CNPG_NAMESPACE: cnpg-system
       GATUS_SUBDOMAIN: grafana
     substituteFrom:
