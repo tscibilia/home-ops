@@ -1,0 +1,77 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/postgresql.cnpg.io/databaserole_v1.json
+apiVersion: postgresql.cnpg.io/v1
+kind: DatabaseRole
+metadata:
+  name: kept
+spec:
+  cluster:
+    name: pg-main
+  databaseRoleReclaimPolicy: retain
+  inherit: true
+  inRoles:
+    - kept_owner
+  login: true
+  name: kept
+  passwordSecret:
+    name: kept-pgpass-auth
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/postgresql.cnpg.io/databaserole_v1.json
+apiVersion: postgresql.cnpg.io/v1
+kind: DatabaseRole
+metadata:
+  name: kept_owner
+spec:
+  cluster:
+    name: pg-main
+  databaseRoleReclaimPolicy: retain
+  inherit: true
+  login: true
+  name: kept_owner
+  passwordSecret:
+    name: kept-owner-pgpass-auth
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/postgresql.cnpg.io/databaserole_v1.json
+apiVersion: postgresql.cnpg.io/v1
+kind: DatabaseRole
+metadata:
+  name: kept_app
+spec:
+  cluster:
+    name: pg-main
+  databaseRoleReclaimPolicy: retain
+  inherit: true
+  login: true
+  name: kept_app
+  passwordSecret:
+    name: kept-app-pgpass-auth
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/postgresql.cnpg.io/databaserole_v1.json
+apiVersion: postgresql.cnpg.io/v1
+kind: DatabaseRole
+metadata:
+  name: kept_auth
+spec:
+  cluster:
+    name: pg-main
+  databaseRoleReclaimPolicy: retain
+  inherit: true
+  login: true
+  name: kept_auth
+  passwordSecret:
+    name: kept-auth-pgpass-auth
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/postgresql.cnpg.io/databaserole_v1.json
+apiVersion: postgresql.cnpg.io/v1
+kind: DatabaseRole
+metadata:
+  name: kept_system
+spec:
+  cluster:
+    name: pg-main
+  databaseRoleReclaimPolicy: retain
+  inherit: true
+  login: true
+  name: kept_system
+  passwordSecret:
+    name: kept-system-pgpass-auth
