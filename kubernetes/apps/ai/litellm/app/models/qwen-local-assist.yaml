@@ -28,7 +28,7 @@ spec:
         # extra_body bypasses the proxy's drop_params, so this reaches llama.cpp intact
         chat_template_kwargs:
           enable_thinking: false
-          reasoning_effort: low
+          reasoning_effort: off
         temperature: 1.0
         top_p: 0.95
         presence_penalty: 0.0
