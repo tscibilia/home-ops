@@ -10,7 +10,6 @@ services:
     user: "10001:10001"
     environment:
       RUST_LOG: info
-      # Hub (control plane)
       TOWONEL_HUB_ENABLED: "true"
       TOWONEL_HUB_PUBLIC_URL: https://${TOWONEL_HUB_HOSTNAME}
       TOWONEL_HUB_ALLOW_PRIVILEGED_PORTS: "true"

@@ -107,7 +107,6 @@ apps:
 cnpg:
     just log info "Running stage..." "stage" "{{ recipe_name() }}"
     just check-tools kustomize kubectl
-    # Wait for CNPG operator to be ready
     until kubectl wait --for=condition=available deployment/cnpg-operator-cloudnative-pg -n cnpg-system --timeout=5s &>/dev/null; do
         just log info "Waiting for CNPG operator to be ready. Retrying in 5 seconds..." "stage" "{{ recipe_name() }}"
         sleep 5

@@ -40,7 +40,6 @@ spec:
               HBOX_DATABASE_SSL_MODE: disable
               HBOX_MODE: production
               HBOX_OPTIONS_ALLOW_REGISTRATION: "false"
-              # OIDC Values
               HBOX_OIDC_ENABLED: "true"
               HBOX_OIDC_ALLOWED_GROUPS: ID-Family
               HBOX_OIDC_AUTO_REDIRECT: "false" # true, you will be sent directly to your Identity Provider

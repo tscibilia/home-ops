@@ -43,11 +43,11 @@ spec:
     sessionDuration: 43200
   userManagement:
     emailsVerified: false
-    allowOwnAccountEdit: true # let users edit own details
+    allowOwnAccountEdit: true
     allowUserSignups: "disabled"
   emailNotifications:
     loginNotification: false # notify on login from new device
-    oneTimeAccessAsAdmin: true # admins can send login codes
+    oneTimeAccessAsAdmin: true
     apiKeyExpiration: true # notify when API keys are about to expire
     verification: true # email verification on signup/change
   logging:

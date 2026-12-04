@@ -122,8 +122,8 @@ name: nbd
 apiVersion: v1alpha1
 kind: SysctlConfig
 params:
-  fs.inotify.max_user_instances: "8192" # increase inotify limits
-  fs.inotify.max_user_watches: "1048576" # increase inotify limits
+  fs.inotify.max_user_instances: "8192"
+  fs.inotify.max_user_watches: "1048576"
   net.core.default_qdisc: fq # fairqueue
   net.core.rmem_max: "100663296" # 2.5GbE + cloudflared/quic
   net.core.wmem_max: "100663296" # 2.5GbE + cloudflared/quic
@@ -136,7 +136,7 @@ params:
   net.ipv4.tcp_notsent_lowat: "131072" # 2.5GbE
   net.ipv4.tcp_rmem: 4096 87380 67108864 # 2.5GbE
   net.ipv4.tcp_slow_start_after_idle: "0" # 2.5GbE + CEPH
-  net.ipv4.tcp_window_scaling: "1" # enable tcp window scaling
+  net.ipv4.tcp_window_scaling: "1"
   net.ipv4.tcp_wmem: 4096 65536 67108864 # 2.5GbE
   sunrpc.tcp_max_slot_table_entries: "128" # nfs
   sunrpc.tcp_slot_table_entries: "128" # nfs

@@ -1,24 +1,20 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Incoming environment variables
 EVENT_TYPE="${sonarr_eventtype:-}"
 SERIES_ID="${sonarr_series_id:-}"
 
 # Only proceed for "Download", "EpisodeFileDelete" events, or no event (manual bulk run)
 [[ -z "${EVENT_TYPE}" || "${EVENT_TYPE}" == "Download" || "${EVENT_TYPE}" == "EpisodeFileDelete" ]] || exit 0
 
-# Required environment variables
 : "${SONARR__AUTH__APIKEY:?API key required}"
 : "${SONARR__SERVER__PORT:?Server port required}"
 
-# Setup base API URL
 readonly SONARR_API_URL="http://localhost:${SONARR__SERVER__PORT}/api/v3"
 
 # Prefix for all tags managed by this script
 readonly TAG_PREFIX="resolution:"
 
-# Wrapper for API calls
 api_call() {
     curl -fsSL --max-time 30 \
         --header "Content-Type: application/json" \
@@ -26,10 +22,8 @@ api_call() {
         "$@"
 }
 
-# Fetch all existing tags
 tags=$(api_call "${SONARR_API_URL}/tag")
 
-# Refresh managed tag IDs from tags cache
 refresh_managed_ids() {
     managed_tag_ids_json=$(jq -c --arg pfx "${TAG_PREFIX}" \
         '[.[] | select(.label | startswith($pfx)) | .id]' <<< "${tags}")
@@ -60,7 +54,6 @@ tag_series() {
             | jq -r '[.[].quality.quality.resolution] | unique | .[] | select(. > 0) | "\(.)p"'
     )
 
-    # Ensure tags exist and collect their IDs
     active_tag_ids=()
     for res in "${resolutions[@]+"${resolutions[@]}"}"; do
         ensure_tag "${TAG_PREFIX}${res}"

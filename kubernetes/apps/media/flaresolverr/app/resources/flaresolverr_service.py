@@ -37,7 +37,6 @@ ACCESS_DENIED_SELECTORS = [
 CHALLENGE_TITLES = [
     # Cloudflare
     'Just a moment...',
-    # DDoS-GUARD
     'DDoS-Guard'
 ]
 CHALLENGE_SELECTORS = [
