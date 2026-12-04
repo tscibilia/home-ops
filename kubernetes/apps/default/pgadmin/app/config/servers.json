@@ -1,9 +1,9 @@
 {
   "Servers": {
     "1": {
-      "Name": "pg-default",
+      "Name": "pg-main",
       "Group": "Servers",
-      "Host": "pg-default-rw.cnpg-system.svc.cluster.local",
+      "Host": "pg-main-rw.cnpg-system.svc.cluster.local",
       "Port": 5432,
       "MaintenanceDB": "postgres",
       "Username": "postgres",
@@ -15,23 +15,9 @@
       "TunnelAuthentication": 0
     },
     "2": {
-      "Name": "pg-vector",
+      "Name": "pg-litellm",
       "Group": "Servers",
-      "Host": "pg-vector-rw.cnpg-system.svc.cluster.local",
-      "Port": 5432,
-      "MaintenanceDB": "postgres",
-      "Username": "postgres",
-      "SSLMode": "prefer",
-      "SSLCompression": 0,
-      "Timeout": 10,
-      "UseSSHTunnel": 0,
-      "TunnelPort": "22",
-      "TunnelAuthentication": 0
-    },
-    "3": {
-      "Name": "pg-timescale",
-      "Group": "Servers",
-      "Host": "pg-timescale-rw.cnpg-system.svc.cluster.local",
+      "Host": "pg-litellm-rw.ai.svc.cluster.local",
       "Port": 5432,
       "MaintenanceDB": "postgres",
       "Username": "postgres",

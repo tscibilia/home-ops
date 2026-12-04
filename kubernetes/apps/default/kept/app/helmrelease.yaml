@@ -18,32 +18,12 @@ spec:
         annotations:
           reloader.stakater.com/auto: "true"
         initContainers:
-          # Kept's bootstrap: four logins and extensions as superuser. The GRANT lets the cnpg
-          # pgdump CronJob read kept_owner's tables; ${APP} has no privileges of its own.
-          02-bootstrap:
+          # Kept never migrates on boot; this is the one-shot `kept migrate` the chart runs
+          # as a hook. As an initContainer it runs before the server, in the same pod.
+          01-migrate:
             image: &image
               repository: ghcr.io/keptinventory/kept
               tag: 1.14.10@sha256:8f67bdf03439ff15eee08fa9da771933f9d2f484d0513f4e1833857bbf7bb7b6
-            command: ["sh", "-c"]
-            args:
-              - kept bootstrap && psql -v ON_ERROR_STOP=1 -c 'GRANT kept_owner TO kept'
-            env:
-              PGHOST: ${CNPG_NAME}-rw.${CNPG_NAMESPACE}.svc.cluster.local
-              PGPORT: "5432"
-              PGUSER: postgres
-              PGDATABASE: *app
-              PGPASSWORD:
-                valueFrom:
-                  secretKeyRef:
-                    name: "{{ .Release.Name }}-initdb-secret"
-                    key: INIT_POSTGRES_SUPER_PASS
-            envFrom:
-              - secretRef:
-                  name: kept-secret
-          # Kept never migrates on boot; this is the one-shot `kept migrate` the chart runs
-          # as a hook. As an initContainer it runs before the server, in the same pod.
-          03-migrate:
-            image: *image
             command: ["kept"]
             args: ["migrate"]
             env:
