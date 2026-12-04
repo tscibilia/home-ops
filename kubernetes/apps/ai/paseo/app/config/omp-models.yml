@@ -7,12 +7,12 @@ providers:
       type: litellm
     models:
       - id: qwen-local
-        name: Local/Qwen3.8-27B
+        name: Local/Qwen4-35B-A3B
         api: openai-completions
         reasoning: true
         input: [text, image]
-        contextWindow: 180224
-        maxTokens: 32768
+        contextWindow: 1048576
+        maxTokens: 393216
         tokenizer: qwen3
         cost:
           input: 0.012
@@ -20,12 +20,12 @@ providers:
           cacheRead: 0.001
           cacheWrite: 0.012
       - id: qwen-local-fast
-        name: Local/Qwen3.8-27B (fast)
+        name: Local/Qwen4-35B-A3B (fast)
         api: openai-completions
         reasoning: false
         input: [text, image]
-        contextWindow: 180224
-        maxTokens: 32768
+        contextWindow: 1048576
+        maxTokens: 131072
         tokenizer: qwen3
         cost:
           input: 0.012

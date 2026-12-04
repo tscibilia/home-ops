@@ -9,7 +9,7 @@ spec:
   # default weights; only the sampler row and the voice latency budget differ.
   modelName: *name
   params:
-    model: openai/Qwen3.8-27B
+    model: openai/Qwen4-35B-A3B
     # Router, not the service: naming the model is what wakes it when comfyui
     # holds the slot. The backend's displayName keeps `model` unchanged.
     apiBase: http://ai3090-router-router-proxy.ai.svc.cluster.local:8080/v1
@@ -35,7 +35,7 @@ spec:
   info:
     mode: chat
     maxTokens: 32768
-    maxInputTokens: 147456 # contextSize 180224 minus maxOutputTokens; llama.cpp counts both against one pool
+    maxInputTokens: 1015808 # 1048576 context minus 32768 output
     maxOutputTokens: 32768
     supportsFunctionCalling: true
     supportsVision: true
