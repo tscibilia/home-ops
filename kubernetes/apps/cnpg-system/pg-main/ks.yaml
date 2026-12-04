@@ -15,8 +15,10 @@ spec:
   path: ./kubernetes/apps/cnpg-system/pg-main
   postBuild:
     substituteFrom:
+      # Optional only so flate can render offline; the secret exists in cnpg-system.
       - kind: Secret
         name: cnpg-operator-secret
+        optional: true
       - kind: Secret
         name: cluster-secrets
   prune: true
