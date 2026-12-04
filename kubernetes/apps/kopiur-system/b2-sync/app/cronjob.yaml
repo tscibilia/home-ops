@@ -11,7 +11,7 @@ spec:
   concurrencyPolicy: Forbid
   jobTemplate:
     spec:
-      activeDeadlineSeconds: 21600 # 6 hours
+      activeDeadlineSeconds: 21600
       backoffLimit: 3
       template:
         spec:

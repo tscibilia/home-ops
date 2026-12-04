@@ -144,7 +144,6 @@ resolve_secret() {
     return 0
   fi
 
-  # No slash and full-path fetch failed
   log error "Secret not found" "name=$path"
 }
 

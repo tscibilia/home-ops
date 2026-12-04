@@ -10,7 +10,6 @@ resources:
   - ../../apps/cnpg-system/pg-vector/cluster.yaml
   - ../../apps/cnpg-system/pg-timescale/cluster.yaml
 patches:
-  # Add recovery for pg-default
   - patch: |-
       - op: add
         path: /spec/bootstrap
@@ -29,7 +28,6 @@ patches:
     target:
       kind: Cluster
       name: pg-default
-  # Add recovery for pg-vector
   - patch: |-
       - op: add
         path: /spec/bootstrap
@@ -48,7 +46,6 @@ patches:
     target:
       kind: Cluster
       name: pg-vector
-  # Add recovery for pg-timescale
   - patch: |-
       - op: add
         path: /spec/bootstrap
