@@ -13,9 +13,8 @@ spec:
       extensions:
         - name: timescaledb
           image:
-            # Interim until ghcr.io/tscibilia/timescaledb-18 is published (tscibilia/containers#61).
-            # renovate: datasource=docker depName=ghcr.io/jfroy/timescaledb-extension-18
-            reference: ghcr.io/jfroy/timescaledb-extension-18:2.32.2@sha256:0ee4b7a14f2473c9c84adab9d2c68b1665ec1a2c7bf5a2e283d1a6bc5d0197cc
+            # renovate: datasource=docker depName=ghcr.io/tscibilia/timescaledb-18
+            reference: ghcr.io/tscibilia/timescaledb-18:2.32.2@sha256:a3cd750ba433d53fad24a5b1c4a0b8c988f32dd415290310df5cc3a21606ddb6
         - name: vchord
           image:
             # renovate: datasource=docker depName=ghcr.io/home-operations/vchord
