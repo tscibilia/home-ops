@@ -27,13 +27,20 @@ Backing up an app's PVC, the substitution vars, and the restore procedure are al
 
 **Backups:** layered — pgdumps (via `cnpg` component CronJob) to NFS on `clonenas.internal` (`/mnt/vault/backups/kubernetes/postgres`), and continuous WAL archival via barman-cloud to Backblaze B2.
 
-Clusters in `cnpg-system` ([ADR-0004](../adr/0004-cloudnativepg-for-postgresql.md), [ADR-0011](../adr/0011-pgvector-cluster-split.md)):
+Clusters ([ADR-0004](../adr/0004-cloudnativepg-for-postgresql.md), [ADR-0033](../adr/0033-consolidate-cnpg-clusters.md) superseding [ADR-0011](../adr/0011-pgvector-cluster-split.md)):
 
-| Cluster        | Purpose                | Notes                                                   |
-| -------------- | ---------------------- | ------------------------------------------------------- |
-| `pg-default`   | All general apps       | Serving from `cnpg-system`; catalog 18.7                |
-| `pg-vector`    | Immich + pgvector apps | Serving from `cnpg-system`; catalog 18.7 + vchord 1.5.0 |
-| `pg-timescale` | tracearr               | Serving from `cnpg-system`; `timescaledb` catalog       |
+| Cluster        | Namespace     | Purpose                | Notes                                |
+| -------------- | ------------- | ---------------------- | ------------------------------------ |
+| `pg-default`   | `cnpg-system` | All general apps       | Serving; catalog 18.7                |
+| `pg-main`      | `cnpg-system` | Consolidation target   | New; trixie + vchord + TimescaleDB   |
+| `pg-vector`    | `cnpg-system` | Immich + pgvector apps | Serving; catalog 18.7 + vchord 1.5.0 |
+| `pg-timescale` | `cnpg-system` | tracearr               | Serving; `timescaledb` catalog       |
+| `pg-litellm`   | `ai`          | litellm                | New; trixie `ClusterImageCatalog`    |
+
+`pg-main` (3 instances, trixie, vchord + TimescaleDB) is the consolidation
+target for everything except litellm. The old clusters stay until each consumer
+is restored into its replacement and one backup cycle has passed; litellm moves
+to `pg-litellm` first so `pg-default` can be retired safely.
 
 The operator, barman-cloud plugin, and the catalogs live in `cnpg-system`.
 
@@ -46,7 +53,8 @@ a version written here would be stale the day it changes.
 - Read-write: `${CNPG_NAME}-rw.${CNPG_NAMESPACE}.svc.cluster.local:5432`
 - Read-only: `${CNPG_NAME}-ro.${CNPG_NAMESPACE}.svc.cluster.local:5432`
 
-All apps use `CNPG_NAMESPACE=cnpg-system`.
+All apps currently use `CNPG_NAMESPACE=cnpg-system`; litellm moves to
+`pg-litellm` in `ai` as the first consolidation cutover.
 
 Secret keys (from component-generated ExternalSecret):
 

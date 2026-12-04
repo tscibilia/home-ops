@@ -19,3 +19,29 @@ spec:
             - /usr/lib/postgresql/18/lib
           extension_control_path:
             - /usr/share/postgresql/18/
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/postgresql.cnpg.io/clusterimagecatalog_v1.json
+apiVersion: postgresql.cnpg.io/v1
+kind: ClusterImageCatalog
+metadata:
+  name: postgresql
+spec:
+  images:
+    - major: 18
+      # trixie matches the new clusters' glibc; C collation avoids a REINDEX.
+      # renovate: datasource=docker depName=ghcr.io/cloudnative-pg/postgresql
+      image: ghcr.io/cloudnative-pg/postgresql:18.7-standard-trixie
+      extensions:
+        - name: timescaledb
+          image:
+            # Interim until ghcr.io/tscibilia/timescaledb-18 is published (tscibilia/containers#61).
+            # renovate: datasource=docker depName=ghcr.io/jfroy/timescaledb-extension-18
+            reference: ghcr.io/jfroy/timescaledb-extension-18:2.32.2@sha256:0ee4b7a14f2473c9c84adab9d2c68b1665ec1a2c7bf5a2e283d1a6bc5d0197cc
+        - name: vchord
+          image:
+            # renovate: datasource=docker depName=ghcr.io/home-operations/vchord
+            reference: ghcr.io/home-operations/vchord:1.5.0@sha256:97b4a1aa15b65c29fa97e84b4270cb235e7bd39e80d4a4b2e91d9fa17997566d
+          dynamic_library_path:
+            - /usr/lib/postgresql/18/lib
+          extension_control_path:
+            - /usr/share/postgresql/18/
