@@ -29,7 +29,6 @@ spec:
     supportsVision: true
     extra:
       supports_reasoning: true
-      # CoreWeave via OpenRouter: $0.40 in / $3.00 out / $0.15 cached read only
       input_cost_per_token: 0.0000000120
       cache_creation_input_token_cost: 0.0000000120
       cache_read_input_token_cost: 0.0000000010

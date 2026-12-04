@@ -143,7 +143,6 @@ resolve_secret() {
       log error "Key not found in secret" "name=$secret_name" "key=$json_key"
     fi
 
-    # Extract value
     if ! RESOLVED=$(echo "$secret_json" | jq -r ".\"$json_key\"" 2>/dev/null); then
       log error "Failed to extract key from secret" "name=$secret_name" "key=$json_key"
     fi

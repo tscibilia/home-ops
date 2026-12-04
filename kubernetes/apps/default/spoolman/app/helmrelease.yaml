@@ -27,7 +27,6 @@ spec:
               - sh
               - -c
               - |
-                # adjust /data (or whatever path your app uses)
                 echo "[$(date +'%Y-%m-%dT%H:%M:%SZ')] init: fixing ownership on /home/app/.local/share/spoolman"
                 chown -R 1000:100 /home/app/.local/share/spoolman
                 echo "[$(date +'%Y-%m-%dT%H:%M:%SZ')] init: ownership set to 1000:100 on /home/app/.local/share/spoolman"

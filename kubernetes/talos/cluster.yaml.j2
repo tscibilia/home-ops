@@ -180,7 +180,7 @@ config:
   allowedUnsafeSysctls:
     - net.ipv6.conf.*
   featureGates:
-    ResourceHealthStatus: true # New
+    ResourceHealthStatus: true
   # 240 pods over 3 schedulable nodes: at 110 slots a node holds ~80, so evacuating one
   # overflows the other two (80+40 > 110). 150 leaves room; the pod CIDR is a /24 per node.
   maxPods: 150
