@@ -3,7 +3,7 @@
 ## ⚠️ Gotchas & Interactions
 
 - **zeroscaler requires a prometheus-adapter metric:** Adding the `zeroscaler` component to `ks.yaml` is not enough — the app also needs a custom metric entry in the `prometheus-adapter` ConfigMap. Component without metric = scaling never triggers, silently.
-- **cnpg does not create the database:** the component only supplies the credentials. The app's HelmRelease must declare the `postgres-init` initContainer that actually creates the role and database — adding the component alone leaves the app starting against a database that does not exist. Consolidated tenants replace that init container with `Database`/`DatabaseRole` resources in an app-adjacent `database/` directory ([ADR-0033](../adr/0033-consolidate-cnpg-clusters.md)); litellm is the first.
+- **cnpg does not create the database:** the component supplies credentials and backups. Database and role creation is declarative in the app's `<app>/database/` directory (`Database`/`DatabaseRole`), applied by the app's `<app>-database` Kustomization before the app starts ([ADR-0033](../adr/0033-consolidate-cnpg-clusters.md)). Do not add a `postgres-init` init container or `${APP}-initdb-secret`.
 - **Regenerate the inventory:** Adding or removing an app component changes the app's `[flags]` in `apps.md`. Run `just docs generate` — that list is rendered from disk, not hand-edited.
 - **The kopiur webhook gates every app that uses `kopiur/backup`:** its MutatingWebhookConfiguration has `failurePolicy: Fail` and an empty `namespaceSelector`, so while the webhook is unreachable _every_ kopiur CR write fails and the Flux Kustomization dry-run breaks for all ~39 apps at once. It runs 2 replicas with a PDB and a hostname topology spread so a node drain cannot take it to zero — do not drop it back to one replica, and never "fix" a failure by setting `failurePolicy: Ignore`, which silently skips defaulting.
 - **Placement is not interchangeable:** An app component in a namespace `kustomization.yaml` applies to every app in the namespace; a namespace component in a `ks.yaml` is missing the substitutions it never had. Check which kind you are adding before you add it.
@@ -101,7 +101,9 @@ Creates two resources in the app's namespace:
 The component stops at credentials and backups. Database and role creation is
 declarative: the app's `<app>/database/` directory holds the `Database` and
 `DatabaseRole`, with `targetNamespace: cnpg-system` for `pg-main` (or `ai` for
-`pg-litellm`). There is no init container and no `${APP}-initdb-secret`.
+`pg-litellm`). The app's Kustomization keeps its own namespace; the
+`<app>-database` Kustomization sets the cluster namespace. There is no init
+container and no `${APP}-initdb-secret`.
 
 `CNPG_NAME` picks the cluster and `CNPG_NAMESPACE` its namespace: `pg-main` lives in `cnpg-system`, `pg-litellm` in `ai`. The component defaults to `pg-main` / `cnpg-system`, but set both explicitly anyway, because the `healthChecks` and `dependsOn` blocks below need the anchor and the correct namespace.
 
