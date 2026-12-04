@@ -63,8 +63,7 @@ spec:
   dependsOn:
     - name: secret-stores
       namespace: external-secrets
-    - name: pg-vector
-      namespace: cnpg-system
+    - name: kept-database
     - name: kopiur
       namespace: kopiur-system
     - name: pocket-id
@@ -75,7 +74,7 @@ spec:
   postBuild:
     substitute:
       APP: *app
-      CNPG_NAME: &postgresAppName pg-vector
+      CNPG_NAME: &postgresAppName pg-main
       CNPG_NAMESPACE: cnpg-system
       KOPIUR_CAPACITY: 20Gi
       # Kept runs as 10001, so the kopiur mover has to read as 10001 too.
