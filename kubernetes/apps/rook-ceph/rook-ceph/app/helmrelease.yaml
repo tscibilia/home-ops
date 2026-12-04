@@ -28,5 +28,5 @@ spec:
     resources:
       requests:
         cpu: 100m # unchangable
-        memory: 128Mi # unchangable
+        memory: 128Mi
       limits: {}

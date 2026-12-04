@@ -48,7 +48,6 @@ tag_series() {
     local sid="$1"
     local series_json="${2:-}"
 
-    # Get all episode files for the series and extract unique resolutions
     mapfile -t resolutions < <(
         api_call "${SONARR_API_URL}/episodefile?seriesId=${sid}" \
             | jq -r '[.[].quality.quality.resolution] | unique | .[] | select(. > 0) | "\(.)p"'
