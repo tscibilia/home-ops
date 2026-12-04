@@ -1,7 +1,7 @@
 # LLMKube
 
 Kubernetes operator ([defilantech/LLMKube](https://github.com/defilantech/LLMKube)) for
-self-hosted llama.cpp inference, running in the `llm` namespace. Replaces the
+self-hosted llama.cpp inference, running in the `ai` namespace. Replaces the
 hand-rolled app-template HelmReleases for GPU model serving.
 
 A model is two CRs — a **`Model`** (where the weights come from + hardware
@@ -17,7 +17,7 @@ llmkube/
 
 llmkube/models/             # llama.cpp models, reconciled by the `llmkube-models` KS
   servicemonitor.yaml       # one SM scrapes every InferenceService (job = service name)
-  llama-qwen.yaml           # Qwen3.8-27B on RTX 3090 (vision via mmproj)
+  llama-qwen.yaml           # Qwen4-35B-A3B on RTX 3090 (vision via mmproj)
   memini-embed.yaml         # Intel iGPU helper for memini
   memini-rerank.yaml        # Intel iGPU helper for memini
 
@@ -80,17 +80,18 @@ so a swap is never granted over a render the probe could not see.
 
 ## How weights are sourced
 
-The `Model.spec.source` scheme decides what the operator does. Three modes:
+The `Model.spec.source` scheme decides what the operator does. Four modes:
 
-| `source`                    | What happens                                                                                                                   | Persistence                   |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ----------------------------- |
-| `pvc://<claim>/<path>.gguf` | Mounts the claim **read-only**. No download.                                                                                   | You staged it                 |
-| `https://…/<file>.gguf`     | Init container `curl`s it into the **shared cache PVC** (`llmkube-model-cache`, CephFS RWX) on first start; skipped thereafter | Persistent, survives restarts |
-| `<org>/<repo>` (bare HF id) | **vLLM runtime only** — not used by the llama.cpp runtime                                                                      | —                             |
+| `source`                    | What happens                                                                                                                             | Persistence     |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
+| `pvc://<claim>/<path>.gguf` | Mounts the claim **read-only**. No download.                                                                                             | You staged it   |
+| `https://…/<file>.gguf`     | Init container `curl`s it into the **per-service cache PVC** (`<isvc>-model-cache`, `openebs-hostpath` on node NVMe); skipped thereafter | Node-local NVMe |
+| `hf://<org>/<repo>`         | Stages repo-relative `spec.files` and `spec.mmproj` into the same per-service cache                                                      | Node-local NVMe |
+| `<org>/<repo>` (bare HF id) | **vLLM runtime only** — not used by the llama.cpp runtime                                                                                | —               |
 
-> ⚠️ The cache (`modelCache` in `helmrelease.yaml`) **must stay enabled** for
-> `https://` sources. With it disabled, downloads fall back to an ephemeral
-> `emptyDir` and re-pull the full model on every pod restart.
+> ⚠️ Keep the operator cache (`modelCache` in `helmrelease.yaml`) enabled, or
+> every service must name its own `modelCache.claimName`. Without a cache,
+> downloads land in an `emptyDir` and re-pull the full model on every restart.
 
 ## Adding a new model
 
@@ -105,8 +106,7 @@ GPU access depends on the target:
 
 ### Option A — let the operator download it (preferred for new models)
 
-Point `source` at the **direct GGUF resolve URL** (not the repo id — the
-llama.cpp init container `curl`s a single file):
+Point `source` at the HF repo (`hf://`) or a **direct GGUF resolve URL**:
 
 ```yaml
 apiVersion: inference.llmkube.dev/v1alpha1
@@ -122,8 +122,12 @@ spec:
         gpu: { enabled: true, vendor: nvidia, count: 1, layers: 99 }
 ```
 
-On first reconcile the init container downloads into the shared CephFS cache;
-later restarts reuse it. To re-pull after an upstream change, set
+For a repo source, `spec.files` lists repo-relative artifacts (the first is
+passed to `-m`) and `spec.mmproj` stages the vision projector; `llama-qwen.yaml`
+uses both for the split Qwen4 GGUF.
+
+On first reconcile the init container downloads into the per-service NVMe
+cache; later restarts reuse it. To re-pull after an upstream change, set
 `spec.refreshPolicy: OnChange` (ETag revalidation each reconcile) — otherwise a
 cached file is kept forever. Changing the `source` URL forces a fresh download
 (the cache key is derived from the URL).
@@ -132,8 +136,11 @@ cached file is kept forever. Changing the `source` URL forces a fresh download
 
 - **No HF token** in this path — works for public GGUFs (unsloth, mradermacher).
   Gated/private repos must be pre-staged (Option B).
-- **Single file only.** Multimodal models needing a separate `mmproj-*.gguf`
-  can't be expressed as one `source` — pre-stage them (Option B).
+- **Split and vision models** are supported: list every shard in `spec.files`
+  and the projector in `spec.mmproj`. Keep them adjacent in one cache claim.
+- **Engram on NVMe:** keep the cache on `openebs-hostpath` and run with
+  `--load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU`, so the table is
+  paged on demand instead of resident in RAM.
 
 ### Option B — pre-stage on Ceph, then reference it
 
@@ -171,8 +178,9 @@ spec:
                   persistentVolumeClaim: { claimName: llmkube-models }
 ```
 
-For Ceph PVC sources, remember `--no-mmap` (cold-fault rule) in the
-`InferenceService.spec.extraArgs`.
+For Ceph PVC sources, remember `--no-mmap` (cold-fault rule). A local
+`openebs-hostpath` cache is the exception: mmap is what lets the Qwen4 engram
+page from NVMe.
 
 ## Continuity notes
 

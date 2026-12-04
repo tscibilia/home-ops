@@ -153,7 +153,7 @@ This Git repository contains the following directories.
 | k8s-1  | M70q-Gen3            | i7-12700T | 500GB NVMe | -          | 1.92TB SSD | 64GB | Talos | k8s control-plane |
 | k8s-2  | M70q-Gen3            | i7-12700T | 512GB NVMe | -          | 1.92TB SSD | 64GB | Talos | k8s control-plane |
 | k8s-3  | M70q-Gen3            | i7-12700T | 512GB NVMe | -          | 1.92TB SSD | 64GB | Talos | k8s control-plane |
-| ai3090 | Precision Tower 3620 | i7-7700K  | 256GB NVMe | -          | -          | 16GB | Talos | k8s worker (LLM)  |
+| ai3090 | Precision Tower 3620 | i7-7700K  | 256GB NVMe | -          | -          | 24GB | Talos | k8s worker (LLM)  |
 
 ### Supporting Hardware
 

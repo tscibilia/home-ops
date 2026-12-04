@@ -5,11 +5,10 @@ kind: LiteLLMModel
 metadata:
   name: &name qwen-local
 spec:
-  # An open-weight dense model capable of vision and language tasks.
-  # Theoretically close to Sonnet 5, however local quants reduce its ability.
+  # Qwen4-35B-A3B: 35B/3B-active MoE, vision, 1M native context, engram on NVMe.
   modelName: *name
   params:
-    model: openai/Qwen3.8-27B
+    model: openai/Qwen4-35B-A3B
     # Router, not the service: naming the model is what wakes it when comfyui
     # holds the slot. The backend's displayName keeps `model` unchanged.
     apiBase: http://ai3090-router-router-proxy.ai.svc.cluster.local:8080/v1
@@ -20,11 +19,21 @@ spec:
       # Keys under `additional` are copied into litellm_params VERBATIM
       # expects snake_case, operator only camelCases its own typed fields
       max_parallel_requests: 1
+      extra_body:
+        # extra_body bypasses the proxy's drop_params, so this reaches llama.cpp intact
+        chat_template_kwargs:
+          reasoning_effort: high
+        temperature: 1.0
+        top_p: 0.95
+        top_k: 20
+        min_p: 0.0
+        presence_penalty: 0.0
+        repetition_penalty: 1.0
   info:
     mode: chat
-    maxTokens: 32768
-    maxInputTokens: 147456 # contextSize 180224 minus maxOutputTokens; llama.cpp counts both against one pool
-    maxOutputTokens: 32768
+    maxTokens: 393216
+    maxInputTokens: 655360 # 1048576 context minus 262144 reasoning and 131072 answer
+    maxOutputTokens: 393216
     supportsFunctionCalling: true
     supportsVision: true
     extra:

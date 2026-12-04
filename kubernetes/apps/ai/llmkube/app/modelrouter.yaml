@@ -14,7 +14,7 @@ spec:
         name: llama-qwen
       # Keeps the published model id as llama.cpp's own --alias, so litellm's
       # `model:` line and the upstream request both stay unchanged.
-      displayName: Qwen3.8-27B
+      displayName: Qwen4-35B-A3B
       # Header wait, not generation time — a cold load is bounded separately by the
       # pool's swapBudget; matches litellm's request_timeout (600s).
       timeout: 10m

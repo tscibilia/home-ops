@@ -5,37 +5,34 @@ kind: Model
 metadata:
   name: llama-qwen
 spec:
-  # Refer to [Cliffs](https://github.com/noonghunna/club-3090/blob/master/docs/CLIFFS.md) a/k/a/ sudden VRAM/OOM failure, for Qwen3.x on a single GPU.
-  # Refer to [Qwen3.8-27B club-3090](https://github.com/noonghunna/club-3090/blob/master/models/qwen3.8-27b/llama-cpp/compose/single/unsloth-iq4nl/q8kv.yml) for more config details.
-  source: hf://unsloth/Qwen3.8-27B-GGUF
+  # Qwen4-35B-A3B: 35B total / 3B active, 20B n-gram engram, 1M native context.
+  # 32 GB on disk; the engram half stays in the mmap and is read from NVMe.
+  source: hf://unsloth/Qwen4-35B-A3B-GGUF
   files:
-    - Qwen3.8-27B-UD-Q4_K_XL.gguf
-  mmproj: mmproj-F16.gguf
+    - UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf
+    - UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf
+  mmproj: mmproj-BF16.gguf
   format: gguf
-  quantization: UD-Q4_K_XL
+  quantization: UD-IQ4_XS
+  # A dedicated claim: hostpath cannot expand, and the operator's per-service
+  # 20 GiB claim cannot hold the 32 GB file set.
+  modelCache:
+    claimName: qwen4-model-cache
+  # Stage before the pool claims the GPU; a cold 32 GB download would outlast
+  # the router's 10m response-header timeout.
+  prefetch: true
+  prefetchNodeSelector:
+    feature.node.kubernetes.io/pci-10de.present: "true"
+  prefetchTolerations:
+    - key: nvidia.com/gpu
+      operator: Exists
+      effect: NoSchedule
   hardware:
     accelerator: cuda
     gpu:
       enabled: true
       vendor: nvidia
       layers: 99
-# ┌─────────────────────────────────┬─────────────────┬─────────────────┬─────────────────┐
-# │              Item               │ Now (XL, q4 KV) │ K_S + q8 KV¹    │ XL + q8 KV²     │
-# ├─────────────────────────────────┼─────────────────┼─────────────────┼─────────────────┤
-# │ Context                         │ 180224          │ 131072          │ 131072          │
-# ├─────────────────────────────────┼─────────────────┼─────────────────┼─────────────────┤
-# │ Model weights                   │ 17.6 GB         │ 15.4 GB         │ 17.6 GB         │
-# ├─────────────────────────────────┼─────────────────┼─────────────────┼─────────────────┤
-# │ Vision part (mmproj-F16)        │ ~1 GB           │ ~1 GB           │ ~1 GB           │
-# ├─────────────────────────────────┼─────────────────┼─────────────────┼─────────────────┤
-# │ KV cache                        │ ~4.3 GB         │ ~6.3 GB         │ ~6.3 GB         │
-# ├─────────────────────────────────┼─────────────────┼─────────────────┼─────────────────┤
-# │ Scratch (flash attention)       │ ~1 GB           │ ~1 GB           │ ~1 GB           │
-# ├─────────────────────────────────┼─────────────────┼─────────────────┼─────────────────┤
-# │ Total                           │ ~23.9 GB ✅     │ ~23.7 GB ✅     │ ~25.9 GB ❌     │
-# └─────────────────────────────────┴─────────────────┴─────────────────┴─────────────────┘
-# ¹ Previous config; kept as reference.
-# ² q8_0 ≈ 50 KiB/token. XL at full q8_0 exceeds VRAM by ~1.9 GiB.
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/inference.llmkube.dev/inferenceservice_v1alpha1.json
 apiVersion: inference.llmkube.dev/v1alpha1
@@ -45,6 +42,8 @@ metadata:
 spec:
   modelRef: llama-qwen
   runtime: llamacpp
+  # b12973 is the first build after Qwen4 support merged:
+  # https://redirect.github.com/ggml-org/llama.cpp/pull/33626
   image: ghcr.io/ggml-org/llama.cpp:server-cuda-b12973@sha256:aeea46f3c9140f5d63c15a17a3386499980b60ad993b683a562a48417b037085
   rolloutPolicy:
     waitForIdle: true
@@ -62,7 +61,7 @@ spec:
   env:
     - name: NVIDIA_DRIVER_CAPABILITIES
       value: compute,utility
-  contextSize: 180224
+  contextSize: 1048576
   batchSize: 2048
   uBatchSize: 512
   flashAttention: true
@@ -70,42 +69,46 @@ spec:
   cacheTypeV: q4_0
   jinja: true
   parallelSlots: 1
-  reasoningBudget: 16384
+  # Qwen4 thinking caps: 262144 reasoning, 131072 for the final answer.
+  reasoningBudget: 262144
   reasoningBudgetMessage: "Stop reasoning and produce the implementation, tool call, or final answer."
+  # Experts in host RAM; the cache keeps the hot ones on the 3090 (2x decode).
+  moeCPUOffload: true
+  tensorOverrides:
+    - per_layer_token_embd=CPU
+  speculativeDecoding:
+    type: draft-mtp
+    nDraftMax: 2
   resources:
     gpu: 1
     cpu: 100m
-    memory: 20Gi
+    hostMemory: 20Gi
   endpoint:
     port: 8080
     type: ClusterIP
   extraArgs:
-    # Keep the 27B resident: a sleeping server reloads ~17.6 GB on the first
-    # voice request. The pool still evicts it when ComfyUI asks for the slot.
+    # Keep the model resident: a sleeping server reloads 32 GB from NVMe.
     - --sleep-idle-seconds
     - "-1"
     - --alias
-    - huggingface/Qwen3.8-27B
+    - Qwen4-35B-A3B
     - --cont-batching
-    - --spec-type
-    - draft-mtp
-    - --spec-draft-p-min
-    - "0.75"
-    - --spec-draft-n-max
-    - "2"
-    - --spec-draft-type-k
-    - q4_0
-    - --spec-draft-type-v
-    - q4_0
-    - -sps
-    - "0.75"
+    # Engram is read from the NVMe-backed cache on demand, not loaded into RAM.
+    - --load-mode
+    - mmap
+    - --lazy-mode
+    - on
+    # 4 GiB cache leaves room for the 1M q4 KV; tune with scripts/moe-cache-tune.py.
+    - --moe-cache-mib
+    - "4096"
     - --cache-prompt
-    # Host RAM for saved prompt states, not VRAM. Must stay well under the 20Gi
-    # pod limit: the mmapped GGUF adds ~9Gi of (reclaimable) page cache on top.
+    # Host RAM for saved prompt states; the 32 GB mmap is reclaimable page cache.
     - --cache-ram
-    - "10240"
+    - "2048"
     - --kv-unified
-    # Qwen3.8 model card, thinking row (instruct row is sent per-request by the caller)
+    - --reasoning-effort
+    - high
+    # Qwen4 model card, thinking row (non-thinking is sent per-request by the caller)
     - --temp
     - "1.0"
     - --top-k
@@ -118,10 +121,6 @@ spec:
     - "0.0"
     - --repeat-penalty
     - "1.0"
-    # preserve_thinking replays prior traces; Qwen3.8's xhigh default compounds
-    # until the window is gone. b10884+ rejects --mmap (ggml-org/llama.cpp#11195).
-    - --chat-template-kwargs
-    - '{"reasoning_effort":"medium"}'
   probeOverrides:
     startup:
       httpGet:
