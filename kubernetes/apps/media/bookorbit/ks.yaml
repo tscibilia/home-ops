@@ -55,8 +55,7 @@ spec:
   dependsOn:
     - name: secret-stores
       namespace: external-secrets
-    - name: pg-vector
-      namespace: cnpg-system
+    - name: bookorbit-database
     - name: kopiur
       namespace: kopiur-system
     - name: pocket-id
@@ -70,7 +69,7 @@ spec:
       GATUS_SUBDOMAIN: read
       # Read-aloud scratch: ~4x audio + 7x EPUB + 512Mi per job, folders kept 7d
       KOPIUR_CAPACITY: 10Gi
-      CNPG_NAME: &postgresAppName pg-vector
+      CNPG_NAME: &postgresAppName pg-main
       CNPG_NAMESPACE: cnpg-system
     substituteFrom:
       - kind: Secret
