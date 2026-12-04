@@ -2,16 +2,17 @@
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.config.k8s.io/kustomization_v1beta1.json
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
-namespace: cnpg-system
 resources:
   # Flux creates the ObjectStores and catalogs; the bootstrap stage waits for
   # them before applying these recovery-patched cluster manifests.
-  - ../../apps/cnpg-system/pg-default/cluster.yaml
-  - ../../apps/cnpg-system/pg-vector/cluster.yaml
-  - ../../apps/cnpg-system/pg-timescale/cluster.yaml
+  - ../../apps/cnpg-system/pg-main/cluster.yaml
+  - ../../apps/ai/litellm/database/cluster.yaml
 patches:
   - patch: |-
       - op: add
+        path: /metadata/namespace
+        value: cnpg-system
+      - op: add
         path: /spec/bootstrap
         value:
           recovery:
@@ -23,30 +24,15 @@ patches:
             plugin:
               name: barman-cloud.cloudnative-pg.io
               parameters:
-                barmanObjectName: pg-default
-                serverName: pg-default-v18
+                barmanObjectName: pg-main
+                serverName: pg-main-v18
     target:
       kind: Cluster
-      name: pg-default
+      name: pg-main
   - patch: |-
       - op: add
-        path: /spec/bootstrap
-        value:
-          recovery:
-            source: source
-      - op: add
-        path: /spec/externalClusters
-        value:
-          - name: source
-            plugin:
-              name: barman-cloud.cloudnative-pg.io
-              parameters:
-                barmanObjectName: pg-vector
-                serverName: pg-vector-v18
-    target:
-      kind: Cluster
-      name: pg-vector
-  - patch: |-
+        path: /metadata/namespace
+        value: ai
       - op: add
         path: /spec/bootstrap
         value:
@@ -59,8 +45,8 @@ patches:
             plugin:
               name: barman-cloud.cloudnative-pg.io
               parameters:
-                barmanObjectName: pg-timescale
-                serverName: pg-timescale-v18
+                barmanObjectName: pg-litellm
+                serverName: pg-litellm-v18
     target:
       kind: Cluster
-      name: pg-timescale
+      name: pg-litellm

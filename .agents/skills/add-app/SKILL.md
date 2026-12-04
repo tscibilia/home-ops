@@ -58,16 +58,16 @@ Ask only for missing values, in one form.
 
 ### Reference apps
 
-| Branch                              | Reference app                         |
-| ----------------------------------- | ------------------------------------- |
-| base app-template, route, probes    | `kubernetes/apps/observability/karma` |
-| app secrets as env vars             | `kubernetes/apps/media/imagemaid`     |
-| PVC + kopiur backup                 | `kubernetes/apps/default/radicale`    |
-| CNPG, including the seeded password | `kubernetes/apps/media/airwave`       |
-| native OIDC                         | `kubernetes/apps/default/kept`        |
-| forward auth + zeroscaler           | `kubernetes/apps/media/bazarr`        |
-| script files kept byte-exact        | `kubernetes/apps/media/sonarr`        |
-| config file rendered with secrets   | `kubernetes/apps/default/immich`      |
+| Branch                            | Reference app                         |
+| --------------------------------- | ------------------------------------- |
+| base app-template, route, probes  | `kubernetes/apps/observability/karma` |
+| app secrets as env vars           | `kubernetes/apps/media/imagemaid`     |
+| PVC + kopiur backup               | `kubernetes/apps/default/radicale`    |
+| CNPG tenant + seeded password     | `kubernetes/apps/ai/memini`           |
+| native OIDC                       | `kubernetes/apps/default/kept`        |
+| forward auth + zeroscaler         | `kubernetes/apps/media/bazarr`        |
+| script files kept byte-exact      | `kubernetes/apps/media/sonarr`        |
+| config file rendered with secrets | `kubernetes/apps/default/immich`      |
 
 Copy the shape and delete everything the app does not need — karma's config file,
 `serviceMonitor`, and `runAsUser: 568` are examples, not defaults. The defaults below win
@@ -80,36 +80,58 @@ over any reference app's values.
 for f in kubernetes/apps/*/*/app/helmrelease.yaml; do
   yq -r 'select(.spec.chart.spec.url == "oci://ghcr.io/bjw-s-labs/helm/app-template") | .spec.chart.spec.ref.tag' "$f"
 done | sort | uniq -c | sort -rn | head -1
-
-# postgres-init tag (only with CNPG)
-for f in kubernetes/apps/*/*/app/helmrelease.yaml; do
-  yq -r '(.. | select(has("repository"))) | select(.repository == "ghcr.io/home-operations/postgres-init") | .tag' "$f"
-done | sort | uniq -c | sort -rn | head -1
 ```
 
 ## Step 3 — Write the app
 
-| File                          | When                                               |
-| ----------------------------- | -------------------------------------------------- |
-| `ks.yaml`                     | always                                             |
-| `app/kustomization.yaml`      | always                                             |
-| `app/helmrelease.yaml`        | always                                             |
-| `app/externalsecret.yaml`     | the app reads secrets                              |
-| `app/pocketidoidcclient.yaml` | auth is native OIDC                                |
-| `app/pushsecret.yaml`         | native OIDC and/or seeded CNPG password            |
-| `app/resources/`              | config file, script files, or ESO-templated config |
+| File                          | When                                                            |
+| ----------------------------- | --------------------------------------------------------------- |
+| `ks.yaml`                     | always                                                          |
+| `app/kustomization.yaml`      | always                                                          |
+| `app/helmrelease.yaml`        | always                                                          |
+| `app/externalsecret.yaml`     | the app reads secrets                                           |
+| `app/pocketidoidcclient.yaml` | auth is native OIDC                                             |
+| `app/pushsecret.yaml`         | native OIDC and/or seeded CNPG password                         |
+| `app/resources/`              | config file, script files, or ESO-templated config              |
+| `database/`                   | CNPG app: `Database`, `DatabaseRole`, password `ExternalSecret` |
 
 **`ks.yaml` carries:** `components` for the selected app components; `dependsOn` on
 `secret-stores` whenever the app reads secrets (except bootstrap apps: `cert-manager`,
-`flux-instance`, `rook-ceph`, `kube-prometheus-stack`), plus `kopiur`, `cnpg-pgcluster-default`, or
-`pocket-id` as selected; `interval: 1h`; `path`; `postBuild.substitute.APP`; `GATUS_PATH` set to the health path;
+`flux-instance`, `rook-ceph`, `kube-prometheus-stack`), plus `kopiur` or `pocket-id` as
+selected; `interval: 1h`; `path`; `postBuild.substitute.APP`; `GATUS_PATH` set to the health path;
 `GATUS_SUBDOMAIN` when it differs from the app name; `postBuild.substituteFrom` the
-`cluster-secrets` Secret; `retryInterval: 5m` with CNPG; `healthChecks` and
-`healthCheckExprs` with CNPG; `prune: true`; `sourceRef` to the app's `ExternalArtifact`; `targetNamespace`.
+`cluster-secrets` Secret; `prune: true`; `sourceRef` to the app's `ExternalArtifact`; `targetNamespace`.
+A CNPG app instead has two Kustomizations: `<app>-database` (targetNamespace `cnpg-system`,
+`dependsOn` `pg-main`, health checks/exprs for the `Database`, `DatabaseRole`, and password
+`ExternalSecret`) and the app (`dependsOn: <app>-database`). The app has no `postgres-init`
+init container.
 
 **The HelmRelease carries:** an inline `chart` (`kind: OCIRepository` with `url` and `ref.tag`); `interval: 1h`;
 `values.controllers.<name>` with the app container; `values.service`; `values.route` when
 exposed; `values.persistence` for PVC, config, or emptyDir mounts.
+
+### CNPG tenants
+
+A database-backed app gets a `database/` directory beside `app/`:
+
+| File                            | Contents                                                         |
+| ------------------------------- | ---------------------------------------------------------------- |
+| `database/kustomization.yaml`   | the resources below                                              |
+| `database/database.yaml`        | `Database` (cluster `pg-main`, name, owner, locale, extensions)  |
+| `database/databaseroles.yaml`   | `DatabaseRole` (login, passwordSecret, `inRoles`); one per login |
+| `database/externalsecrets.yaml` | the role password secrets from aKeyless                          |
+
+`<app>-database` applies them before the app starts. The `Database` creates the database,
+extensions, and owner; the app's own schema migrations still run in the app. The `cnpg`
+component still supplies `${APP}-pguser-secret` and `${APP}-pg-backups`; set
+`postBuild.substitute.CNPG_NAME: pg-main` and `CNPG_NAMESPACE: cnpg-system`.
+
+The `<app>-database` Kustomization must set `targetNamespace: cnpg-system` (or `ai` for
+pg-litellm) and `path: ./kubernetes/apps/{namespace}/{app}/database`; the app
+Kustomization keeps the app namespace. The `Database`, `DatabaseRole`, and password
+`ExternalSecret` must live in the cluster namespace.
+
+Do not add the old `postgres-init` init container or `${APP}-initdb-secret`.
 
 ### Defaults (repo mode)
 
@@ -192,7 +214,8 @@ route hostname — because Flux renders the release name, not the YAML anchor.
   `components.md` → `auth` — and register the app in tinyauth's ACLs
   (`security.md` → SSO); `ACLS_POLICY: deny` locks out an unregistered app.
 - CNPG password: never create it by hand. The `${APP}-pgpass` ExternalSecret plus
-  `PushSecret` pair seeds it; see `secrets.md` → Seeded CNPG passwords.
+  `PushSecret` pair seeds it; the `<app>-database` role `passwordSecret` and the `cnpg`
+  component's `${APP}-pguser-secret` read the same aKeyless field. See `secrets.md` → Seeded CNPG passwords.
 - No Renovate annotations; Renovate discovers images from the repo.
 - No `namespace.yaml`; namespaces already exist.
 
@@ -227,8 +250,8 @@ step, it is not a note.
 
 ## Common mistakes
 
-- **Copying a version or tag from this skill or memory** — read the chart and postgres-init
-  versions from the repo (Step 2) and the image tag from upstream.
+- **Copying a version or tag from this skill or memory** — read the app-template chart tag
+  from the repo (Step 2) and the image tag from upstream.
 - **Restating cluster defaults** — no duplicated `install`/`upgrade`/`rollback`/`maxHistory`/
   `uninstall` values, no `deletionPolicy`, no `patches:` in an app `ks.yaml`. A deliberate
   override is not a restatement.

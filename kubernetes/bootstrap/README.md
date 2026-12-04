@@ -146,10 +146,10 @@ graph LR
     Once `flux-instance` is healthy, Flux reconciles `kubernetes/` and manages
     these same releases from then on.
 
-6. **cnpg** - Creates the CNPG clusters (`pg-default`, `pg-vector`,
-   `pg-timescale`) with `bootstrap.recovery` from Barman backups when they
-   exist. Cluster creation intentionally fails when no backups exist, letting
-   Flux create fresh clusters normally.
+6. **cnpg** - Creates the CNPG clusters (`pg-main`, `pg-litellm`) with
+   `bootstrap.recovery` from Barman backups when they exist. Cluster creation
+   intentionally fails when no backups exist, letting Flux create fresh
+   clusters normally.
 
 > [!TIP]
 > Every stage is safe to re-run. If bootstrap fails partway, fix the issue
