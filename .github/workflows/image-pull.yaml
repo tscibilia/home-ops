@@ -43,7 +43,7 @@ jobs:
     steps:
       - name: Load Secrets
         id: load-secrets
-        uses: akeyless-community/akeyless-github-action@3ebb060f517c7e229bf3192ed361cac079eefc3c # v1.3.1
+        uses: akeyless-community/akeyless-github-action@a24ec175da29f6d0b6856c4bb4190d819973ece6 # v1.3.2
         with:
           access-id: ${{ vars.AKEYLESS_ACCESS_ID }}
           access-type: jwt
