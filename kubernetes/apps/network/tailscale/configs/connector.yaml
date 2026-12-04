@@ -10,11 +10,9 @@ spec:
   # Connector, not appConnector: it can be an exit node and subnet router; appConnector
   # only exposes a single SaaS app.
   hostname: k8s-connector
-  # proxyClass object defines the proxyClass name to link with this connector.
   proxyClass: kernel-org-tun
   tags:
     - "tag:k8s"
-  # subnetRouter defines the connector as a subnet router, allowing traffic for advertiseRoutes.
   subnetRouter:
     advertiseRoutes:
       - "192.168.5.0/24" # gateway

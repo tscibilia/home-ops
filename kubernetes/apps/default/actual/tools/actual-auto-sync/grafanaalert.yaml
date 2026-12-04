@@ -40,7 +40,6 @@ spec:
             to: 0
           datasourceUid: __expr__
           model:
-            # Count log lines
             type: reduce
             expression: A
             reducer: sum
@@ -52,7 +51,6 @@ spec:
             to: 0
           datasourceUid: __expr__
           model:
-            # Threshold: alert if count > 0
             type: threshold
             expression: B
             conditions:

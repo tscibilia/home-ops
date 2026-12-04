@@ -18,11 +18,9 @@ mod bootstrap "kubernetes/bootstrap"
 [group('Docs')]
 mod docs "docs"
 
-# Kubernetes Recipes
 [group('Kubernetes')]
 mod kube "kubernetes"
 
-# Talos Recipes
 [group('Talos')]
 mod talos "kubernetes/talos"
 

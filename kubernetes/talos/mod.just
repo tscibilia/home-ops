@@ -58,7 +58,6 @@ reset-cluster:
     kubectl -n rook-ceph exec deploy/rook-ceph-tools -- ceph osd pool set ceph-blockpool size 1 || \
         just log warn "Could not reduce Ceph pool size (cluster may already be wiped)"
 
-    # Cordon and drain all nodes
     just log info "Cordoning and draining all nodes..."
     kubectl get nodes -o name | xargs -I {} kubectl cordon {} || true
     kubectl drain --ignore-daemonsets --delete-emptydir-data --force --timeout=600s $(kubectl get nodes -o name) || \
@@ -74,7 +73,6 @@ reset-cluster:
             talosctl -n $node reboot --mode force 2>/dev/null || true
         fi
 
-        # Wait for node to reach maintenance mode before proceeding
         just log info "Waiting for $node to reach maintenance mode..."
         until talosctl get machineconfig -n $node --server 2>&1 | grep -q "config"; do
             sleep 5

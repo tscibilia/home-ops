@@ -1,6 +1,6 @@
 [favicons]
 
-cfg_schema = 1   # config's schema version no.
+cfg_schema = 1
 
 [favicons.cache]
 

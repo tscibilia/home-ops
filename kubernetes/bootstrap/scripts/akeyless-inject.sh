@@ -60,7 +60,6 @@ set -Eeuo pipefail
 #
 ################################################################################
 
-# Load shared library
 SCRIPT_DIR="$(dirname "${BASH_SOURCE[0]}")"
 COMMON_LIB="${SCRIPT_DIR}/lib/common.sh"
 
@@ -75,7 +74,6 @@ source "$COMMON_LIB"
 # Ensure required CLIs are present, common.sh will exit on failure
 check_cli "akeyless" "jq"
 
-# Validate input
 input_file="${1:-/dev/stdin}"
 
 if [[ ! -f "$input_file" && "$input_file" != "/dev/stdin" ]]; then
@@ -111,9 +109,8 @@ fetch_secret() {
 # Resolve one ak:// reference. Sets RESOLVED.
 resolve_secret() {
   local ref="$1"
-  local path="${ref#ak://}"   # strip scheme
+  local path="${ref#ak://}"
 
-  # Strip carriage returns
   path="${path//$'\r'/}"
 
   log debug "Resolving secret reference" "ref=$ref" "path=$path"
@@ -125,20 +122,17 @@ resolve_secret() {
     return 0
   fi
 
-  # If path has slash, try JSON field extraction
   if [[ "$path" == */* ]]; then
     local secret_name="${path%/*}"
     local json_key="${path##*/}"
 
     log debug "Attempting JSON field extraction" "name=$secret_name" "key=$json_key"
 
-    # Fetch secret
     if ! fetch_secret "$secret_name"; then
       log error "Failed to fetch secret from Akeyless" "name=$secret_name"
     fi
     local secret_json="$FETCHED"
 
-    # Validate key exists
     if ! echo "$secret_json" | jq -e "has(\"$json_key\")" > /dev/null 2>&1; then
       log error "Key not found in secret" "name=$secret_name" "key=$json_key"
     fi
@@ -157,13 +151,11 @@ resolve_secret() {
 # Process the whole input at once so multi-line secret values survive substitution
 content=$(cat "$input_file")
 
-# Match ak:// tokens (alphanumeric, slashes, dots, hyphens, underscores)
 while [[ "$content" =~ (ak://[a-zA-Z0-9/_.-]+) ]]; do
   token="${BASH_REMATCH[1]}"
 
   log debug "Found token"
 
-  # Resolve the secret
   resolve_secret "$token"
 
   log debug "Replacing token with" "$token"

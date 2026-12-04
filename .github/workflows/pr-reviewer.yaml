@@ -136,7 +136,6 @@ jobs:
           inline-findings: "true"
           on-model-failure: fail
           required-check-validation-mode: warn
-          # v3 has no CI gate by default in our parity set; see ci-status-check
           rereview-label: ai-review
           skip-if-diff-unchanged: "true"
           system-prompt-file: docs/agents/pr-review-instructions.md

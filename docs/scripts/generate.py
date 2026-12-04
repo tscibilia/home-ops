@@ -173,10 +173,6 @@ def sidebar_render() -> str:
     return "\n".join(out) + "\n"
 
 
-# --------------------------------------------------------------------------
-# registry
-# --------------------------------------------------------------------------
-
 BLOCKS = [
     ("apps.md", "apps", apps_keep, apps_render, apps_keys),
     ("docker-hosts.md", "stacks:truenas", stacks_keep, stacks_render("truenas"), stacks_keys("truenas")),

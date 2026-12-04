@@ -18,8 +18,7 @@ releases:
   - name: cilium
     namespace: kube-system
     hooks:
-      - # Wait for Cilium CRDs to be available
-        command: kubectl
+      - command: kubectl
         args:
           - wait
           - --for=create
@@ -31,8 +30,7 @@ releases:
         events:
           - postsync
         showlogs: true
-      - # Apply Cilium networking resources
-        command: kubectl
+      - command: kubectl
         args:
           - apply
           - --namespace={{ .Release.Namespace }}
