@@ -42,7 +42,7 @@ spec:
     appName: "Pocket ID"
     sessionDuration: 43200
   userManagement:
-    emailsVerified: false # auto-verify emails
+    emailsVerified: false
     allowOwnAccountEdit: true # let users edit own details
     allowUserSignups: "disabled"
   emailNotifications:

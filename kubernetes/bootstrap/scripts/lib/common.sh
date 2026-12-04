@@ -51,7 +51,6 @@ function log() {
         done
     fi
 
-    # Determine output stream based on log level
     local output_stream="/dev/stderr"
 
     # Print the log message
