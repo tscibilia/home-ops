@@ -1,0 +1,16 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/postgresql.cnpg.io/database_v1.json
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: &name homebox
+spec:
+  cluster:
+    name: pg-main
+  databaseReclaimPolicy: retain
+  encoding: UTF8
+  localeCollate: C
+  localeCType: C
+  localeProvider: libc
+  name: *name
+  owner: *name
