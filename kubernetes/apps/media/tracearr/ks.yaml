@@ -53,8 +53,7 @@ spec:
   dependsOn:
     - name: secret-stores
       namespace: external-secrets
-    - name: pg-timescale
-      namespace: cnpg-system
+    - name: tracearr-database
     - name: dragonfly-cluster
       namespace: dragonfly-system
   interval: 1h
@@ -64,7 +63,7 @@ spec:
     substitute:
       APP: *app
       GATUS_PATH: /health
-      CNPG_NAME: &postgresAppName pg-timescale
+      CNPG_NAME: &postgresAppName pg-main
       CNPG_NAMESPACE: cnpg-system
       PG_VER: "18"
     substituteFrom:
