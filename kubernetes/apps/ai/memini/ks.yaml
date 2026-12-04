@@ -3,6 +3,49 @@
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
+  name: memini-database
+spec:
+  dependsOn:
+    - name: secret-stores
+      namespace: external-secrets
+    - name: pg-main
+      namespace: cnpg-system
+  interval: 1h
+  path: ./kubernetes/apps/ai/memini/database
+  prune: true
+  retryInterval: 2m
+  sourceRef:
+    kind: ExternalArtifact
+    name: memini
+  targetNamespace: cnpg-system
+  healthChecks:
+    - apiVersion: &postgresVersion postgresql.cnpg.io/v1
+      kind: Database
+      name: &databaseName memini
+      namespace: cnpg-system
+    - apiVersion: *postgresVersion
+      kind: DatabaseRole
+      name: *databaseName
+      namespace: cnpg-system
+    - apiVersion: external-secrets.io/v1
+      kind: ExternalSecret
+      name: memini-pgpass-auth
+      namespace: cnpg-system
+  healthCheckExprs:
+    - apiVersion: *postgresVersion
+      kind: Database
+      current: status.applied == true && status.observedGeneration == metadata.generation
+    - apiVersion: *postgresVersion
+      kind: DatabaseRole
+      current: status.applied == true && status.observedGeneration == metadata.generation
+    - apiVersion: external-secrets.io/v1
+      kind: ExternalSecret
+      current: status.conditions.filter(e, e.type == 'Ready').all(e, e.status == 'True')
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
   name: &app memini
 spec:
   components:
