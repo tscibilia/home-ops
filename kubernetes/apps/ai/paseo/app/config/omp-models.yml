@@ -68,8 +68,7 @@ providers:
           output: 10.0
           cacheRead: 0.2
           cacheWrite: 0.0
-      # Judgment API, not chat: the typesafe runner posts to
-      # {baseUrl}/v1/systemone and sends model=jev-1 for litellm to route.
+      # Judgment API, not chat: the typesafe runner posts to {baseUrl}/v1/systemone with model=jev-1.
       # The provider baseUrl ends in /v1, so this model overrides it.
       - id: jev-1
         name: Jev-1.14 (System One)

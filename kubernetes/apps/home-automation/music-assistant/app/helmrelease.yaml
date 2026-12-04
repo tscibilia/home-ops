@@ -18,9 +18,8 @@ spec:
         annotations:
           reloader.stakater.com/auto: "true"
         initContainers:
-          # MA auto-detects the publish IP from the default route, which is the pod's
-          # cluster interface. Seed the IOT address (players) and the external URL
-          # (auto-generated links, e.g. Spotify redirects) before the app starts.
+          # MA auto-detects the publish IP from the default route (the pod's cluster interface);
+          # seed the IOT address and external URL before the app starts.
           seed-config:
             image:
               repository: ghcr.io/music-assistant/server

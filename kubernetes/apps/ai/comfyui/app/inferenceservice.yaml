@@ -5,7 +5,8 @@ kind: InferenceService
 metadata:
   name: &app comfyui
   annotations:
-    # Runtime has no idle signal; this is how ModelPool learns it's safe to unload. Served by idle-probe.py.
+    # Runtime has no idle signal; ModelPool uses this endpoint to learn it is safe
+    # to unload. Served by idle-probe.py.
     inference.llmkube.dev/idle-endpoint: /idle
 spec:
   modelRef: *app

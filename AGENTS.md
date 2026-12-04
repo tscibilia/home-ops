@@ -47,7 +47,7 @@ Home-ops monorepo. K8s cluster (Talos + Flux CD + Helm/Kustomize) on 3 bare-meta
 - **Never** `git commit`, `git push`, or open a PR unless asked to. Ask before any destructive or hard-to-reverse action instead of defaulting to it.
 - After a change, actually run the affected app's test (see "Validation" below) before calling it done, and check `.github/workflows/` for what CI actually enforces beyond that rather than assuming.
 - Cross-repo references are Markdown links to `https://redirect.github.com/<owner>/<repo>/issues/<N>` (or `/pull/<N>`), display text `owner/repo#N`. Never bare `github.com` URLs or bare `owner/repo#N`; the latter creates a public `cross-referenced` event in the upstream issue. Same-repo `#N` is fine. See `docs/agents/issue-tracker.md`.
-- Comments should be used sparingly, two lines maximum and 100 columns (unbreakable URLs excepted). State one non-obvious fact (why, constraint, hazard); never narrate the code, restate a name, or record a change. Do not leave commented-out code except a deliberately retained rollback stub. If it needs a third line, fix the code or the abstraction.
+- Comments should be used sparingly, two lines maximum and 100 columns (unbreakable URLs or value enumerations excepted). State one non-obvious fact (why, constraint, hazard); never narrate the code, restate a name, or record a change. Do not leave commented-out code except a deliberately retained rollback stub. If it needs a third line, fix the code or the abstraction.
 
 ## Operational safety
 

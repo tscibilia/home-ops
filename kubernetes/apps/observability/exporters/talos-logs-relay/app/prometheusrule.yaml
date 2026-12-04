@@ -11,10 +11,8 @@ spec:
   groups:
     - name: talos-logs-relay.rules
       rules:
-        # Fluent Bit does not count connection errors and 5xx responses as
-        # errors, so only the chunk backlog catches an unreachable VictoriaLogs.
-        # The counter windows must be longer than `for`, or a single lost batch
-        # never fires.
+        # Fluent Bit counts neither connection errors nor 5xx as errors, so only the chunk backlog
+        # catches an unreachable VictoriaLogs; windows must exceed `for`.
         - alert: TalosLogsNotShipping
           annotations:
             summary: >-

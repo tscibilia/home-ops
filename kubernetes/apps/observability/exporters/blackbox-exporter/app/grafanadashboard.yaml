@@ -9,7 +9,8 @@ spec:
   instanceSelector:
     matchLabels:
       dashboards: grafana
-  # dashboard 7587 declares its input as DS_SIGNCL-PROMETHEUS; inputName must match __inputs, not our DS name
+  # dashboard 7587 declares DS_SIGNCL-PROMETHEUS; inputName must match __inputs,
+  # not our DS name
   datasources:
     - datasourceName: prometheus
       inputName: DS_SIGNCL-PROMETHEUS

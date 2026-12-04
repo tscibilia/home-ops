@@ -1,9 +1,4 @@
-# Generic agent policy for every repo on this host.
-# The secret-guard hook (hooks/pre/secret-guard.ts) owns secret value reads:
-# it hard-denies them and allows the metadata projections in
-# docs/context/secrets.md. These patterns are a cheap second layer for
-# commands that are never safe, so they do not need path parsing.
-# Repo-specific rules belong in <repo>/.omp/config.yml.
+# secret-guard hard-denies value reads (docs/context/secrets.md exempt); these are a second layer.
 bash:
   patterns:
     - match: "pg_dump*"

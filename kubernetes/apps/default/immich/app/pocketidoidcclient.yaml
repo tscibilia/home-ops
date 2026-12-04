@@ -27,7 +27,6 @@ spec:
     keys:
       clientID: IMMICH_OIDC_CLIENT_ID
       clientSecret: IMMICH_OIDC_CLIENT_SECRET
-      # Immich's "Issuer URL" field actually wants the full discovery
-      # document URL (pocket-id's own immich integration guide pastes
-      # its "OIDC Discovery URL" here), not the bare issuer.
+      # Immich's "Issuer URL" wants the full OIDC discovery document URL, not the bare issuer.
+      # pocket-id's guide labels that value "OIDC Discovery URL".
       discoveryUrl: IMMICH_OIDC_ISSUER_URL

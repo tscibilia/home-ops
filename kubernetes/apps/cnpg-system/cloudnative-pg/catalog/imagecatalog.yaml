@@ -7,9 +7,7 @@ metadata:
 spec:
   images:
     - major: 18
-      # bookworm matches vector's existing glibc; default's databases are all C
-      # collation, so moving it here needs no REINDEX.
-      # Tag-only on purpose: the image is rebuilt weekly, digest PRs are disabled.
+      # bookworm matches vector's glibc; C collation avoids a REINDEX; tag-only, rebuilt weekly.
       # renovate: datasource=docker depName=ghcr.io/cloudnative-pg/postgresql
       image: ghcr.io/cloudnative-pg/postgresql:18.7-standard-bookworm
       extensions:

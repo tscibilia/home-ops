@@ -15,9 +15,8 @@ spec:
       # Keeps the published model id as llama.cpp's own --alias, so litellm's
       # `model:` line and the upstream request both stay unchanged.
       displayName: Qwen3.8-27B
-      # Header wait, not generation time. A cold load is bounded by the pool's
-      # swapBudget instead, which this is deliberately decoupled from. Matches
-      # Litellm's request_timeout (600s) so the router never aborts a generation
+      # Header wait, not generation time — a cold load is bounded separately by the
+      # pool's swapBudget; matches litellm's request_timeout (600s).
       timeout: 10m
     - name: comfyui
       tier: local

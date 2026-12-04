@@ -129,10 +129,8 @@
         groups: docker
         append: true
 
-    # community.docker.* modules require the 'docker' Python SDK on the remote
-    # host. TrueNAS SCALE's system Python is locked down — pip is unavailable
-    # and the SDK cannot be installed. Raw shell + docker CLI is the only
-    # reliable approach here as opposed to the VPS playbook running Ubuntu.
+    # community.docker.* needs the docker Python SDK, which TrueNAS SCALE cannot install (no pip).
+    # Raw shell + docker CLI is the only reliable path here, unlike the Ubuntu VPS playbook.
     - name: doco-cd | Ensure doco-cd Docker network exists
       ansible.builtin.shell: docker network inspect doco-cd >/dev/null 2>&1 || docker network create doco-cd
       changed_when: false

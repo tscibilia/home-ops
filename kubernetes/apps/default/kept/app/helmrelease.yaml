@@ -25,9 +25,8 @@ spec:
             envFrom:
               - secretRef:
                   name: "{{ .Release.Name }}-initdb-secret"
-          # Kept's own bootstrap: the four logins and the extensions, as the superuser.
-          # The GRANT is what lets the cnpg component's pgdump CronJob read the tables —
-          # kept_owner owns them, and the ${APP} role has no table privileges of its own.
+          # Kept's bootstrap: four logins and extensions as superuser. The GRANT lets the cnpg
+          # pgdump CronJob read kept_owner's tables; ${APP} has no privileges of its own.
           02-bootstrap:
             image: &image
               repository: ghcr.io/keptinventory/kept
@@ -81,9 +80,8 @@ spec:
               # Without the groups scope the IdP sends no groups claim, so no group can
               # autoprovision and every new sign-in is told it needs an invite first.
               KEPT_OIDC_SCOPES: openid email profile groups
-              # The four passwords arrive via envFrom, not env: app-template sorts env
-              # alphabetically, and $(VAR) only expands from variables declared earlier, so
-              # KEPT_DATABASE_URL would otherwise resolve to the literal string.
+              # Passwords come via envFrom, not env: app-template sorts env alphabetically and $(VAR)
+              # only expands from earlier vars, so KEPT_DATABASE_URL would stay literal.
               KEPT_DATABASE_URL: "postgres://kept_app:$(KEPT_DB_APP_PASSWORD)@${CNPG_NAME}-rw.${CNPG_NAMESPACE}.svc.cluster.local:5432/kept?sslmode=disable"
               KEPT_AUTH_DATABASE_URL: "postgres://kept_auth:$(KEPT_DB_AUTH_PASSWORD)@${CNPG_NAME}-rw.${CNPG_NAMESPACE}.svc.cluster.local:5432/kept?sslmode=disable"
               KEPT_SYSTEM_DATABASE_URL: "postgres://kept_system:$(KEPT_DB_SYSTEM_PASSWORD)@${CNPG_NAME}-rw.${CNPG_NAMESPACE}.svc.cluster.local:5432/kept?sslmode=disable"

@@ -8,9 +8,8 @@ resources:
   - ./pocketidoidcclient.yaml
   - ./pushsecret.yaml
 patches:
-  # The cnpg component dumps as ${APP} (kept), which has no RLS policy; kept_owner has
-  # owner_all on every table, and --enable-row-security lets pg_dump read through it.
-  # Kubernetes object overrides belong in app/kustomization.yaml, not in ks.yaml (strategic-merge)
+  # The cnpg component dumps as ${APP} (kept), which has no RLS policy; kept_owner's
+  # owner_all needs --enable-row-security for pg_dump to read through.
   - target:
       kind: CronJob
     patch: |

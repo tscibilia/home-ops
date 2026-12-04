@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Validate the current working tree: renders every Kustomization and HelmRelease,
-# then shellchecks touched shell scripts. Read-only — never touches the cluster.
+# Renders Kustomizations/HelmReleases, shellchecks touched scripts; read-only, no cluster access.
 # Source: https://github.com/Tanguille/cluster/blob/main/.agents/skills/pr-review/scripts/validate-pr.sh
 set -euo pipefail
 

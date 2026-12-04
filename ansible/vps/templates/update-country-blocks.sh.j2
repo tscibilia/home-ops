@@ -12,10 +12,8 @@ IPSET_NAME="countries-blocked"
 LOCK_FILE="/var/run/geo-block.lock"
 LOG_FILE="/var/log/geo-block.log"
 COUNTRY_DIR="/opt/geo-block/zones"
-# Written only as the last action of a fully successful run. The Ansible task's
-# `creates:` points at this, so a run that aborted (no zones fetched, empty temp
-# set, iptables failure) is retried on the next playbook run rather than being
-# masked by the zones directory that mkdir -p creates before any download.
+# Written only as the last action of a fully successful run; the task's `creates:` points here.
+# An aborted run is retried, not masked by the zones dir mkdir -p creates before any download.
 STATE_FILE="/opt/geo-block/.last-success"
 
 log() {
@@ -61,10 +59,8 @@ for country in $COUNTRIES; do
     fi
 done
 
-# grep -c exits 1 when it counts zero matches. Under `set -e` a bare
-# VAR=$(pipeline) assignment propagates that status, so without `|| true` the
-# script would die here -- in exactly the case this guard exists to catch --
-# before logging the reason or destroying the temp set. Let the `if` decide.
+# grep -c exits 1 on zero matches, and under set -e a bare VAR=$(pipeline) propagates that status.
+# Without `|| true` it dies here — the case this guard catches — before logging or cleanup.
 TEMP_MEMBERS=$(ipset list "$TEMP_SET" | grep -c '^[0-9]' || true)
 if [[ "$TEMP_MEMBERS" -eq 0 ]]; then
     log "ERROR: temp set has zero entries, aborting before swap (existing $IPSET_NAME left in place)"
@@ -77,27 +73,19 @@ ipset destroy "$TEMP_SET"
 
 log "Country block update complete. Total entries: $(ipset list "$IPSET_NAME" | grep -c '^[0-9]')"
 
-# Setup iptables rules
-# -w 5: wait up to 5s for the xtables lock. At @reboot this races dockerd,
-# which rewrites iptables heavily during startup; without -w a held lock
-# aborts the script under set -e with the new ipset already swapped in and
-# no jump rules referencing it -- a silently disabled geo-block.
+# -w 5 waits 5s for the xtables lock; at @reboot it races dockerd, which rewrites iptables heavily.
+# A held lock aborts under set -e after the ipset swap, leaving no jump rules — a silent geo-block.
 iptables -w 5 -N GEO_BLOCK_CHAIN 2>/dev/null || true
 iptables -w 5 -F GEO_BLOCK_CHAIN
 iptables -w 5 -A GEO_BLOCK_CHAIN -m set --match-set "$IPSET_NAME" src -j DROP
 
-# Insert jump rules if not already present.
-# DOCKER-USER is the critical one: Docker's own rules bypass INPUT entirely for
-# published container ports, so an INPUT-only geo-block is a no-op for every
-# containerized service on this host (towonel 51820/udp, caddy-l4 :443).
+# DOCKER-USER matters most: Docker's own rules bypass INPUT for published container ports,
+# so an INPUT-only geo-block is a no-op for containers here (towonel 51820/udp, caddy-l4 :443).
 iptables -w 5 -C INPUT -j GEO_BLOCK_CHAIN 2>/dev/null || iptables -w 5 -I INPUT -j GEO_BLOCK_CHAIN
 iptables -w 5 -C FORWARD -j GEO_BLOCK_CHAIN 2>/dev/null || iptables -w 5 -I FORWARD -j GEO_BLOCK_CHAIN
 
-# DOCKER-USER is created by dockerd, not the kernel, so it may not exist yet
-# if this script runs (e.g. via @reboot) before dockerd has finished starting.
-# Skip and log rather than aborting under set -e -- the weekly cron re-applies.
-# -n on the probe avoids reverse-DNS lookups, which may hang if DNS is down
-# this early in an @reboot path.
+# dockerd creates DOCKER-USER, so @reboot it may be absent; skip and log, not abort (cron retries).
+# -n on the probe avoids reverse-DNS lookups that may hang this early.
 if iptables -w 5 -n -L DOCKER-USER >/dev/null 2>&1; then
     iptables -w 5 -C DOCKER-USER -j GEO_BLOCK_CHAIN 2>/dev/null || iptables -w 5 -I DOCKER-USER -j GEO_BLOCK_CHAIN
 else

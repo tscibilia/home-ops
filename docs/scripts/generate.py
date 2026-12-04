@@ -28,9 +28,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 CONTEXT = ROOT / "docs" / "context"
 
-# --------------------------------------------------------------------------
 # apps — kubernetes/apps/{ns}/{app}/ks.yaml
-# --------------------------------------------------------------------------
 
 # Rendered in this order regardless of declaration order, so flags read the same
 # everywhere. oidc is last: it is not a component, it is a CR in the app dir.
@@ -94,9 +92,7 @@ def apps_render(kept: dict[str, str]) -> list[str]:
     return lines[:-1]
 
 
-# --------------------------------------------------------------------------
 # stacks — docker/{host}/NN-{stack}/docker-compose.yaml
-# --------------------------------------------------------------------------
 
 ROW_RE = re.compile(r"^\|\s*(?P<num>\S+)\s*\|(?P<service>[^|]*)\|\s*`(?P<file>[^`]+)`")
 
@@ -140,9 +136,7 @@ def stacks_render(host: str):
     return render
 
 
-# --------------------------------------------------------------------------
 # sidebar — _sidebar.md, the docsify navigation
-# --------------------------------------------------------------------------
 
 SIDEBAR = ROOT / "_sidebar.md"
 SIDEBAR_SECTIONS = [

@@ -44,9 +44,8 @@
       changed_when: false
 
     # doco-cd now deploys its own stack from the repository (issue #4321).
-    # ansible.builtin.cron writes to /etc/cron.d which TrueNAS SCALE may not
-    # honour, so the retired nightly updater was registered through midclt
-    # (TrueNAS API) and has to be deleted that way too.
+    # ansible.builtin.cron writes to /etc/cron.d, which TrueNAS SCALE may not honour; cronjobs are
+    # registered in midclt (TrueNAS API) and must be deleted there too.
     - name: doco-cd | Remove the retired nightly updater
       ansible.builtin.shell: |
         ids=$(midclt call cronjob.query '[["description","=","doco-cd self update"]]' \
@@ -93,10 +92,8 @@
         groups: docker
         append: true
 
-    # community.docker.* modules require the 'docker' Python SDK on the remote
-    # host. TrueNAS SCALE's system Python is locked down — pip is unavailable
-    # and the SDK cannot be installed. Raw shell + docker CLI is the only
-    # reliable approach here as opposed to the VPS playbook running Ubuntu.
+    # community.docker.* needs the docker Python SDK, which TrueNAS SCALE cannot install (no pip).
+    # Raw shell + docker CLI is the only reliable path here, unlike the Ubuntu VPS playbook.
     - name: doco-cd | Ensure doco-cd Docker network exists
       ansible.builtin.shell: docker network inspect doco-cd >/dev/null 2>&1 || docker network create doco-cd
       changed_when: false
