@@ -1,18 +1,6 @@
 #!/usr/bin/env bash
-# Paseo branch maintenance across every project checkout.
-#
-# Fast-forwards each project's local default branch and deletes local branches
-# whose work already landed on the remote default branch. A branch is deleted
-# only when it is not checked out in any worktree, has no open pull request,
-# and its tip is an ancestor of the remote default branch, patch-equivalent to
-# it, or the head of a merged pull request. Everything else is reported kept.
-#
-# This file is rendered by a Flux Kustomization with postBuild substitution,
-# which rewrites dollar-open-brace expressions in every resource. Keep this
-# script free of brace-style shell expansions (no substring, array-default or
-# pattern-removal forms); use plain "$var" and the helpers below instead.
-#
-# Environment: PROJECTS_ROOT, WORKTREES_ROOT, DRY_RUN=1, MIN_AGE_HOURS.
+# Flux postBuild substitution rewrites dollar-open-brace expressions in every resource;
+# avoid them (no substring/array/pattern forms) and use plain "$var".
 
 set -o pipefail
 

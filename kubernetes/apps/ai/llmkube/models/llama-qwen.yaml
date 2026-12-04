@@ -118,9 +118,8 @@ spec:
     - "0.0"
     - --repeat-penalty
     - "1.0"
-    # --mmap removed — b10884+ rejects it (https://github.com/ggml-org/llama.cpp/issues/11195)
-    # preserve_thinking replays every prior turn's trace; with Qwen3.8's xhigh
-    # default that compounds until the window is gone. Callers override per request.
+    # preserve_thinking replays prior traces; Qwen3.8's xhigh default compounds
+    # until the window is gone. b10884+ rejects --mmap (ggml-org/llama.cpp#11195).
     - --chat-template-kwargs
     - '{"reasoning_effort":"medium"}'
   probeOverrides:

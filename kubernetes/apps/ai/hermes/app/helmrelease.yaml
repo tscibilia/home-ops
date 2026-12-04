@@ -74,9 +74,8 @@ spec:
           03-install-tools:
             image: *img
             env:
-              # ~/.config/gh is root-owned; this container is uid 10000 and could
-              # not write there. Also avoids setting HOME, which would move where
-              # brew and npm install below.
+              # ~/.config/gh is root-owned and uid 10000 cannot write it; moving HOME
+              # instead would relocate the brew/npm installs below.
               GH_CONFIG_DIR: &ghConfigDir /opt/data/.gh
             envFrom:
               - secretRef:
@@ -116,9 +115,8 @@ spec:
                   cd /opt/hermes/plugins/platforms/photon/sidecar && npm ci 2>/dev/null || npm install
                 fi
 
-                # The agent's shell never sees GITHUB_TOKEN, so gh needs it on
-                # disk. `env -u` is required — gh refuses --with-token while
-                # GITHUB_TOKEN is set. Re-runs each boot to pick up rotation.
+                # The agent's shell never sees GITHUB_TOKEN, so gh needs it on disk; `env -u`
+                # is required because gh refuses --with-token while GITHUB_TOKEN is set.
                 if [ -n "$$GITHUB_TOKEN" ]; then
                   printf '%s' "$$GITHUB_TOKEN" \
                     | env -u GITHUB_TOKEN -u GH_TOKEN /opt/data/.local/bin/gh auth login --with-token

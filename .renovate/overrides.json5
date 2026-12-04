@@ -5,13 +5,8 @@
   vulnerabilityAlerts: false,
   customManagers: [
     {
-      // inbox-zero publishes its Helm chart only inside the app repo (no OCI
-      // artifact, no index.yaml, no chart version bumps), so the chart is
-      // resolved from a GitRepository pinned to a commit. Renovate's flux
-      // manager only understands ref.tag/semver, so track main's HEAD digest
-      // with the git-refs datasource instead. The image tag in the same app
-      // moves separately as a docker digest of `latest`, which upstream builds
-      // from that same main HEAD.
+      // inbox-zero has no chart OCI/index; pin the GitRepository commit and track it with git-refs.
+      // The flux manager needs ref.tag; the image moves separately as a docker digest of `latest`.
       customType: "regex",
       description: "Track upstream inbox-zero main HEAD as the chart GitRepository commit",
       managerFilePatterns: ["/^kubernetes\\/apps\\/ai\\/inbox-zero\\/app\\/gitrepository\\.yaml$/"],
@@ -24,10 +19,8 @@
   ],
   packageRules: [
     {
-      // The flux manager also extracts this GitRepository, but without a
-      // ref.tag it has no ref name to resolve a digest from, so it can only
-      // report an unupdatable dep. The git-refs custom manager above is the
-      // working path; suppress the duplicate.
+      // The flux manager extracts this GitRepository but cannot resolve a digest without ref.tag.
+      // Suppress that duplicate; the git-refs custom manager above is the working path.
       description: "inbox-zero: suppress the flux manager's unupdatable GitRepository commit dep",
       matchManagers: ["flux"],
       matchDatasources: ["git-refs"],
@@ -125,9 +118,8 @@
       enabled: false,
     },
     {
-      // mise pulls prebuilt CPython from python-build-standalone, which lags the
-      // python/cpython tag Renovate bumps to. Wait for pbs to ship the prebuild;
-      // local `compile = true` covers any remaining gap.
+      // mise's prebuilt CPython (python-build-standalone) lags the python/cpython tag Renovate bumps.
+      // Wait for pbs to ship the prebuild; local `compile = true` covers the remaining gap.
       description: "Wait 28 days for python-build-standalone to ship the prebuilt CPython before bumping mise python",
       matchManagers: ["mise"],
       matchDepNames: ["python"],

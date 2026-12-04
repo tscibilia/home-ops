@@ -43,11 +43,7 @@ EXIT_CLEAN, EXIT_FINDINGS, EXIT_INCOMPLETE = 0, 10, 11
 WATCH = "watch: "
 
 # image (no tag): reason
-# Images whose tags we move ourselves, so Renovate raising them would be noise. Drift is still
-# checked and reported (a tag that can no longer be pulled, an archived upstream, a moved repo);
-# only the "Renovate cannot update this" reasons are excused.
-# ghcr.io/home-operations/* is a public org, not ours; kept in the check so a stopped build or
-# deprecation there is reported, not excused.
+# Excuses only 'Renovate cannot update this'; public home-operations/* still reports drift.
 IGNORE = {
     "ghcr.io/tscibilia/akeyless-proxy": "our own image, rebuilt by our pipeline",
     "ghcr.io/tscibilia/ce-transcript-api": "our own image, rebuilt by our pipeline",
@@ -59,8 +55,7 @@ IGNORE = {
 }
 
 # image (no tag): reason
-# Registries that require credentials for every API call (401 with no anonymous token, or a flat
-# 403); the check can ask them nothing, so they are reported as exempt, never as unreachable.
+# Auth-only (401/403) registries are exempt, never reported as unreachable.
 AUTH_ONLY = {
     "cr.fluentbit.io/fluent/fluent-bit": "cr.fluentbit.io answers 403 to anonymous API calls",
 }

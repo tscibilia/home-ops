@@ -126,9 +126,8 @@ data:
       no_thread_channels: []
       history_backfill: false
       history_backfill_limit: 50
-      # Per-room operating rules, appended below SOUL.md rather than replacing it.
-      # SOUL.md is the stable (cached) prompt tier and holds personality only;
-      # the job of the room belongs here, in the context tier.
+      # Appended below SOUL.md, not replacing it: SOUL.md is the cached,
+      # personality-only tier, so the room-specific job belongs in the context tier.
       channel_prompts:
         "1538717403326849044": |- # hermes-k8s
           This room is cluster work: Tom's homelab — Talos, Kubernetes, Flux CD

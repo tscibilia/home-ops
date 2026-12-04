@@ -74,9 +74,8 @@ spec:
         secretKeyRef:
           name: litellm-pguser-secret
           key: uri
-    # Jev decision model — TypeSafe's System One API, reached through OpenRouter.
-    # litellm's typesafe provider appends /v1/systemone to the base, so the base
-    # stops at /api to land on OpenRouter's /api/v1/systemone.
+    # Jev — TypeSafe System One via OpenRouter; litellm's typesafe provider
+    # appends /v1/systemone to the base, so TYPESAFE_API_BASE stops at /api.
     - name: TYPESAFE_API_KEY
       valueFrom:
         secretKeyRef:

@@ -27,7 +27,8 @@ spec:
     - group: gateway.networking.k8s.io
       kind: HTTPRoute
       name: plex
-      # requestBuffer hangs WebSocket upgrades, so this rule-level policy replaces the route-level one without it
+      # requestBuffer hangs WebSocket upgrades, so this rule-level policy replaces
+      # the route-level one without it
       sectionName: events
   timeout:
     http:

@@ -25,10 +25,8 @@ spec:
     enabled: true
     name: bookorbit-oidc-secret
     keys:
-      # Not consumed by the container: BookOrbit stores its OIDC provider
-      # configuration in its database (Settings > OIDC / SSO). The secret
-      # exists so the PushSecret below backs the credentials up to aKeyless
-      # and the values are available at /security/pocket-id-clients.
+      # Not consumed by the container: BookOrbit stores OIDC config in its database
+      # (Settings > OIDC/SSO); the PushSecret backs these creds up to aKeyless.
       clientID: BOOKORBIT_OIDC_CLIENT_ID
       clientSecret: BOOKORBIT_OIDC_CLIENT_SECRET
       issuerUrl: BOOKORBIT_OIDC_ISSUER

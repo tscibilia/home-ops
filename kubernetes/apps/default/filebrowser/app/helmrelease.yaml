@@ -20,9 +20,8 @@ spec:
         containers:
           app:
             image:
-              # TODO: v2 is in beta. Renovate is pinned to 2.x.x-beta via a regex rule in
-              # .renovate/overrides.json5 — stable/latest still resolve to v1, so matching
-              # them would downgrade. Drop both when v2.0.0 GA ships.
+              # v2 is in beta: Renovate is pinned to 2.x.x-beta via .renovate/overrides.json5 because
+              # stable/latest still resolve to v1 and would downgrade.
               repository: ghcr.io/gtsteffaniak/filebrowser
               tag: 2.2.0-beta@sha256:20b903c5099e435f432ea7d7281db9f51743707e5e56fed3915945777afeb8d4
             env:

@@ -135,7 +135,8 @@ cnpg:
             fi
         fi
     done
-    # Apply clusters with recovery - if backups do not exist, cluster creation will fail and continue normally via Flux
+    # Apply clusters with recovery: without backups cluster creation fails and
+    # Flux creates them normally.
     TZ_VALUE=$(kubectl get secret -n flux-system cluster-secrets -o jsonpath='{.data.TIMEZONE}' 2>/dev/null | base64 -d || true)
     TZ_VALUE=${TZ_VALUE:-UTC}
     if ! kustomize build --load-restrictor LoadRestrictionsNone "{{ source_directory() }}/cnpg" | sed "s|\${TIMEZONE:-UTC}|${TZ_VALUE}|g" | kubectl apply --server-side --field-manager bootstrap --force-conflicts -f - 2>&1; then

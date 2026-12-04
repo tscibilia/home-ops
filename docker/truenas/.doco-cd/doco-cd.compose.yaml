@@ -1,11 +1,7 @@
 ---
 # doco-cd's own stack, deployed by doco-cd itself (issue #4321).
-#
-# The file name is deliberately NOT one of doco-cd's default compose_files.
-# This is to avoid autodiscovering a second Compose project.
-#
-# No container_name and no published host ports on doco-cd: either one rules
-# out the zero-downtime scale_out handover this migration exists for.
+# The non-default filename stops doco-cd autodiscovering it as a second Compose project.
+# No container_name or published host ports: either rules out the zero-downtime scale_out handover.
 
 name: doco-cd
 
@@ -62,15 +58,13 @@ services:
       - gh_token
 
   akeyless-proxy:
-    # PROXY_KEEPALIVE is deliberately unset: this host resolves one or two
-    # secrets per deploy, and the idle timeout would log a false error on
-    # every connection. See akeyless-proxy ADR-0003.
+    # PROXY_KEEPALIVE is unset: this host resolves one or two secrets per deploy, and the idle timeout
+    # would log a false error on every connection. See akeyless-proxy ADR-0003.
     image: ghcr.io/tscibilia/akeyless-proxy:0.0.1@sha256:1da58e8c7d5475a51bf1a8c7ed3877bb513fcca6b2b4b7c4e4dc4214e0ed2cde
     container_name: akeyless-proxy
     restart: unless-stopped
-    # The image runs as `nobody`. Compose bind-mounts the secret files with
-    # their host permissions (0600 sysadmin:sysadmin), so the container must
-    # run as the host user that owns them or it exits on PermissionError.
+    # Bind-mounted secrets are 0600 sysadmin:sysadmin, so this must run as
+    # their owning uid (3000) or it exits on PermissionError.
     user: "3000:3000"
     networks:
       - doco-cd
@@ -89,9 +83,7 @@ networks:
 
 volumes:
   data:
-    # MIGRATION (issue #4321): adopt the volume the cron-era container already
-    # uses, so the successor starts with the existing repository cache and
-    # handover journal. An external volume defaults to the key as its name, so
-    # `name` is required to point at the existing doco-cd_data.
+    # External volumes default to the key as their name, so `name` must point at
+    # the existing doco-cd_data volume (repository cache + handover journal reused).
     external: true
     name: doco-cd_data

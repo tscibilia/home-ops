@@ -187,9 +187,8 @@ spec:
     initialStreamWindowSize: 2Mi
     initialConnectionWindowSize: 32Mi
     onInvalidMessage: TerminateStream
-  # No http3. Envoy has no PROXY protocol support on QUIC/UDP listeners
-  # (envoyproxy/envoy#36881, closed not_planned), so a QUIC listener alongside
-  # proxyProtocol is rejected and freezes at its last good config. See ADR-0016.
+  # No http3: Envoy has no PROXY protocol on QUIC/UDP (envoyproxy/envoy#36881), so a QUIC
+  # listener would be rejected and freeze at its last good config.
   targetSelectors:
     - group: gateway.networking.k8s.io
       kind: Gateway

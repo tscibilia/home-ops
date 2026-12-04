@@ -1,10 +1,6 @@
 ---
-# Least-privilege identity for the paseo agent pod.
-#
-# The agent runs arbitrary code, so the only real secret boundary is the
-# credential it holds. This role can read the cluster and reconcile Flux, but
-# it cannot read Secrets or ConfigMaps: RBAC has no deny rules, so the core
-# group is enumerated instead of wildcarded.
+# Least privilege: the agent's token is the only boundary, so Secrets and ConfigMaps are
+# excluded by enumerating the core group, never a wildcard (RBAC has no deny rules).
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:

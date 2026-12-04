@@ -66,11 +66,8 @@ configs:
       [FILTER]
           Name grep
           Match docker
-          # smartctl exit-code diagnostics (4=checksum, 64=error log) are
-          # routine on the SAS array and recur daily; they are not hub-
-          # communication failures. Drop them so the daily SMART scan doesn't
-          # trip RemoteContainerLogErrors, while Publish() failures
-          # (i/o timeout, dial tcp, connection refused) still count.
+          # smartctl 4=checksum/64=error-log are routine on the SAS array, not hub
+          # failures; only Publish() errors (i/o timeout, dial tcp) should alert.
           Exclude log .*smartctl (returned an error code|detected a).*
 
       [FILTER]

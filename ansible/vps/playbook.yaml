@@ -117,9 +117,8 @@
               port: "51820"
               protocol: udp
 
-        # Needs `-e unifi_host=true`. The controller is served on :443 too,
-        # but the UniFi iOS app only treats a non-standard port as a
-        # standalone Network controller, so 4443 stays open for mobile.
+        # Needs `-e unifi_host=true`. The controller also serves :443, but the UniFi iOS app only
+        # treats a non-standard port as a standalone Network controller, so 4443 stays open for mobile.
         - name: firewall | Allow UniFi controller UI
           community.general.ufw:
             rule: allow
@@ -171,10 +170,8 @@
             mode: "0755"
 
     # doco-cd deploys its own stack from the repository (issue #4321), so this
-    # block provisions only what doco-cd cannot create for itself: the config
-    # directory, the secret files its compose mounts, and the network and volume
-    # its compose declares as external. A rebuilt host needs nothing else —
-    # `docker run --rm … apply-self --bootstrap` starts the first container.
+    # Provisions only what doco-cd cannot create itself: config dir, secrets, external network/volume.
+    # A rebuilt host needs nothing else: `docker run --rm … apply-self --bootstrap` starts it.
     - name: doco-cd
       become: false
       tags: doco-cd
@@ -377,12 +374,8 @@
           changed_when: false
           failed_when: false
 
-        # cscli pretty-prints JSON as `"name": "firewall"` with a space, so an
-        # exact-string grep never matches and this re-runs `add` every time,
-        # failing once the bouncer exists. Match either spacing.
-        #
-        # Rotating the key needs `cscli bouncers delete firewall` first --
-        # this only checks that the name exists, not which key it holds.
+        # `cscli bouncers list` prints `"name": "firewall"` with a space, so match either spacing.
+        # Rotating the key needs `cscli bouncers delete firewall` first; this checks existence only.
         - name: crowdsec | Register firewall bouncer (idempotent)
           ansible.builtin.shell: |
             set -e
@@ -456,11 +449,8 @@
         name: ssh.socket
         state: restarted
 
-    # Type=notify, and the bouncer only signals ready after it reconciles every
-    # decision into ipset -- tens of thousands after a CAPI pull. That overruns
-    # systemctl's D-Bus call timeout, so a blocking restart reports "Connection
-    # timed out" while the job is still succeeding. Start it detached, then
-    # poll for the result.
+    # Type=notify readiness waits for every ipset decision, overrunning systemctl's D-Bus timeout.
+    # Blocking restart reports "Connection timed out" though the job succeeds; start detached and poll.
     - name: Restart crowdsec-firewall-bouncer
       ansible.builtin.shell: |
         set -e
