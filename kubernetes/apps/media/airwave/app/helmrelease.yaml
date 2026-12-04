@@ -217,7 +217,7 @@ spec:
               - identifier: tvweb
                 port: *tvwebPort
     persistence:
-      # emptyDir: uploaded bumper tracks are lost on restart. Swap for NFS or PVC
+      # emptyDir: uploaded bumper tracks are lost on restart
       bumper-music:
         type: emptyDir
         advancedMounts:

@@ -23,7 +23,7 @@ spec:
     enabled: true
     name: mailflow-oidc-secret
     keys:
-      # TODO: rename to the env vars the MailFlow backend actually expects
+      # May not match the env var names the MailFlow backend expects
       clientID: MAILFLOW_OIDC_CLIENT_ID
       clientSecret: MAILFLOW_OIDC_CLIENT_SECRET
       issuerUrl: MAILFLOW_OIDC_ISSUER_URL

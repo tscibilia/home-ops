@@ -70,11 +70,11 @@ SOURCE = {
     "ghcr.io/deckhouse/prompp": "deckhouse/prompp",
 }
 
-# image (no tag): why its age alone is accepted. Excuses only the "image built N days ago" watch
-# row, so a new release, an archive or a missing image still reports. Date each review.
+# image (no tag): why its age alone is accepted
+# Only the "image built N days ago" row is excused; new releases, archives, and misses report.
 QUIET = {
-    # PR #1300 replaces Selenium with DrissionPage for shadow-root access; it is still open and
-    # no release after v3.5.2 carries it, so the fork is the only image with the fix.
+    # Upstream FlareSolverr/FlareSolverr#1300 (DrissionPage shadow-root fix) is
+    # unmerged; no release after v3.5.2 carries it, so this fork is the only fixed image.
     "mirror.gcr.io/alexfozor/flaresolverr": "2026-12-03: PR #1300 still unmerged; no release includes the shadow-root fix (tracked in #5278)",
     "ghcr.io/jsclayton/prometheus-plex-exporter": "2026-12-03: upstream stopped publishing images in 2024; main/latest still resolve to the pinned digest",
     "ghcr.io/onedr0p/exportarr": "2026-12-03: v2.3.0 is the latest tag",
@@ -406,7 +406,7 @@ def release_reasons(image: str, tag: str, info: dict, now: datetime) -> list[str
             name = release["tagName"]
             reasons.append(f"upstream {name} is not published as a `{shape(tag)}` tag")
         elif released > RELEASE_GRACE_DAYS and same_shape and not tag_exists(image, ours):
-            # oxidized-exporter tagged v1.0.6 and v1.0.7 but both image builds failed.
+            # An upstream tag can exist with no image built for it (failed builds).
             reasons.append(f"{WATCH}upstream {release['tagName']} has no `{ours}` image")
         elif released > RELEASE_GRACE_DAYS:
             reasons.append(f"upstream {release['tagName']} released {released} days ago")

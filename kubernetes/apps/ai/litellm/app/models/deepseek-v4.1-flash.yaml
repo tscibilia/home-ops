@@ -5,8 +5,7 @@ kind: LiteLLMModel
 metadata:
   name: &name deepseek-v4.1-flash
 spec:
-  # Sparse MoE model that activates 8B/in & 16B/out from 552B parameter backbone. This is the
-  # re-post-trained 2026-10-17 revision (deepseek-v4.1-flash-1017), rumored to beat Kimi K3.
+  # Sparse MoE model: activates 8B/in and 16B/out from a 552B parameter backbone.
   modelName: *name
   params:
     model: openai/deepseek/deepseek-v4.1-flash-1017

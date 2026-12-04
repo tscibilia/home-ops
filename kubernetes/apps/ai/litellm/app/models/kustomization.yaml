@@ -16,4 +16,4 @@ resources:
   - ./qwen-image-3.yaml
   - ./nano-banana-2-lite.yaml
   - ./jev-1.yaml
-  # poolside/laguna-s-2.1 shutdown 10/31/2026
+  # poolside/laguna-s-2.1 is discontinued upstream

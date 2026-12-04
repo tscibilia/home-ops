@@ -14,8 +14,8 @@ spec:
           - name: alertname
             value: InfoInhibitor
             matchType: =
-      # chart rule fires at 100MiB in use, inside this cluster's 96-213MiB
-      # idle/update-churn band; replaced by etcdDatabaseFragmented (256MiB floor)
+      # Chart rule fires at 100MiB in use, inside this cluster's 96-213MiB idle/update-churn
+      # band; etcdDatabaseFragmented (256MiB floor) covers it.
       - receiver: blackhole
         matchers:
           - name: alertname

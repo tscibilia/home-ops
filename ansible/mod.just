@@ -76,9 +76,9 @@ restart-doco-cd host:
     just check-tools ssh
     #!/usr/bin/env bash
     set -euo pipefail
-    # doco-cd now deploys its own stack, so Compose names the container
-    # (doco-cd-doco-cd-N) and the suffix increments on every self-update.
-    # Resolve it by label instead of by name.
+    # doco-cd deploys its own stack, so Compose names the container
+    # (doco-cd-doco-cd-N) and the suffix increments on every self-update; resolve
+    # it by label instead of name.
     restart='docker restart $(docker ps -q --filter label=com.docker.compose.project=doco-cd --filter label=com.docker.compose.service=doco-cd)'
     case "{{ host }}" in
       truenas)

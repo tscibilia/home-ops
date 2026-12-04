@@ -116,7 +116,7 @@ jobs:
           ai-api-key: ${{ steps.load-secrets.outputs.LITELLM_API_KEY }}
           ai-max-tokens: "32768"
           ai-temperature: "0.1"
-          # Off for v2 parity; on waits for every other check on the head SHA.
+          # When on, waits for every other check on the head SHA.
           ci-status-check: "false"
           # 300s is hung, not slow; attempts are total, so 2 × 300s = 10m.
           ai-primary-retries: "2"

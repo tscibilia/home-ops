@@ -46,8 +46,8 @@
       matchDatasources: ["docker"],
       matchPackageNames: ["ghcr.io/searxng/searxng"],
       versioning: "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)-[a-f0-9]+$",
-      // GitHub's hourly cron delivers only 2-4 runs/day, so the old 3-hour
-      // Monday window was routinely missed; a whole-day window is hit.
+      // GitHub's hourly cron yields only 2-4 runs/day, so a shorter window is
+      // missed; use a whole day.
       schedule: ["on Monday"],
     },
     {
