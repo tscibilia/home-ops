@@ -89,3 +89,31 @@ spec:
   clusterIP: None
   selector:
     app: *name
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/rbac.authorization.k8s.io/role_v1.json
+# Plain StatefulSet: operator's per-proxy RBAC never applies, and chart ≥1.106 dropped Role/proxies.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: ts-ai3090-node
+rules:
+  - apiGroups: [""]
+    resourceNames: ["ts-ai3090-node-0"]
+    resources: ["secrets"]
+    verbs: ["get", "patch", "update"]
+  - apiGroups: [""]
+    resources: ["events"]
+    verbs: ["create", "get", "patch"]
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/rbac.authorization.k8s.io/rolebinding_v1.json
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: ts-ai3090-node
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: ts-ai3090-node
+subjects:
+  - kind: ServiceAccount
+    name: proxies
