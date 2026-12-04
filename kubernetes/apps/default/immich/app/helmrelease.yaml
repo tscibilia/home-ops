@@ -18,7 +18,7 @@ spec:
         strategy: RollingUpdate
         annotations:
           reloader.stakater.com/auto: "true"
-        # init done by cnpg + es (removed home-ops postgres-init)
+        # DB/user creation is handled by CNPG; no postgres-init init container is needed
         containers:
           app:
             image:

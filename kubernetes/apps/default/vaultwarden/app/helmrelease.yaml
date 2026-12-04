@@ -42,7 +42,7 @@ spec:
               SHOW_PASSWORD_HINT: "true"
               ICON_SERVICE: "duckduckgo"
               TEMPLATES_FOLDER: "data/templates"
-              # Disabled, not providing full OIDC setup at the moment
+              # SSO disabled: OIDC is not fully configured for this instance
               SSO_ENABLED: "false"
               SSO_ONLY: "false"
               SSO_SCOPES: "email profile offline_access"

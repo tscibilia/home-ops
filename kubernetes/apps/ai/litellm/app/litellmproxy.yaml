@@ -24,8 +24,8 @@ spec:
       type: redis
       host: os.environ/REDIS_HOST
       port: os.environ/REDIS_PORT
-    # hermes sends reasoning_effort on every request; only qwen advertises it.
-    # Per-model dropParams lost — every non-qwen model 400s without this.
+    # hermes sends reasoning_effort on every request and only qwen advertises it,
+    # so every non-qwen model 400s unless the proxy drops unknown params.
     drop_params: true
     request_timeout: 600
     set_verbose: false

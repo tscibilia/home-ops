@@ -16,7 +16,7 @@ spec:
     kind: Deployment
     deschedulerPolicyAPIVersion: descheduler/v1alpha2
     deschedulerPolicy:
-      # Bound each run: a full node shed 90 pods in one pass and dumped them on the two remaining schedulable nodes
+      # Cap evictions per run: an unbounded pass can shed a whole node's pods at once
       maxNoOfPodsToEvictPerNode: 5
       metricsProviders:
         - source: KubernetesMetrics
@@ -73,7 +73,7 @@ spec:
                   - requiredDuringSchedulingIgnoredDuringExecution
             - name: RemovePodsViolatingNodeTaints
               args:
-                # a cordon is not a taint to evacuate: without this, cordoning k8s-1 evicted all ~90 pods at once
+                # a cordon adds the unschedulable taint; evacuating it would evict every pod on the node
                 excludedTaints:
                   - node.kubernetes.io/unschedulable
             - name: RemovePodsViolatingTopologySpreadConstraint

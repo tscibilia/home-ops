@@ -23,7 +23,7 @@ api_call() {
         "$@"
 }
 
-# Check for episodes with TBA/TBD titles
+# Count TBA/TBD-titled episodes whose air date is before now + 24h
 episodes=$(api_call "${SONARR_API_URL}/episode?seriesId=${SERIES_ID}" | \
     jq '[.[] | select((.title // "" | ascii_downcase | test("(tba|tbd)")) and .airDateUtc < (now + 86400 | strftime("%Y-%m-%dT%H:%M:%SZ")))] | length')
 

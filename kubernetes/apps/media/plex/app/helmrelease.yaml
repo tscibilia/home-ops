@@ -144,7 +144,8 @@ spec:
     persistence:
       config:
         existingClaim: *app
-      # Cache must be commented out initial install in order to avoid permission issues in '/config/Library/Application Support/Plex Media Server'
+      # Mounting the cache inside Plex's config dir can cause permission issues on first
+      # install ('/config/Library/Application Support/Plex Media Server').
       config-cache:
         existingClaim: "{{ .Release.Name }}-cache"
         globalMounts:

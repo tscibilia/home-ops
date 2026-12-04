@@ -42,9 +42,9 @@
       ansible.builtin.shell: docker volume inspect doco-cd_data >/dev/null 2>&1 || docker volume create doco-cd_data
       changed_when: false
 
-    # doco-cd now deploys its own stack from the repository (issue #4321). The
-    # midclt job below was the nightly self-updater; remove it if it survives on
-    # a host that has not been cleaned by hand yet.
+    # doco-cd deploys its own stack from the repository. The
+    # midclt job below is the retired nightly self-updater; it may still exist on a
+    # host that has not been cleaned by hand.
     - name: doco-cd | Remove the retired nightly updater
       ansible.builtin.shell: |
         ids=$(midclt call cronjob.query '[["description","=","doco-cd self update"]]' \

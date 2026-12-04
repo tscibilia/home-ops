@@ -13,7 +13,7 @@ machine:
       - endpoint: tcp://127.0.0.1:6050/
         format: json_lines
   token: ak://talos-m70q/MACHINE_TOKEN
-  # Uncomment below if the tuppr upgrade complains about a mis-match in the image
+  # nodeAnnotations below work around tuppr image-mismatch complaints
   {# nodeAnnotations:
     tuppr.home-operations.com/factory-url: factory.talos.dev/metal-installer #}
 cluster:
@@ -131,7 +131,7 @@ params:
   net.ipv4.neigh.default.gc_thresh2: "8192" # arp cache
   net.ipv4.neigh.default.gc_thresh3: "16384" # arp cache
   net.ipv4.tcp_congestion_control: bbr # 2.5GbE
-  net.ipv4.tcp_fastopen: "3" # enable syn cookies
+  net.ipv4.tcp_fastopen: "3" # TCP Fast Open, client + server (bitmask 3)
   net.ipv4.tcp_mtu_probing: "1" # jumbo frames + 2.5GbE
   net.ipv4.tcp_notsent_lowat: "131072" # 2.5GbE
   net.ipv4.tcp_rmem: 4096 87380 67108864 # 2.5GbE

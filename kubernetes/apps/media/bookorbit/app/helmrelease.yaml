@@ -49,7 +49,7 @@ spec:
             envFrom:
               - secretRef:
                   name: "{{ .Release.Name }}-secret"
-              # READ_ALOUD_WORKER_TOKEN; the worker reads the same secret
+              # the read-aloud worker below reads READ_ALOUD_WORKER_TOKEN from the same secret
               - secretRef:
                   name: "{{ .Release.Name }}-readaloud-token"
             resources:

@@ -83,7 +83,8 @@ spec:
           for: 2m
           labels:
             severity: critical
-        # Removed NoWALPluginActivity & LastFailedArchiveTime alert, barman-cloud plugin doesn't support them
+        # barman-cloud exposes neither NoWALPluginActivity nor LastFailedArchiveTime, so those
+        # alerts cannot be enabled.
         - alert: CnpgWALArchivingFailing
           annotations:
             description: Cluster {{ $labels.cluster }} has {{ $value }} WAL files queued and not archiving

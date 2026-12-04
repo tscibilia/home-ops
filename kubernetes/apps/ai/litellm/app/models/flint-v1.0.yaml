@@ -6,8 +6,7 @@ metadata:
   name: &name flint-v1.0
 spec:
   # Recursive's free coding model on OpenRouter: $0 in/$0 out. One provider
-  # serves it (Recursive itself), so the endpoint can disappear with no notice —
-  # same failure as cohere/north-mini-code:free on 2026-11-20.
+  # serves it (Recursive itself), so the endpoint can disappear with no notice.
   modelName: *name
   params:
     model: openai/recursive/flint-v1.0:free

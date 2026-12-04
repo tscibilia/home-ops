@@ -4,5 +4,5 @@ apiVersion: kustomize.config.k8s.io/v1alpha1
 kind: Component
 resources:
   - ./alertmanager
-  # Removed, hitting GitHub secondary rate limits too often. Only added to flux-system
+  # Only enabled in flux-system: GitHub secondary rate limits.
   # - ./github-status
