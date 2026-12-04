@@ -8,7 +8,7 @@ spec:
   teamID: pr-reviewer
   alias: PR-Reviewer
   models:
-    - flint-v1.0
+    - flint-v1.1
     - qwen-local
   mcpServers:
     - searxng_mcp
@@ -28,7 +28,7 @@ spec:
   secretName: litellm-key-pr-reviewer
   secretKey: api-key
   models:
-    - flint-v1.0
+    - flint-v1.1
     - qwen-local
 ---
 apiVersion: external-secrets.io/v1alpha1
