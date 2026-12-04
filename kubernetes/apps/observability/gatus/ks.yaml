@@ -53,8 +53,7 @@ spec:
   dependsOn:
     - name: secret-stores
       namespace: external-secrets
-    - name: pg-default
-      namespace: cnpg-system
+    - name: gatus-database
   interval: 1h
   retryInterval: 5m
   path: ./kubernetes/apps/observability/gatus/app
@@ -63,7 +62,7 @@ spec:
       APP: *app
       GATUS_PATH: /health
       GATUS_SUBDOMAIN: status
-      CNPG_NAME: &postgresAppName pg-default
+      CNPG_NAME: &postgresAppName pg-main
       CNPG_NAMESPACE: cnpg-system
     substituteFrom:
       - name: cluster-secrets
