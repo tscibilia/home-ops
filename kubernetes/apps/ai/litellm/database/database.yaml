@@ -3,7 +3,7 @@
 apiVersion: postgresql.cnpg.io/v1
 kind: Database
 metadata:
-  name: litellm
+  name: &name litellm
 spec:
   cluster:
     name: pg-litellm
@@ -12,5 +12,5 @@ spec:
   localeCollate: C
   localeCType: C
   localeProvider: libc
-  name: litellm
-  owner: litellm
+  name: *name
+  owner: *name
