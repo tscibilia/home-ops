@@ -5,6 +5,14 @@ providers:
     apiKey: LITELLM_API_KEY
     discovery:
       type: litellm
+    # Qwen4 only accepts low/high/xhigh (plus off via the fast model);
+    # without this OMP advertises minimal/medium and the UI sends them.
+    modelOverrides:
+      qwen-local:
+        thinking:
+          mode: effort
+          efforts: [low, high, xhigh]
+          defaultLevel: high
     models:
       - id: qwen-local
         name: Local/Qwen4-35B-A3B
