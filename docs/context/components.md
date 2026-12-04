@@ -62,10 +62,13 @@ The repository password lives beside the `ClusterRepository` in `kopiur-system`;
 # ks.yaml
 components:
     - ../../../../components/cnpg
+dependsOn:
+    - name: pg-main
+      namespace: cnpg-system
 postBuild:
     substitute:
         APP: *app
-        CNPG_NAME: &postgresAppName pg-default
+        CNPG_NAME: &postgresAppName pg-main
         CNPG_NAMESPACE: cnpg-system
 healthChecks:
     - apiVersion: &postgresVersion postgresql.cnpg.io/v1
@@ -77,9 +80,6 @@ healthCheckExprs:
       kind: *postgresKind
       failed: status.conditions.filter(e, e.type == 'Ready').all(e, e.status == 'False')
       current: status.conditions.filter(e, e.type == 'Ready').all(e, e.status == 'True')
-dependsOn:
-    - name: pg-default
-      namespace: cnpg-system
 interval: 1h
 retryInterval: 5m
 ```
@@ -89,31 +89,21 @@ cluster goes `Ready: False` — a CNPG image bump does that on every rolling res
 `retryInterval` to `interval`, so without this line the app stays failed for a full hour after the
 database recovers, and only a manual `just kube reconcile-ks` clears it sooner.
 
-Creates three resources in the app's namespace:
+Creates two resources in the app's namespace:
 
 | Resource               | Kind           | Purpose                                                                             |
 | ---------------------- | -------------- | ----------------------------------------------------------------------------------- |
 | `${APP}-pguser-secret` | ExternalSecret | App credentials — `host`, `ro_host`, `port`, `user`, `password`, `db`, `uri`, `dsn` |
-| `${APP}-initdb-secret` | ExternalSecret | `INIT_POSTGRES_*` vars for the init container                                       |
 | `${APP}-pg-backups`    | CronJob        | pgdump to NFS on clonenas, `5 */4 * * *`                                            |
 
 `PG_VER` (default `18`) selects the `postgres-backup-local` image tag for that CronJob — override it only if the app's cluster runs a different major version.
 
-The component stops at credentials. The app's HelmRelease has to run the init container that creates the role and database:
+The component stops at credentials and backups. Database and role creation is
+declarative: the app's `<app>/database/` directory holds the `Database` and
+`DatabaseRole`, with `targetNamespace: cnpg-system` for `pg-main` (or `ai` for
+`pg-litellm`). There is no init container and no `${APP}-initdb-secret`.
 
-```yaml
-# HelmRelease values — required alongside the cnpg component
-initContainers:
-    init-db:
-        image:
-            repository: ghcr.io/home-operations/postgres-init
-            tag: # grep the repo for the tag+digest currently in use
-        envFrom:
-            - secretRef:
-                  name: "{{ .Release.Name }}-initdb-secret"
-```
-
-`CNPG_NAME` picks the cluster and `CNPG_NAMESPACE` its namespace: `pg-default`, `pg-vector`, and `pg-timescale` all live in `cnpg-system`. The component defaults to `pg-default` / `cnpg-system`, but set both explicitly anyway, because the `healthChecks` and `dependsOn` blocks below need the anchor and the correct namespace.
+`CNPG_NAME` picks the cluster and `CNPG_NAMESPACE` its namespace: `pg-main` lives in `cnpg-system`, `pg-litellm` in `ai`. The component defaults to `pg-main` / `cnpg-system`, but set both explicitly anyway, because the `healthChecks` and `dependsOn` blocks below need the anchor and the correct namespace.
 
 The generated `host` is `{cluster}-rw…`, shared by every app on that cluster — apps read it from the Secret, they never compose it.
 

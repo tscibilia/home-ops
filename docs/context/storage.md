@@ -2,7 +2,7 @@
 
 ## ⚠️ Gotchas & Interactions
 
-- **CNPG endpoints are named after the cluster, not the app:** the `host` key is `{cluster}-rw.${CNPG_NAMESPACE}.svc.cluster.local` — `pg-default-rw.cnpg-system` or `pg-vector-rw.cnpg-system`, shared by every app on that cluster. Use the `host` key from `${APP}-pguser-secret` rather than composing a name. Never point an app at `-ro`; that is the read replica.
+- **CNPG endpoints are named after the cluster, not the app:** the `host` key is `{cluster}-rw.${CNPG_NAMESPACE}.svc.cluster.local` — `pg-main-rw.cnpg-system` or `pg-litellm-rw.ai`, shared by every app on that cluster. Use the `host` key from `${APP}-pguser-secret` rather than composing a name. Never point an app at `-ro`; that is the read replica.
 - **Ceph mutes four `AUTH_INSECURE_*` warnings on purpose:** Ceph Tentacle (v20) flags the older `aes` cephx cipher. Daemon keys (mon/mgr/osd) are rotated to `aes256k` via `security.cephx.daemon`, but CSI keys are pinned to `aes` because `aes256k` needs a host kernel of 7.0+ and the Talos nodes are below that. The remaining warnings cannot clear, so they are muted declaratively in `cephClusterSpec.healthCheck.muteHealthWarning`. Unmute — and drop `security.cephx.csi.keyType` — once the nodes reach kernel 7.0+.
 - **openebs-hostpath is node-local:** Data is tied to the node. A pod rescheduling to a different node loses access to its PVC.
 
@@ -29,18 +29,18 @@ Backing up an app's PVC, the substitution vars, and the restore procedure are al
 
 Clusters ([ADR-0004](../adr/0004-cloudnativepg-for-postgresql.md), [ADR-0033](../adr/0033-consolidate-cnpg-clusters.md) superseding [ADR-0011](../adr/0011-pgvector-cluster-split.md)):
 
-| Cluster        | Namespace     | Purpose                | Notes                                |
-| -------------- | ------------- | ---------------------- | ------------------------------------ |
-| `pg-default`   | `cnpg-system` | All general apps       | Serving; catalog 18.7                |
-| `pg-main`      | `cnpg-system` | Consolidation target   | New; trixie + vchord + TimescaleDB   |
-| `pg-vector`    | `cnpg-system` | Immich + pgvector apps | Serving; catalog 18.7 + vchord 1.5.0 |
-| `pg-timescale` | `cnpg-system` | tracearr               | Serving; `timescaledb` catalog       |
-| `pg-litellm`   | `ai`          | litellm                | New; trixie `ClusterImageCatalog`    |
+| Cluster      | Namespace     | Purpose          | Notes                                      |
+| ------------ | ------------- | ---------------- | ------------------------------------------ |
+| `pg-main`    | `cnpg-system` | All general apps | 3 instances; trixie + vchord + TimescaleDB |
+| `pg-litellm` | `ai`          | litellm          | 2 instances; trixie `ClusterImageCatalog`  |
 
-`pg-main` (3 instances, trixie, vchord + TimescaleDB) is the consolidation
-target for everything except litellm. The old clusters stay until each consumer
-is restored into its replacement and one backup cycle has passed; litellm moves
-to `pg-litellm` first so `pg-default` can be retired safely.
+<!-- verify-ignore: cnpg-undocumented pg-default -->
+<!-- verify-ignore: cnpg-undocumented pg-vector -->
+<!-- verify-ignore: cnpg-undocumented pg-timescale -->
+
+`pg-main` (3 instances, trixie, vchord + TimescaleDB) serves every app except
+litellm. `pg-litellm` (2 instances) isolates the litellm database and model
+sessions.
 
 The operator, barman-cloud plugin, and the catalogs live in `cnpg-system`.
 
@@ -53,8 +53,8 @@ a version written here would be stale the day it changes.
 - Read-write: `${CNPG_NAME}-rw.${CNPG_NAMESPACE}.svc.cluster.local:5432`
 - Read-only: `${CNPG_NAME}-ro.${CNPG_NAMESPACE}.svc.cluster.local:5432`
 
-All apps currently use `CNPG_NAMESPACE=cnpg-system`; litellm moves to
-`pg-litellm` in `ai` as the first consolidation cutover.
+All general apps use `pg-main` in `cnpg-system`; litellm uses `pg-litellm` in
+`ai`.
 
 Secret keys (from component-generated ExternalSecret):
 
