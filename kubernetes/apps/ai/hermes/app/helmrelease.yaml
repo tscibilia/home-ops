@@ -37,7 +37,7 @@ spec:
           02-init-config:
             image:
               repository: docker.io/library/alpine
-              tag: "3.24"
+              tag: "3.25"
             envFrom:
               - secretRef:
                   name: "{{ .Release.Name }}-secret"
