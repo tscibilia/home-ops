@@ -53,8 +53,7 @@ spec:
   dependsOn:
     - name: secret-stores
       namespace: external-secrets
-    - name: pg-default
-      namespace: cnpg-system
+    - name: cetranscript-database
     - name: dragonfly-cluster
       namespace: dragonfly-system
   interval: 1h
@@ -64,7 +63,7 @@ spec:
     substitute:
       APP: *app
       GATUS_PATH: /health
-      CNPG_NAME: &postgresAppName pg-default
+      CNPG_NAME: &postgresAppName pg-main
       CNPG_NAMESPACE: cnpg-system
     substituteFrom:
       - kind: Secret
