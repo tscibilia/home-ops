@@ -119,17 +119,20 @@ def storage_classes():
 
 
 def cnpg_on_disk() -> set[str]:
-    """Directories that actually hold a CNPG Cluster, not every subdirectory."""
+    """Cluster names from every CNPG Cluster manifest, wherever it lives.
+
+    Consolidation moves cluster manifests out of `cnpg-system` and beside the
+    consumer (`<app>/database/cluster.yaml`), so the directory name is no longer
+    the cluster name.
+    """
     found = set()
-    for root in (
-        ROOT / "kubernetes" / "apps" / "cnpg-system",
-    ):
-        if not root.is_dir():
+    for manifest in sorted((ROOT / "kubernetes" / "apps").rglob("cluster.yaml")):
+        text = manifest.read_text()
+        if "postgresql.cnpg.io" not in text or not re.search(r"^kind: Cluster$", text, re.M):
             continue
-        for d in sorted(root.iterdir()):
-            manifest = d / "cluster.yaml"
-            if d.is_dir() and manifest.exists() and re.search(r"^kind: Cluster$", manifest.read_text(), re.M):
-                found.add(d.name)
+        match = re.search(r"^metadata:\n  name: (?:&\w+ )?([a-z0-9-]+)$", text, re.M)
+        if match:
+            found.add(match.group(1))
     return found
 
 
@@ -137,7 +140,7 @@ def cnpg_in_table() -> set[str]:
     return set(re.findall(r"^\| `([a-z0-9-]+)`\s*\|", section("storage.md", "CNPG (PostgreSQL)"), re.M))
 
 
-@check("cnpg", "CNPG cluster names in docs exist under the CNPG app directories")
+@check("cnpg", "CNPG cluster names in docs exist as Cluster manifests")
 def cnpg_clusters():
     named = cnpg_in_table()
     # "cluster" can lead or trail the name: pgsql-cluster, pgcluster-default.
