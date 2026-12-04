@@ -34,10 +34,6 @@ Clusters ([ADR-0004](../adr/0004-cloudnativepg-for-postgresql.md), [ADR-0033](..
 | `pg-main`    | `cnpg-system` | All general apps | 3 instances; trixie + vchord + TimescaleDB |
 | `pg-litellm` | `ai`          | litellm          | 2 instances; trixie `ClusterImageCatalog`  |
 
-<!-- verify-ignore: cnpg-undocumented pg-default -->
-<!-- verify-ignore: cnpg-undocumented pg-vector -->
-<!-- verify-ignore: cnpg-undocumented pg-timescale -->
-
 `pg-main` (3 instances, trixie, vchord + TimescaleDB) serves every app except
 litellm. `pg-litellm` (2 instances) isolates the litellm database and model
 sessions.

@@ -40,10 +40,7 @@ Full list by namespace. The source of truth is `kubernetes/apps/`; the list belo
 ## cnpg-system
 
 - cloudnative-pg _(CloudNativePG operator + barman-cloud plugin)_
-- pg-default _(serving default PostgreSQL cluster)_
 - pg-main
-- pg-timescale _(serving timescale PostgreSQL cluster)_
-- pg-vector _(serving vector PostgreSQL cluster)_
 
 ## default
 
