@@ -54,8 +54,7 @@ spec:
   dependsOn:
     - name: secret-stores
       namespace: external-secrets
-    - name: pg-default
-      namespace: cnpg-system
+    - name: kite-database
     - name: pocket-id
       namespace: security
     - name: kopiur
@@ -68,7 +67,7 @@ spec:
       APP: *app
       GATUS_SUBDOMAIN: k8s
       GATUS_PATH: /healthz
-      CNPG_NAME: &postgresAppName pg-default
+      CNPG_NAME: &postgresAppName pg-main
       CNPG_NAMESPACE: cnpg-system
       KOPIUR_CAPACITY: 1Gi
     substituteFrom:
