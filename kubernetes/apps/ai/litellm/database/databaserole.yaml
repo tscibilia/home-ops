@@ -3,12 +3,12 @@
 apiVersion: postgresql.cnpg.io/v1
 kind: DatabaseRole
 metadata:
-  name: litellm
+  name: &name litellm
 spec:
   cluster:
     name: pg-litellm
   databaseRoleReclaimPolicy: retain
   login: true
-  name: litellm
+  name: *name
   passwordSecret:
     name: litellm-pgpass-auth

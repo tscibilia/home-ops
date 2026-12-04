@@ -63,11 +63,11 @@ spec:
       namespace: ai
     - apiVersion: *postgresVersion
       kind: Database
-      name: litellm
+      name: &databaseName litellm
       namespace: ai
     - apiVersion: *postgresVersion
       kind: DatabaseRole
-      name: litellm
+      name: *databaseName
       namespace: ai
     - apiVersion: external-secrets.io/v1
       kind: ExternalSecret
