@@ -6,12 +6,10 @@ This component adds two things to an app: `${APP}-pguser-secret` (host/user/pass
 
 ### Getting the password into aKeyless
 
-Two ways. Both end with the same field in the same place — this component never changes.
-
-**Seeded (preferred for new apps).** ESO generates the password and pushes it. Nothing to run by hand. Two objects in the app's `app/`, both named `${APP}-pgpass` — see `apps/media/airwave/app/`:
+**Seeded (preferred, and the only agent-safe path).** ESO generates the password and pushes it. Two objects, both named `${APP}-pgpass`, in the app's **`database/`** directory beside the password ExternalSecret they seed — see `apps/media/tofa/database/`:
 
 ```yaml
-# externalsecret.yaml — a second document alongside the app's own secret
+# database/externalsecret.yaml — a second document alongside ${APP}-pgpass-auth
 metadata:
     name: &name "${APP}-pgpass"
 spec:
@@ -26,7 +24,7 @@ spec:
 ```
 
 ```yaml
-# pushsecret.yaml
+# database/pushsecret.yaml
 spec:
     updatePolicy: IfNotExists
     selector: { secret: { name: "${APP}-pgpass" } }
@@ -38,17 +36,10 @@ spec:
                   property: ${APP}_postgres_password
 ```
 
+⚠️ **The pair must live in `database/`, not `app/`.** The `<app>-database` Kustomization health-checks the password ExternalSecret, and the app Kustomization `dependsOn` `<app>-database`. Put the generator + push in `app/` and the first deploy deadlocks: `DatabaseRole` waits for the password secret, the secret waits for the push, the push waits for the app Kustomization, and the app Kustomization waits for the database. In `database/` the pair reconciles in the same Kustomization as its consumer.
+
 `updatePolicy: IfNotExists` is load-bearing, and it is checked **per property**, not per key — so it writes `${APP}_postgres_password` even though `/database/cnpg-users` already exists, and after that first write aKeyless is authoritative. A regenerated local password can never overwrite the stored one. The push also merges: only its own property is touched.
 
-⚠️ On a first deploy this component's two ExternalSecrets reconcile before the push lands and report `SecretSyncedError` for a few seconds. That is the expected gap, not a fault — ESO templates with `missingkey=error`, so they write nothing rather than an empty password, then retry and succeed.
+⚠️ On a first deploy the component's two app-namespace ExternalSecrets (`${APP}-pguser-secret`, `${APP}-pg-backups`) may report `SecretSyncedError` for a few seconds until the push lands. That is the expected gap, not a fault — ESO templates with `missingkey=error`, so they write nothing rather than an empty password, then retry and succeed.
 
-**Manual.** Still correct, and what every pre-existing app uses:
-
-```
-export APP=mealie
-PASSWORD=$(openssl rand -base64 30 | tr -dc 'A-Za-z0-9' | head -c 20 )
-akeyless update-secret-val \
-  --name cnpg-users \
-  --custom-field "${APP}_postgres_username=${APP}" \
-  --custom-field "${APP}_postgres_password=${PASSWORD}"
-```
+**Manual seeding is not a CLI one-liner.** `/database/cnpg-users` is a `STATIC_SECRET` whose value is one shared JSON object (`{"<app>_postgres_password": "…", …}`). `dataFrom.extract` reads that JSON; `akeyless update-secret-val --custom-field` writes item metadata the provider never reads, and on a password-type item the CLI demands `--password`. There is no per-property CLI update, so seeding by hand means reading and rewriting the whole JSON value — which exposes every app's password. Agents must use the seeded pair; a human who must do it by hand adds the key to the item's value in the aKeyless UI.
