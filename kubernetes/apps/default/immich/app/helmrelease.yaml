@@ -76,7 +76,7 @@ spec:
                 cpu: 100m
                 memory: 1Gi
               limits: &resLim
-                memory: 4Gi
+                memory: 3Gi
             securityContext: &secCont
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: true
