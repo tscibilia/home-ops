@@ -81,7 +81,7 @@ spec:
                 cpu: 10m
                 memory: 1Gi
               limits:
-                memory: 2Gi
+                memory: 1.5Gi
         pod:
           annotations:
             external-dns.kubernetes.io/hostname: "{{ .Release.Name }}.internal"
