@@ -64,6 +64,12 @@ spec:
         connections:
           requireMsgr2: true
       resources:
+        logcollector:
+          requests:
+            cpu: 100m
+            memory: 32Mi
+          limits:
+            memory: 64Mi
         osd:
           limits:
             memory: 8Gi
@@ -86,6 +92,12 @@ spec:
       createPrometheusRules: true
     toolbox:
       enabled: true
+      resources:
+        requests:
+          cpu: 100m
+          memory: 128Mi
+        limits:
+          memory: 256Mi
     route:
       dashboard:
         host:

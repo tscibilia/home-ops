@@ -97,7 +97,7 @@ spec:
               limits:
                 # Inference uses every core it can see; keep it off the node's throat
                 cpu: 4
-                memory: 4Gi
+                memory: 2Gi
             # /health needs the bearer token, so probe the port
             probes:
               liveness: &workerProbes
