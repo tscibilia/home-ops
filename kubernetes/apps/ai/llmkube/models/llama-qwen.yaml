@@ -102,9 +102,6 @@ spec:
     # 10 GiB cache: 13 GiB OOMs at load, the vision projector no longer fits.
     - --moe-cache-mib
     - "10240"
-    # Compute half the misses on the CPU: Gen3 x16 uploads cap decode at ~53 t/s.
-    - --moe-cache-cpu-share
-    - "0.5"
     - --cache-prompt
     # Host RAM for saved prompt states; the 32 GB mmap is reclaimable page cache.
     - --cache-ram
