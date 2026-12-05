@@ -29,7 +29,6 @@ spec:
                     fieldPath: status.hostIP
               DATABASE_URL: "postgresql://${APP}:{{ .${APP}_postgres_password }}@${CNPG_NAME:=pg-main}-rw.${CNPG_NAMESPACE:=cnpg-system}.svc.cluster.local:5432/${APP}?sslmode=disable"
               TOFA_CUSTOM_ACCESS_URLS: "https://{{ .Release.Name }}.${SECRET_DOMAIN}"
-              TZ: "${TIMEZONE:-UTC}"
             envFrom:
               - secretRef:
                   name: "{{ .Release.Name }}-secret"
@@ -63,11 +62,19 @@ spec:
                 memory: 256Mi
               limits:
                 memory: 1Gi
+                nvidia.com/gpu: "1"
             securityContext:
               allowPrivilegeEscalation: false
               capabilities: { drop: ["ALL"] }
               readOnlyRootFilesystem: true
     defaultPodOptions:
+      runtimeClassName: nvidia
+      nodeSelector:
+        feature.node.kubernetes.io/pci-10de.present: "true"
+      tolerations:
+        - key: nvidia.com/gpu
+          operator: Exists
+          effect: NoSchedule
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000
@@ -100,6 +107,38 @@ spec:
         existingClaim: *app
         globalMounts:
           - path: /data
+      # Regenerable previews, transcode cache, and artwork; kept off the small
+      # backed-up /data volume (same split as the reference deployment).
+      artifacts:
+        type: persistentVolumeClaim
+        suffix: artifacts
+        accessMode: ReadWriteOnce
+        size: 25Gi
+        storageClass: ceph-ssd
+        advancedMounts:
+          *app :
+            app:
+              - path: /data/data
+      cache:
+        type: persistentVolumeClaim
+        suffix: cache
+        accessMode: ReadWriteOnce
+        size: 10Gi
+        storageClass: ceph-ssd
+        advancedMounts:
+          *app :
+            app:
+              - path: /data/cache
+      metadata:
+        type: persistentVolumeClaim
+        suffix: metadata
+        accessMode: ReadWriteOnce
+        size: 10Gi
+        storageClass: ceph-ssd
+        advancedMounts:
+          *app :
+            app:
+              - path: /data/metadata
       media:
         type: nfs
         server: truenas.internal
@@ -112,6 +151,8 @@ spec:
         advancedMounts:
           *app :
             app:
+              - path: /data/tmp
+                subPath: data-tmp
               - path: /tmp
                 subPath: tmp
               - path: /home/tofa
