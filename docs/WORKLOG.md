@@ -21,7 +21,6 @@
 - [ ] ⚠️ **llama-qwen:** GPU wedges on ai3090 (CUDA crash → stuck pod → GPU "requires reset"; only fix is node reboot) - **explore graceful shutdown/terminationGracePeriod + fix VRAM headroom**
 - [ ] ⚠️ **bookorbit:** no audiobook creation for read-aloud sync, must use kokoro in realtime or explore [epub2tts-kokoro](https://github.com/aedocw/epub2tts-kokoro) to generate audiobooks
 - [ ] ⚠️ **bookorbit:** write-to-file issues on smb/nfs share see [bookorbit/bookorbit#1914](https://redirect.github.com/bookorbit/bookorbit/issues/1914)
-- [ ] ⚠️ **omp** when memini plugin updates to support omp 19.2.x: cp ~/.bun/bin/omp-19.4.1.bak ~/.bun/bin/omp (and re-enable update.auto if you want auto-updates back). Delete the .bak when you're satisfied.
 - [ ] ⚠️ **flate** track upstream issue [home-operations/flate#1770](https://redirect.github.com/home-operations/flate/issues/1770)
 
 ## ⛔ Blocked
@@ -34,6 +33,7 @@
 
 `Descending order, newest on top`
 
+- ✅ memini pi plugin on omp 19.2+ (pi-memini 0.7.42 drops the upstream `pi-tui` import; omp 19.4.2 verified) **2026-12-04**
 - ✅ add-app drift gate in `just docs test` **2026-11-30** (see issue [#5088](https://redirect.github.com/tscibilia/home-ops/issues/5088))
 - ✅ added openwakeword to ha **2026-10-26** (see PR [#4591](https://github.com/tscibilia/home-ops/pull/4591))
 - ✅ added echomuse to ha **2026-10-26** (see PR [#4588](https://github.com/tscibilia/home-ops/pull/4588))
