@@ -54,7 +54,7 @@ spec:
                 memory: 2Gi
               limits:
                 cpu: "6"
-                memory: 8Gi
+                memory: 6Gi
             securityContext:
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: true
