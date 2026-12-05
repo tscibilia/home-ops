@@ -36,9 +36,9 @@ spec:
             resources:
               requests:
                 cpu: 20m
-                memory: 256Mi
+                memory: 192Mi
               limits:
-                memory: 512Mi
+                memory: 256Mi
             probes:
               liveness: &probes
                 enabled: true

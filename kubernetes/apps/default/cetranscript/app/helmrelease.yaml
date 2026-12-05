@@ -125,7 +125,12 @@ spec:
                   failureThreshold: 30
                   periodSeconds: 10
             resources:
-              <<: *res
+              requests:
+                cpu: 10m
+                memory: 64Mi
+              limits:
+                cpu: 500m
+                memory: 128Mi
             securityContext:
               <<: *sec
               readOnlyRootFilesystem: false
