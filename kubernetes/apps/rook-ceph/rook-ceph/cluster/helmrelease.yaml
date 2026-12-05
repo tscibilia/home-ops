@@ -64,6 +64,12 @@ spec:
         connections:
           requireMsgr2: true
       resources:
+        exporter:
+          requests:
+            cpu: 50m
+            memory: 32Mi
+          limits:
+            memory: 64Mi
         logcollector:
           requests:
             cpu: 100m

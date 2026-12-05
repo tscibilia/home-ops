@@ -34,6 +34,6 @@ spec:
         cpu: 10m
         memory: 96Mi
       limits:
-        memory: 512Mi
+        memory: 384Mi
     serviceMonitor:
       enabled: true

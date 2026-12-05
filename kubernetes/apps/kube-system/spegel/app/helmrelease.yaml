@@ -17,9 +17,9 @@ spec:
       enabled: true
     resources:
       requests:
-        memory: 128Mi
+        memory: 64Mi
       limits:
-        memory: 256Mi
+        memory: 128Mi
     spegel:
       appendMirrors: true
       containerdSock: /run/containerd/containerd.sock
