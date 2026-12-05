@@ -37,6 +37,9 @@ spec:
     supportsFunctionCalling: true
     supportsVision: true
     extra:
+      # Qwen4's template rejects minimal/medium; LiteLLM rounds an undeclared
+      # request up to the nearest declared level, so Kite's Medium sends high.
+      reasoning_effort_levels: [low, high, xhigh]
       supports_reasoning: true
       input_cost_per_token: 0.0000000120
       cache_creation_input_token_cost: 0.0000000120
