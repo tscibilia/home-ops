@@ -3,7 +3,7 @@
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
-  name: &app jellyfin
+  name: &app tofa
 spec:
   chart:
     kind: OCIRepository
@@ -20,8 +20,20 @@ spec:
         containers:
           app:
             image:
-              repository: ghcr.io/jellyfin/jellyfin
-              tag: 10.11.11@sha256:45f648c382a0c8b552582fcea40e95cb17c5d475473a891cba0eb7523fb92112
+              repository: ghcr.io/tofatv/tofa
+              tag: 0.14.0@sha256:b85c7a8658168e1041ac548b23616e39563dc47a4d95636b151ffcf6baadbbe2
+            env:
+              ADVERTISED_LAN_IP:
+                valueFrom:
+                  fieldRef:
+                    fieldPath: status.hostIP
+              DATABASE_URL: "postgresql://${APP}:{{ .${APP}_postgres_password }}@${CNPG_NAME:=pg-main}-rw.${CNPG_NAMESPACE:=cnpg-system}.svc.cluster.local:5432/${APP}?sslmode=disable"
+              TOFA_CUSTOM_ACCESS_URLS: "https://{{ .Release.Name }}.${SECRET_DOMAIN}"
+            envFrom:
+              - secretRef:
+                  name: "{{ .Release.Name }}-secret"
+            ports:
+              - containerPort: &port 33333
             probes:
               liveness: &probes
                 enabled: true
@@ -29,7 +41,7 @@ spec:
                 spec: &probeSpec
                   httpGet:
                     path: ${GATUS_PATH}
-                    port: &port 8096
+                    port: *port
                   periodSeconds: 30
                   timeoutSeconds: 5
                   failureThreshold: 5
@@ -44,18 +56,22 @@ spec:
                   <<: *probeSpec
                   failureThreshold: 30
                   periodSeconds: 10
+            resources:
+              claims:
+                - name: gpu
+              requests:
+                cpu: 20m
+                memory: 256Mi
+              limits:
+                memory: 1Gi
             securityContext:
               allowPrivilegeEscalation: false
-              readOnlyRootFilesystem: true
               capabilities: { drop: ["ALL"] }
-            resources:
-              requests:
-                cpu: "1"
-                memory: 3Gi
-              limits:
-                cpu: "6"
-                memory: 6Gi
+              readOnlyRootFilesystem: true
     defaultPodOptions:
+      resourceClaims:
+        - name: gpu
+          resourceClaimTemplateName: *app
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000
@@ -63,6 +79,7 @@ spec:
         fsGroup: 1000
         fsGroupChangePolicy: OnRootMismatch
         supplementalGroups: [44]
+        seccompProfile: { type: RuntimeDefault }
     service:
       app:
         controller: *app
@@ -83,14 +100,24 @@ spec:
               - identifier: app
                 port: *port
     persistence:
-      config:
+      data:
         existingClaim: *app
         globalMounts:
-          - path: /config
-      config-cache:
+          - path: /data
+      # Regenerable previews, transcode cache, and downloaded artwork share one
+      # raw PVC (the repo's -cache pattern), keeping them off the small
+      # backed-up /data claim. Ceph allows expansion if it fills.
+      cache:
         existingClaim: "{{ .Release.Name }}-cache"
-        globalMounts:
-          - path: /config/metadata
+        advancedMounts:
+          *app :
+            app:
+              - path: /data/data
+                subPath: data
+              - path: /data/cache
+                subPath: cache
+              - path: /data/metadata
+                subPath: metadata
       media:
         type: nfs
         server: truenas.internal
@@ -101,11 +128,11 @@ spec:
       tmpfs:
         type: emptyDir
         advancedMounts:
-          jellyfin:
+          *app :
             app:
-              - path: /cache
-                subPath: cache
-              - path: /config/log
-                subPath: log
+              - path: /data/tmp
+                subPath: data-tmp
               - path: /tmp
                 subPath: tmp
+              - path: /home/tofa
+                subPath: home

@@ -124,7 +124,6 @@ Full list by namespace. The source of truth is `kubernetes/apps/`; the list belo
 - flaresolverr _(solves cloudflare captcha)_
 - hometube _(yt-dlp UI)_ [kopiur, auth, zeroscaler]
 - imagemaid _(Plex image cleanup)_
-- jellyfin [kopiur, zeroscaler]
 - kometa _(Plex metadata)_ [kopiur]
 - maintainerr _(media deletion rules)_ [kopiur]
 - plex [kopiur, zeroscaler]
@@ -136,6 +135,7 @@ Full list by namespace. The source of truth is `kubernetes/apps/`; the list belo
 - seanime _(anime library; webtoons plugin pinned via ConfigMap)_ [kopiur, zeroscaler]
 - seerr _(Plex request UI)_ [kopiur]
 - sonarr [kopiur, auth, zeroscaler]
+- tofa _(media server)_ [kopiur, cnpg]
 - tracearr _(Plex/Jellyfin tracker)_ [cnpg]
 
 ## network

@@ -17,7 +17,6 @@ resources:
   - ./flaresolverr/ks.yaml
   - ./hometube/ks.yaml
   - ./imagemaid/ks.yaml
-  - ./jellyfin/ks.yaml
   - ./kometa/ks.yaml
   - ./maintainerr/ks.yaml
   - ./plex/ks.yaml
@@ -29,4 +28,5 @@ resources:
   - ./seanime/ks.yaml
   - ./seerr/ks.yaml
   - ./sonarr/ks.yaml
+  - ./tofa/ks.yaml
   - ./tracearr/ks.yaml

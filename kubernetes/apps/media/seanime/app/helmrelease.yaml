@@ -100,8 +100,6 @@ spec:
                   failureThreshold: 30
                   periodSeconds: 10
             resources:
-              claims:
-                - name: gpu
               requests:
                 cpu: "1"
                 memory: 512Mi
@@ -113,9 +111,6 @@ spec:
               readOnlyRootFilesystem: true
               capabilities: { drop: ["ALL"] }
     defaultPodOptions:
-      resourceClaims:
-        - name: gpu
-          resourceClaimTemplateName: *app
       annotations:
         k8s.v1.cni.cncf.io/networks: |-
           [{

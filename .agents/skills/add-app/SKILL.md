@@ -146,6 +146,9 @@ Do not add the old `postgres-init` init container or `${APP}-initdb-secret`.
   (`&dashboardProbes`, `&codeserverProbes`) when one file has multiple controllers.
 - Pod security context: `runAsNonRoot: true`, `runAsUser: 1000`, `runAsGroup: 1000`;
   add `fsGroup: 1000` and `fsGroupChangePolicy: OnRootMismatch` when a PVC is mounted.
+- Never set a `TZ` env var: `k8tz` injects the cluster timezone at admission (see
+  [ADR-0002](../../../docs/adr/0002-flux-repository-conventions.md)). Apps that set `TZ`
+  explicitly must also set `k8tz.io/inject: "false"` to avoid double injection.
 - Container security context: `allowPrivilegeEscalation: false`,
   `readOnlyRootFilesystem: true`, `capabilities: { drop: [ALL] }`. Every container needs its
   own block, sidecars and init containers included; anchor it (`&securityContext`) when they
