@@ -33,6 +33,7 @@
 
 `Descending order, newest on top`
 
+- ✅ Replace Jellyfin with Tofa **2026-12-05** (see issue [#5270](https://github.com/tscibilia/home-ops/issues/5270))
 - ✅ memini pi plugin on omp 19.2+ (pi-memini 0.7.42 drops the upstream `pi-tui` import; omp 19.4.2 verified) **2026-12-04**
 - ✅ add-app drift gate in `just docs test` **2026-11-30** (see issue [#5088](https://redirect.github.com/tscibilia/home-ops/issues/5088))
 - ✅ added openwakeword to ha **2026-10-26** (see PR [#4591](https://github.com/tscibilia/home-ops/pull/4591))
