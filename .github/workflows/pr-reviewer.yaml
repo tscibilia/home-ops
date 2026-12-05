@@ -103,7 +103,7 @@ jobs:
           echo "Preflight OK."
 
       - name: AI PR Review
-        uses: misospace/pr-reviewer-action@3d354d4ccf6ccdeaf1ad7a9547775426f25a0216 # v3.10.0
+        uses: misospace/pr-reviewer-action@c6d9bf6a6e2a3946c57cb726fdf0ed4d2889df6e # v3.11.1
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           # Exact host match, no subdomain or www fallback. Redirects are
