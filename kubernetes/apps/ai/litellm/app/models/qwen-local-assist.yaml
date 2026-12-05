@@ -35,7 +35,7 @@ spec:
   info:
     mode: chat
     maxTokens: 32768
-    maxInputTokens: 1015808 # 1048576 context minus 32768 output
+    maxInputTokens: 491520 # 524288 context minus 32768 output
     maxOutputTokens: 32768
     supportsFunctionCalling: true
     supportsVision: true
