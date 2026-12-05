@@ -108,11 +108,7 @@ spec:
       # raw PVC (the repo's -cache pattern), keeping them off the small
       # backed-up /data claim. Ceph allows expansion if it fills.
       cache:
-        type: persistentVolumeClaim
-        suffix: cache
-        accessMode: ReadWriteOnce
-        size: 50Gi
-        storageClass: ceph-ssd
+        existingClaim: "{{ .Release.Name }}-cache"
         advancedMounts:
           *app :
             app:

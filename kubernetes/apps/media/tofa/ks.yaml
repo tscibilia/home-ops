@@ -50,10 +50,13 @@ metadata:
 spec:
   components:
     - ../../../../components/cnpg
+    - ../../../../components/kopiur/backup
   dependsOn:
     - name: secret-stores
       namespace: external-secrets
     - name: tofa-database
+    - name: kopiur
+      namespace: kopiur-system
   interval: 1h
   path: ./kubernetes/apps/media/tofa/app
   postBuild:
@@ -61,6 +64,7 @@ spec:
       APP: *app
       GATUS_PATH: /api/v1/health
       GATUS_SUBDOMAIN: *app
+      KOPIUR_CAPACITY: 5Gi
       CNPG_NAME: &postgresAppName pg-main
       CNPG_NAMESPACE: cnpg-system
     substituteFrom:

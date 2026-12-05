@@ -135,7 +135,7 @@ Full list by namespace. The source of truth is `kubernetes/apps/`; the list belo
 - seanime _(anime library; webtoons plugin pinned via ConfigMap)_ [kopiur, zeroscaler]
 - seerr _(Plex request UI)_ [kopiur]
 - sonarr [kopiur, auth, zeroscaler]
-- tofa _(media server)_ [cnpg]
+- tofa _(media server)_ [kopiur, cnpg]
 - tracearr _(Plex/Jellyfin tracker)_ [cnpg]
 
 ## network
