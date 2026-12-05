@@ -14,6 +14,11 @@ spec:
   interval: 1h
   values:
     kind: Deployment
+    resources:
+      requests:
+        memory: 128Mi
+      limits:
+        memory: 128Mi
     deschedulerPolicyAPIVersion: descheduler/v1alpha2
     deschedulerPolicy:
       # Cap evictions per run: an unbounded pass can shed a whole node's pods at once
