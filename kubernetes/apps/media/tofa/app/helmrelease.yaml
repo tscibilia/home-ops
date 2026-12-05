@@ -57,24 +57,21 @@ spec:
                   failureThreshold: 30
                   periodSeconds: 10
             resources:
+              claims:
+                - name: gpu
               requests:
                 cpu: 20m
                 memory: 256Mi
               limits:
                 memory: 1Gi
-                nvidia.com/gpu: "1"
             securityContext:
               allowPrivilegeEscalation: false
               capabilities: { drop: ["ALL"] }
               readOnlyRootFilesystem: true
     defaultPodOptions:
-      runtimeClassName: nvidia
-      nodeSelector:
-        feature.node.kubernetes.io/pci-10de.present: "true"
-      tolerations:
-        - key: nvidia.com/gpu
-          operator: Exists
-          effect: NoSchedule
+      resourceClaims:
+        - name: gpu
+          resourceClaimTemplateName: *app
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000
