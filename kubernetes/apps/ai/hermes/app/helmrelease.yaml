@@ -203,7 +203,7 @@ spec:
                 memory: 1Gi
               limits:
                 cpu: 2
-                memory: 4Gi
+                memory: 2Gi
             # The image entrypoint starts as root for s6/permission setup, then
             # drops gateway execution to the non-root hermes user.
             securityContext:
@@ -304,7 +304,7 @@ spec:
             resources:
               requests:
                 cpu: 10m
-                memory: 64Mi
+                memory: 128Mi
               limits:
                 memory: 1Gi
             securityContext:

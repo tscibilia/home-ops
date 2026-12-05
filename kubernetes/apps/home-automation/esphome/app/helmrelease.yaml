@@ -53,9 +53,9 @@ spec:
             resources:
               requests:
                 cpu: 5m
-                memory: 512Mi
+                memory: 256Mi
               limits:
-                memory: 2Gi
+                memory: 512Mi
         pod:
           annotations:
             k8s.v1.cni.cncf.io/networks: |-
