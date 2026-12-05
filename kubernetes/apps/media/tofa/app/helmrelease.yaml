@@ -27,7 +27,6 @@ spec:
                 valueFrom:
                   fieldRef:
                     fieldPath: status.hostIP
-              DATABASE_URL: "postgresql://${APP}:{{ .${APP}_postgres_password }}@${CNPG_NAME:=pg-main}-rw.${CNPG_NAMESPACE:=cnpg-system}.svc.cluster.local:5432/${APP}?sslmode=disable"
               TOFA_CUSTOM_ACCESS_URLS: "https://{{ .Release.Name }}.${SECRET_DOMAIN}"
             envFrom:
               - secretRef:
