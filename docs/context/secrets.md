@@ -6,6 +6,7 @@
 - **aKeyless path:** `/{namespace}/{app}` — most secrets are stored as a single static secret with multiple key/value pairs. Wrong path = silent empty secret, no error logged.
 - **cluster-secrets scope:** `cluster-secrets` variables are cluster-wide postBuild substitutions. App-specific credentials belong in a dedicated ExternalSecret, not in cluster-secrets.
 - **OIDC credentials flow the other way:** pocket-id _generates_ client credentials, so they are pushed **to** aKeyless with a `PushSecret`. Do not write an ExternalSecret that reads them — you would be reading a key nothing has written yet.
+- **Seeded CNPG passwords live in `database/`, not `app/`:** the `<app>-database` Kustomization health-checks the password ExternalSecret and the app Kustomization `dependsOn` it, so a `${APP}-pgpass` generator + `PushSecret` pair in `app/` deadlocks the first deploy. `/database/cnpg-users` is a `STATIC_SECRET` holding one shared JSON value, and `akeyless update-secret-val --custom-field` writes metadata the provider never reads — there is no safe CLI one-liner.
 
 ## Handling Rules
 
@@ -153,24 +154,26 @@ spec:
 
 ### Seeded CNPG passwords
 
-To avoid creating a CNPG role password by hand, pair the generator with a `PushSecret` that writes it to aKeyless. Two objects in the app's `app/` directory, both named `${APP}-pgpass` (see `media/airwave`): the generating ExternalSecret above, and a `PushSecret` with `updatePolicy: IfNotExists` targeting `/database/cnpg-users`, property `${APP}_postgres_password`.
+To avoid creating a CNPG role password by hand, pair the generator with a `PushSecret` that writes it to aKeyless. Both objects, named `${APP}-pgpass`, live in the app's **`database/`** directory beside the password ExternalSecret they seed (see `media/tofa/database/`): the generating ExternalSecret above, and a `PushSecret` with `updatePolicy: IfNotExists` targeting `/database/cnpg-users`, property `${APP}_postgres_password`. They must not live in `app/`: the `<app>-database` Kustomization health-checks the password secret and the app Kustomization `dependsOn` it, so the first deploy would deadlock (role → secret → push → app → database).
 
 `IfNotExists` is what makes this safe to leave running: after the first write aKeyless is authoritative, and a regenerated local password can never overwrite the stored one. Everything else — `components/cnpg` and the app's own ExternalSecret — keeps reading `/database/cnpg-users` as usual, so on a first deploy those reads fail until the push lands, then recover.
 
+The item is a `STATIC_SECRET` whose value is one shared JSON object; `dataFrom.extract` reads that JSON. `akeyless update-secret-val --custom-field` writes item metadata the provider never reads (and demands `--password` on password-type items), and there is no per-property CLI update — manual seeding means rewriting the whole value, exposing every app's password. Use the seeded pair; a human who must do it by hand adds the key in the aKeyless UI.
+
 ## aKeyless Path Conventions
 
-| Path pattern                     | Contents                                                                                                                                                                               |
-| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/kubernetes/cluster-secrets`    | Cluster-wide vars (domain, timezone)                                                                                                                                                   |
-| `/{namespace}/{app-name}`        | App-specific secrets (e.g. `/ai/memini`, `/default/open-webui`)                                                                                                                        |
-| `/database/cnpg-users`           | CNPG user passwords (all apps share one secret, fields per-app). May be seeded by a generator + `PushSecret` — see "Seeded CNPG passwords" above.                                      |
-| `/security/pocket-id-clients`    | OIDC client credentials, `{APP}_OIDC_CLIENT_ID` / `{APP}_OIDC_CLIENT_SECRET` per app. **Written by `PushSecret`, not read by hand** — see "OIDC credentials" above.                    |
-| `/cloud-providers/b2-creds`      | Backblaze B2 (Kopiur bucket)                                                                                                                                                           |
-| `/cloud-providers/ai-apis`       | Third-party AI API keys (e.g. `FIRECRAWL_API_KEY`, used by hermes web_extract)                                                                                                         |
-| `/kubernetes/github`             | GHCR pull credentials: `GHCR_USER`, `GHCR_TOKEN` — used by `ceapp-ghcr-pull` ExternalSecret (type: `kubernetes.io/dockerconfigjson`)                                                   |
-| `/network/tailscale/operator`    | Tailscale operator credentials                                                                                                                                                         |
-| `/network/tailscale/authkey`     | Tailscale node auth key, `TS_NODE_AUTHKEY` — read by the `ts-ai3090-node-authkey` ExternalSecret. Kept apart from the node's state secret on purpose; see `networking.md`.             |
-| `/observability/gatus`           | Alertmanager: healthchecks.io URL, Pushover tokens                                                                                                                                     |
-| `/observability/remote`          | Prometheus remote_write basic auth: `password_sha1_b64` (SHA1 base64 for Envoy SecurityPolicy — compute: `echo -n "PASS" \| openssl dgst -sha1 -binary \| base64`), `REMOTE_WRITE_URL` |
-| `docker/vps-prometheus/username` | Prometheus basic_auth username — canonical source; used by VPS docker prometheus-agent AND K8s `prometheus-web-config` ExternalSecret                                                  |
-| `docker/vps-prometheus/password` | Prometheus basic_auth password — canonical source; used by VPS docker prometheus-agent                                                                                                 |
+| Path pattern                     | Contents                                                                                                                                                                                                     |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `/kubernetes/cluster-secrets`    | Cluster-wide vars (domain, timezone)                                                                                                                                                                         |
+| `/{namespace}/{app-name}`        | App-specific secrets (e.g. `/ai/memini`, `/default/open-webui`)                                                                                                                                              |
+| `/database/cnpg-users`           | CNPG user passwords (one `STATIC_SECRET` whose JSON value holds `{app}_postgres_password` per app). Seeded by a generator + `PushSecret` pair in each app's `database/` — see "Seeded CNPG passwords" above. |
+| `/security/pocket-id-clients`    | OIDC client credentials, `{APP}_OIDC_CLIENT_ID` / `{APP}_OIDC_CLIENT_SECRET` per app. **Written by `PushSecret`, not read by hand** — see "OIDC credentials" above.                                          |
+| `/cloud-providers/b2-creds`      | Backblaze B2 (Kopiur bucket)                                                                                                                                                                                 |
+| `/cloud-providers/ai-apis`       | Third-party AI API keys (e.g. `FIRECRAWL_API_KEY`, used by hermes web_extract)                                                                                                                               |
+| `/kubernetes/github`             | GHCR pull credentials: `GHCR_USER`, `GHCR_TOKEN` — used by `ceapp-ghcr-pull` ExternalSecret (type: `kubernetes.io/dockerconfigjson`)                                                                         |
+| `/network/tailscale/operator`    | Tailscale operator credentials                                                                                                                                                                               |
+| `/network/tailscale/authkey`     | Tailscale node auth key, `TS_NODE_AUTHKEY` — read by the `ts-ai3090-node-authkey` ExternalSecret. Kept apart from the node's state secret on purpose; see `networking.md`.                                   |
+| `/observability/gatus`           | Alertmanager: healthchecks.io URL, Pushover tokens                                                                                                                                                           |
+| `/observability/remote`          | Prometheus remote_write basic auth: `password_sha1_b64` (SHA1 base64 for Envoy SecurityPolicy — compute: `echo -n "PASS" \| openssl dgst -sha1 -binary \| base64`), `REMOTE_WRITE_URL`                       |
+| `docker/vps-prometheus/username` | Prometheus basic_auth username — canonical source; used by VPS docker prometheus-agent AND K8s `prometheus-web-config` ExternalSecret                                                                        |
+| `docker/vps-prometheus/password` | Prometheus basic_auth password — canonical source; used by VPS docker prometheus-agent                                                                                                                       |

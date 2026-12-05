@@ -84,16 +84,16 @@ done | sort | uniq -c | sort -rn | head -1
 
 ## Step 3 — Write the app
 
-| File                          | When                                                            |
-| ----------------------------- | --------------------------------------------------------------- |
-| `ks.yaml`                     | always                                                          |
-| `app/kustomization.yaml`      | always                                                          |
-| `app/helmrelease.yaml`        | always                                                          |
-| `app/externalsecret.yaml`     | the app reads secrets                                           |
-| `app/pocketidoidcclient.yaml` | auth is native OIDC                                             |
-| `app/pushsecret.yaml`         | native OIDC and/or seeded CNPG password                         |
-| `app/resources/`              | config file, script files, or ESO-templated config              |
-| `database/`                   | CNPG app: `Database`, `DatabaseRole`, password `ExternalSecret` |
+| File                          | When                                                               |
+| ----------------------------- | ------------------------------------------------------------------ |
+| `ks.yaml`                     | always                                                             |
+| `app/kustomization.yaml`      | always                                                             |
+| `app/helmrelease.yaml`        | always                                                             |
+| `app/externalsecret.yaml`     | the app reads secrets                                              |
+| `app/pocketidoidcclient.yaml` | auth is native OIDC                                                |
+| `app/pushsecret.yaml`         | native OIDC (the seeded CNPG password pair belongs in `database/`) |
+| `app/resources/`              | config file, script files, or ESO-templated config                 |
+| `database/`                   | CNPG app: `Database`, `DatabaseRole`, password `ExternalSecret`    |
 
 **`ks.yaml` carries:** `components` for the selected app components; `dependsOn` on
 `secret-stores` whenever the app reads secrets (except bootstrap apps: `cert-manager`,
@@ -114,12 +114,13 @@ exposed; `values.persistence` for PVC, config, or emptyDir mounts.
 
 A database-backed app gets a `database/` directory beside `app/`:
 
-| File                            | Contents                                                         |
-| ------------------------------- | ---------------------------------------------------------------- |
-| `database/kustomization.yaml`   | the resources below                                              |
-| `database/database.yaml`        | `Database` (cluster `pg-main`, name, owner, locale, extensions)  |
-| `database/databaseroles.yaml`   | `DatabaseRole` (login, passwordSecret, `inRoles`); one per login |
-| `database/externalsecrets.yaml` | the role password secrets from aKeyless                          |
+| File                            | Contents                                                                    |
+| ------------------------------- | --------------------------------------------------------------------------- |
+| `database/kustomization.yaml`   | the resources below                                                         |
+| `database/database.yaml`        | `Database` (cluster `pg-main`, name, owner, locale, extensions)             |
+| `database/databaseroles.yaml`   | `DatabaseRole` (login, passwordSecret, `inRoles`); one per login            |
+| `database/externalsecrets.yaml` | the role password secrets from aKeyless, plus the `${APP}-pgpass` generator |
+| `database/pushsecret.yaml`      | the `${APP}-pgpass` `PushSecret` that seeds aKeyless                        |
 
 `<app>-database` applies them before the app starts. The `Database` creates the database,
 extensions, and owner; the app's own schema migrations still run in the app. The `cnpg`
@@ -217,8 +218,10 @@ route hostname — because Flux renders the release name, not the YAML anchor.
   `components.md` → `auth` — and register the app in tinyauth's ACLs
   (`security.md` → SSO); `ACLS_POLICY: deny` locks out an unregistered app.
 - CNPG password: never create it by hand. The `${APP}-pgpass` ExternalSecret plus
-  `PushSecret` pair seeds it; the `<app>-database` role `passwordSecret` and the `cnpg`
-  component's `${APP}-pguser-secret` read the same aKeyless field. See `secrets.md` → Seeded CNPG passwords.
+  `PushSecret` pair seeds it and lives in `database/`, not `app/` — the database
+  Kustomization health-checks the password secret, so the pair in `app/` deadlocks the
+  first deploy. The `<app>-database` role `passwordSecret` and the `cnpg` component's
+  `${APP}-pguser-secret` read the same aKeyless field. See `secrets.md` → Seeded CNPG passwords.
 - No Renovate annotations; Renovate discovers images from the repo.
 - No `namespace.yaml`; namespaces already exist.
 
@@ -271,5 +274,5 @@ step, it is not a note.
   `wait: true` only for a real dependent gate with no health checks.
 - **Adding a CiliumNetworkPolicy by default** — only when the app needs one.
 - **Skipping the sorting conventions** — `docs/agents/sorting-instructions.md`.
-- **Creating the CNPG password by hand** — the `-pgpass` pair seeds it.
+- **Creating the CNPG password by hand** — the `-pgpass` pair seeds it; put the pair in `database/`, not `app/`.
 - **Adding `namespace.yaml`** — namespaces already exist.
