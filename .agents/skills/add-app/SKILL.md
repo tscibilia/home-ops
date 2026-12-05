@@ -128,7 +128,8 @@ component still supplies `${APP}-pguser-secret` and `${APP}-pg-backups`; set
 `postBuild.substitute.CNPG_NAME: pg-main` and `CNPG_NAMESPACE: cnpg-system`.
 
 The `<app>-database` Kustomization must set `targetNamespace: cnpg-system` (or `ai` for
-pg-litellm) and `path: ./kubernetes/apps/{namespace}/{app}/database`; the app
+pg-litellm), `path: ./kubernetes/apps/{namespace}/{app}/database`, and
+`postBuild.substitute.APP` (the `${APP}-pgpass` pair in that directory uses it); the app
 Kustomization keeps the app namespace. The `Database`, `DatabaseRole`, and password
 `ExternalSecret` must live in the cluster namespace.
 

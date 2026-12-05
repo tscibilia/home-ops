@@ -36,7 +36,7 @@ spec:
                   property: ${APP}_postgres_password
 ```
 
-⚠️ **The pair must live in `database/`, not `app/`.** The `<app>-database` Kustomization health-checks the password ExternalSecret, and the app Kustomization `dependsOn` `<app>-database`. Put the generator + push in `app/` and the first deploy deadlocks: `DatabaseRole` waits for the password secret, the secret waits for the push, the push waits for the app Kustomization, and the app Kustomization waits for the database. In `database/` the pair reconciles in the same Kustomization as its consumer.
+⚠️ **The pair must live in `database/`, not `app/`.** The `<app>-database` Kustomization health-checks the password ExternalSecret, and the app Kustomization `dependsOn` `<app>-database`. Put the generator + push in `app/` and the first deploy deadlocks: `DatabaseRole` waits for the password secret, the secret waits for the push, the push waits for the app Kustomization, and the app Kustomization waits for the database. In `database/` the pair reconciles in the same Kustomization as its consumer — and that Kustomization must set `postBuild.substitute.APP`, or `${APP}` renders literally and the PushSecret fails name validation.
 
 `updatePolicy: IfNotExists` is load-bearing, and it is checked **per property**, not per key — so it writes `${APP}_postgres_password` even though `/database/cnpg-users` already exists, and after that first write aKeyless is authoritative. A regenerated local password can never overwrite the stored one. The push also merges: only its own property is touched.
 

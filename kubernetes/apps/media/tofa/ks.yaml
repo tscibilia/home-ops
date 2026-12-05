@@ -12,6 +12,9 @@ spec:
       namespace: cnpg-system
   interval: 1h
   path: ./kubernetes/apps/media/tofa/database
+  postBuild:
+    substitute:
+      APP: tofa
   prune: true
   retryInterval: 2m
   sourceRef:
