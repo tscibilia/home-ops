@@ -76,6 +76,12 @@ spec:
             memory: 32Mi
           limits:
             memory: 64Mi
+        mgr:
+          requests:
+            cpu: 500m
+            memory: 512Mi
+          limits:
+            memory: 2Gi
         osd:
           limits:
             memory: 8Gi
