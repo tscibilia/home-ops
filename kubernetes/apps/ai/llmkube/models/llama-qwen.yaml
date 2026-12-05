@@ -8,6 +8,7 @@ spec:
   # Qwen4-35B-A3B: 35B total / 3B active, 20B n-gram engram, 1M native context.
   # 32 GB on disk; the engram half stays in the mmap and is read from NVMe.
   source: hf://unsloth/Qwen4-35B-A3B-GGUF
+  # https://github.com/noonghunna/club-3090/blob/master/models/qwen4-35b-a3b/llama-cpp/compose/dual/unsloth-ud-q4km/base.yml#L1-L164
   files:
     - UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf
     - UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf
@@ -61,7 +62,7 @@ spec:
   env:
     - name: NVIDIA_DRIVER_CAPABILITIES
       value: compute,utility
-  contextSize: 1048576
+  contextSize: 524288
   batchSize: 2048
   uBatchSize: 512
   flashAttention: true
@@ -69,8 +70,8 @@ spec:
   cacheTypeV: q4_0
   jinja: true
   parallelSlots: 1
-  # Qwen4 thinking caps: 262144 reasoning, 131072 for the final answer.
-  reasoningBudget: 262144
+  # Qwen4 thinking caps: 131072 reasoning, 49152 answer within the 512K context.
+  reasoningBudget: 131072
   reasoningBudgetMessage: "Stop reasoning and produce the implementation, tool call, or final answer."
   # Experts in host RAM; the cache keeps the hot ones on the 3090 (2x decode).
   moeCPUOffload: true
@@ -98,9 +99,9 @@ spec:
     - mmap
     - --lazy-mode
     - on
-    # 4 GiB cache leaves room for the 1M q4 KV; tune with scripts/moe-cache-tune.py.
+    # 13 GiB cache leaves room for the 512K q4 KV; tune with scripts/moe-cache-tune.py.
     - --moe-cache-mib
-    - "4096"
+    - "13312"
     - --cache-prompt
     # Host RAM for saved prompt states; the 32 GB mmap is reclaimable page cache.
     - --cache-ram
@@ -108,7 +109,8 @@ spec:
     - --kv-unified
     - --reasoning-effort
     - high
-    # Qwen4 model card, thinking row (non-thinking is sent per-request by the caller)
+    # Qwen4 model card thinking row, plus Unsloth's anti-loop min_p/presence.
+    # Non-thinking is sent per-request by the caller.
     - --temp
     - "1.0"
     - --top-k
@@ -116,9 +118,9 @@ spec:
     - --top-p
     - "0.95"
     - --min-p
-    - "0.0"
+    - "0.01"
     - --presence-penalty
-    - "0.0"
+    - "1.5"
     - --repeat-penalty
     - "1.0"
   probeOverrides:

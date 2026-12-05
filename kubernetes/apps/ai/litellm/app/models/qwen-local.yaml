@@ -26,14 +26,14 @@ spec:
         temperature: 1.0
         top_p: 0.95
         top_k: 20
-        min_p: 0.0
-        presence_penalty: 0.0
+        min_p: 0.01
+        presence_penalty: 1.5
         repetition_penalty: 1.0
   info:
     mode: chat
-    maxTokens: 393216
-    maxInputTokens: 655360 # 1048576 context minus 262144 reasoning and 131072 answer
-    maxOutputTokens: 393216
+    maxTokens: 180224
+    maxInputTokens: 344064 # 524288 context minus 131072 reasoning and 49152 answer
+    maxOutputTokens: 180224
     supportsFunctionCalling: true
     supportsVision: true
     extra:

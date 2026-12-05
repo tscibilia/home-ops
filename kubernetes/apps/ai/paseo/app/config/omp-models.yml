@@ -19,8 +19,8 @@ providers:
         api: openai-completions
         reasoning: true
         input: [text, image]
-        contextWindow: 1048576
-        maxTokens: 393216
+        contextWindow: 524288
+        maxTokens: 180224
         tokenizer: qwen3
         cost:
           input: 0.012
@@ -32,7 +32,7 @@ providers:
         api: openai-completions
         reasoning: false
         input: [text, image]
-        contextWindow: 1048576
+        contextWindow: 524288
         maxTokens: 131072
         tokenizer: qwen3
         cost:
