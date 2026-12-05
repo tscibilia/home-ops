@@ -104,38 +104,24 @@ spec:
         existingClaim: *app
         globalMounts:
           - path: /data
-      # Regenerable previews, transcode cache, and artwork; kept off the small
-      # backed-up /data volume (same split as the reference deployment).
-      artifacts:
+      # Regenerable previews, transcode cache, and downloaded artwork share one
+      # raw PVC (the repo's -cache pattern), keeping them off the small
+      # backed-up /data claim. Ceph allows expansion if it fills.
+      cache:
         type: persistentVolumeClaim
-        suffix: artifacts
+        suffix: cache
         accessMode: ReadWriteOnce
-        size: 25Gi
+        size: 50Gi
         storageClass: ceph-ssd
         advancedMounts:
           *app :
             app:
               - path: /data/data
-      cache:
-        type: persistentVolumeClaim
-        suffix: cache
-        accessMode: ReadWriteOnce
-        size: 10Gi
-        storageClass: ceph-ssd
-        advancedMounts:
-          *app :
-            app:
+                subPath: data
               - path: /data/cache
-      metadata:
-        type: persistentVolumeClaim
-        suffix: metadata
-        accessMode: ReadWriteOnce
-        size: 10Gi
-        storageClass: ceph-ssd
-        advancedMounts:
-          *app :
-            app:
+                subPath: cache
               - path: /data/metadata
+                subPath: metadata
       media:
         type: nfs
         server: truenas.internal
