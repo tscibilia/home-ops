@@ -99,9 +99,9 @@ spec:
     - mmap
     - --lazy-mode
     - on
-    # 13 GiB cache leaves room for the 512K q4 KV; tune with scripts/moe-cache-tune.py.
+    # 10 GiB cache: 13 GiB OOMs at load, the vision projector no longer fits.
     - --moe-cache-mib
-    - "13312"
+    - "10240"
     - --cache-prompt
     # Host RAM for saved prompt states; the 32 GB mmap is reclaimable page cache.
     - --cache-ram
