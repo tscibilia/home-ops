@@ -103,12 +103,12 @@ jobs:
           echo "Preflight OK."
 
       - name: AI PR Review
-        uses: misospace/pr-reviewer-action@3d354d4ccf6ccdeaf1ad7a9547775426f25a0216 # v3.10.0
+        uses: misospace/pr-reviewer-action@c6d9bf6a6e2a3946c57cb726fdf0ed4d2889df6e # v3.11.1
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
-          # Exact host match, no subdomain or www fallback. Redirects are
-          # re-validated per hop, so a bare domain that 301s to www needs both.
-          allowed-source-hosts: github.com,api.github.com,raw.githubusercontent.com,gitlab.com,codeberg.org,registry.terraform.io,artifacthub.io,actualbudget.org,cloudnative-pg.io,postgresql.org,www.postgresql.org,fluxcd.io,docs.cilium.io,rook.io,external-secrets.io,gateway.envoyproxy.io,kubernetes.io,kubernetes-sigs.github.io,talos.dev,www.talos.dev,bjw-s.dev,grafana.com,docs.fluentbit.io,git.erwanleboucher.dev,hub.docker.com
+          # Exact host match, no subdomain/www fallback; redirects re-validated per hop.
+          # Registry hosts required: image/chart provenance settles only from a catalog.
+          allowed-source-hosts: github.com,api.github.com,raw.githubusercontent.com,gitlab.com,codeberg.org,registry.terraform.io,artifacthub.io,actualbudget.org,cloudnative-pg.io,postgresql.org,www.postgresql.org,fluxcd.io,docs.cilium.io,rook.io,external-secrets.io,gateway.envoyproxy.io,kubernetes.io,kubernetes-sigs.github.io,talos.dev,www.talos.dev,bjw-s.dev,grafana.com,docs.fluentbit.io,git.erwanleboucher.dev,hub.docker.com,ghcr.io,quay.io,docker.io,registry.npmjs.org
           ai-base-url: http://litellm.ai.svc.cluster.local:4000/v1
           ai-api-format: openai
           # flint-v1.1 via litellm/OpenRouter; inkling-2-small is the fallback.
