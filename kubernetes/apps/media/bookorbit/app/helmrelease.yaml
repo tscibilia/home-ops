@@ -164,6 +164,15 @@ spec:
             read-aloud-worker:
               - path: /data/read-aloud
                 subPath: read-aloud
+      downloads:
+        type: nfs
+        server: truenas.internal
+        path: /mnt/nas/data/media
+        advancedMounts:
+          *app :
+            app:
+              - path: /media/downloads
+                subPath: downloads
       library:
         type: nfs
         server: truenas.internal
