@@ -10,7 +10,10 @@ spec:
   secretName: litellm-key-natively
   secretKey: api-key
   models:
-    - all-proxy-models
+    - deepseek-v4.1-flash
+    - inkling-2-small
+    - qwen-local
+    - qwen-local-fast
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/external-secrets.io/pushsecret_v1alpha1.json
 apiVersion: external-secrets.io/v1alpha1
