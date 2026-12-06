@@ -8,7 +8,7 @@ spec:
   chart:
     kind: OCIRepository
     spec:
-      url: oci://ocharted.t0m.co/kubernetes-sigs.github.io/metrics-server/metrics-server
+      url: oci://ghcr.io/home-operations/charts-mirror/metrics-server
       ref:
         tag: 3.14.0
   interval: 1h

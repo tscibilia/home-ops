@@ -14,11 +14,6 @@ if mise exec -- flate test all; then
 else
   status=$?
   echo "    FAIL (exit ${status})"
-  if [[ ${status} -ne 0 ]]; then
-    echo "    If this said 'basic credential not found', run: just kube registry-auth"
-    echo "    Private ocharted charts need workstation OCI auth. Do not edit the"
-    echo "    OCIRepositories to work around it."
-  fi
   rc=1
 fi
 

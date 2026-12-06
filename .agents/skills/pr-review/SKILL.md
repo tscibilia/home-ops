@@ -63,7 +63,7 @@ Read `CONTEXT.md` first — it is the map (glossary, `docs/context/` routing tab
 ADR index). Do not grep READMEs.
 
 - Layout: `kubernetes/apps/{namespace}/{app}/` with `ks.yaml` + `app/`
-- Charts: mostly `bjw-s/app-template`; private charts via `oci://ocharted.${SECRET_DOMAIN}`
+- Charts: mostly `bjw-s/app-template`; others via `oci://ghcr.io/home-operations/charts-mirror/<chart>`
 - Secrets: External Secrets Operator against aKeyless. **Not SOPS.**
 - Routes: Gateway API `HTTPRoute`, parentRef `envoy-internal` (LAN) or
   `envoy-external` (internet-reachable — external exposure must be deliberate)

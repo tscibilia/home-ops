@@ -6,11 +6,12 @@ metadata:
   name: &app k8tz
 spec:
   chart:
-    kind: OCIRepository
     spec:
-      url: oci://ocharted.t0m.co/k8tz.github.io/k8tz/k8tz
-      ref:
-        tag: 0.22.0
+      chart: k8tz
+      version: 0.22.0
+      sourceRef:
+        kind: HelmRepository
+        name: k8tz
   interval: 1h
   values:
     namespace: null
