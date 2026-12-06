@@ -1,3 +1,4 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/Kometa-Team/Kometa/nightly/json-schema/metadata-schema.json
 metadata:
   393189: # TVDB id for Andor. Set by RandalPink87 on MediUX. https://mediux.pro/sets/32251
     url_poster: https://api.mediux.pro/assets/44a90b04-091f-4c40-a5e3-3c1e8624f9c7

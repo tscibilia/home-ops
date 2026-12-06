@@ -17,8 +17,6 @@
 - [ ] ⚠️ **Donetick:** SSE realtime disconnects through Cloudflare tunnel - **consider trying again with pangolin**
 - [ ] ⚠️ **RustFS:** authentik-Admin -> rustfsAdmin, Plex Users need a RustFS group policy for access - **AI assist**
 - [ ] ⚠️ **opencode:** v1 ignores `disable-model-invocation`, (see issue [#621](https://redirect.github.com/mattpocock/skills/issues/621)) - **wrapped as commands; drop them once v2 reads `metadata.opencode/autoinvoke`**
-- [ ] ⚠️ **LiteLLM** getting 404 on omp without `NotFoundErrorRetries` (see upstream [#36896](https://redirect.github.com/BerriAI/litellm/issues/36896))
-- [ ] ⚠️ **llama-qwen:** GPU wedges on ai3090 (CUDA crash → stuck pod → GPU "requires reset"; only fix is node reboot) - **explore graceful shutdown/terminationGracePeriod + fix VRAM headroom**
 - [ ] ⚠️ **bookorbit:** no audiobook creation for read-aloud sync, must use kokoro in realtime or explore [epub2tts-kokoro](https://github.com/aedocw/epub2tts-kokoro) to generate audiobooks
 - [ ] ⚠️ **bookorbit:** write-to-file issues on smb/nfs share see [bookorbit/bookorbit#1914](https://redirect.github.com/bookorbit/bookorbit/issues/1914)
 - [ ] ⚠️ **flate** track upstream issue [home-operations/flate#1770](https://redirect.github.com/home-operations/flate/issues/1770)

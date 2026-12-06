@@ -1,4 +1,5 @@
 ---
+# yaml-language-server: $schema=https://json.schemastore.org/prometheus.json
 # Loaded by prometheus.yml via `scrape_config_files`. A separate file so
 # doco-cd force-recreates the agent when it changes.
 scrape_configs:

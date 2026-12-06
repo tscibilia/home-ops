@@ -10,6 +10,7 @@ This component adds two things to an app: `${APP}-pguser-secret` (host/user/pass
 
 ```yaml
 # database/externalsecret.yaml — a second document alongside ${APP}-pgpass-auth
+# yaml-language-server: $schema=https:///k8s-schemas.home-operations.com/external-secrets.io/externalsecret_v1.json
 metadata:
     name: &name "${APP}-pgpass"
 spec:
@@ -25,6 +26,7 @@ spec:
 
 ```yaml
 # database/pushsecret.yaml
+# yaml-language-server: $schema=https:///k8s-schemas.home-operations.com/external-secrets.io/pushsecret_v1alpha1.json
 spec:
     updatePolicy: IfNotExists
     selector: { secret: { name: "${APP}-pgpass" } }

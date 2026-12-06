@@ -61,6 +61,7 @@ The repository password lives beside the `ClusterRepository` in `kopiur-system`;
 
 ```yaml
 # ks.yaml
+# yaml-language-server: $schema=https://<site>/{group}/{kind}_{version}.json
 components:
     - ../../../../components/cnpg
 dependsOn:
