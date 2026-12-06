@@ -137,6 +137,16 @@ if [ -d "$WORKTREES_ROOT" ]; then
   done < <(find "$WORKTREES_ROOT" -mindepth 1 -maxdepth 2 -type d -empty 2>/dev/null)
 fi
 
+# mise keeps every version a tracked config selects; this drops only superseded bumps.
+if [ "$DRY_RUN" = 1 ]; then
+  log "would prune superseded mise tool versions and the npx cache"
+else
+  if command -v mise >/dev/null 2>&1 && mise prune >/dev/null 2>&1; then
+    log "pruned superseded mise tool versions"
+  fi
+  rm -rf "$HOME/.npm/_npx"/* 2>/dev/null || true
+fi
+
 log ""
 log "deleted $deleted_total branch(es), kept $kept_total"
 [ "$DRY_RUN" = 1 ] && log "(dry run)"
