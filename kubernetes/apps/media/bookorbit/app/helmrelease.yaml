@@ -31,6 +31,8 @@ spec:
               tag: 3.12.0@sha256:c0f918854cfe3c19f2e7f0480e38ddadb0a577d182c902ecc7f0dffc0e634a92
             env:
               APP_URL: "https://${GATUS_SUBDOMAIN}.${SECRET_DOMAIN}"
+              # Dot-prefixed so the library scanner ignores the dock
+              BOOK_DOCK_PATH: /media/books/.book-dock
               CLIENT_URL: "https://${GATUS_SUBDOMAIN}.${SECRET_DOMAIN}"
               NODE_ENV: production
               NODE_MAX_OLD_SPACE_SIZE: 2048
@@ -80,8 +82,7 @@ spec:
               repository: ghcr.io/bookorbit/bookorbit-read-aloud-worker
               tag: 3.12.0@sha256:6736758f4e776379ed7182bee893c027682c405060d1d06c45dee3b39cf8800a
             env:
-              # Both roots during the library repoint; drop /library once it is removed
-              READ_ALOUD_LIBRARY_ROOTS: /library,/media/books
+              READ_ALOUD_LIBRARY_ROOTS: /media/books
               # Must equal the server's <APP_DATA_PATH>/read-aloud/jobs
               READ_ALOUD_WORK_ROOT: /data/read-aloud/jobs
               # The Docker image has neither CUDA nor a WebGPU driver
@@ -165,7 +166,7 @@ spec:
             read-aloud-worker:
               - path: /data/read-aloud
                 subPath: read-aloud
-      # Whole share so the library can be repointed to /media/books; dock stays on the PVC
+      # One mount for downloads, the Book Dock and the library, so imports hardlink
       media:
         type: nfs
         server: truenas.internal
@@ -176,20 +177,6 @@ spec:
               - path: /media
             read-aloud-worker:
               - path: /media/books
-                subPath: books
-                readOnly: true
-      library:
-        type: nfs
-        server: truenas.internal
-        path: /mnt/nas/data/media
-        advancedMounts:
-          *app :
-            app:
-              - path: /library
-                subPath: books
-            # Same path as the server; it resolves book files by those paths
-            read-aloud-worker:
-              - path: /library
                 subPath: books
                 readOnly: true
       tmp:
