@@ -32,8 +32,9 @@ CONTEXT = ROOT / "docs" / "context"
 
 # Rendered in this order regardless of declaration order, so flags read the same
 # everywhere. oidc is last: it is not a component, it is a CR in the app dir.
-FLAG_ORDER = ["kopiur", "cnpg", "auth", "zeroscaler", "oidc"]
+FLAG_ORDER = ["gpu", "kopiur", "cnpg", "auth", "zeroscaler", "oidc"]
 COMPONENT_FLAGS = {
+    "gpu": r"components/gpu\b",
     "kopiur": r"components/kopiur/backup\b",
     "cnpg": r"components/cnpg\b",
     "auth": r"components/auth\b",

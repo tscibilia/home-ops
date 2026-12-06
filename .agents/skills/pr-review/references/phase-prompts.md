@@ -141,7 +141,7 @@ ADR-0002 governs Flux repository conventions and ks.yaml structure.
 TASKS
 1. Structure: kubernetes/apps/{namespace}/{app}/ with ks.yaml + app/.
 2. ks.yaml: dependsOn, postBuild.substitute, components, targetNamespace — per ADR-0002.
-3. Components in the right place: app components (auth, cnpg, kopiur/backup,
+3. Components in the right place: app components (auth, cnpg, gpu, kopiur/backup,
    zeroscaler) in ks.yaml spec.components; namespace components (alerts, secrets)
    in kubernetes/apps/{ns}/kustomization.yaml. These are never
    interchangeable.

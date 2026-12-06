@@ -21,7 +21,7 @@ Refer to the external [Dictionary of AI Coding](https://github.com/mattpocock/di
 | **ks.yaml**                             | An app's Flux `Kustomization` — its entry point. Declares `dependsOn`, `postBuild.substitute`, `components`, `targetNamespace`. Not the same file as `app/kustomization.yaml`.                                                                                        |
 | **kustomization.yaml**                  | The plain Kustomize file — there are two, and they behave differently. `app/kustomization.yaml` lists an app's resources and never takes components. `kubernetes/apps/{ns}/kustomization.yaml` is the namespace index and is where namespace components are declared. |
 | **component**                           | A reusable Kustomize overlay in `kubernetes/components/`. Never means "a piece of software" in this repo. Two kinds, distinguished by where they are declared — the placement is not interchangeable.                                                                 |
-| **app component**                       | Declared per app in `ks.yaml` `spec.components` and configured through `postBuild.substitute`: `auth`, `cnpg`, `kopiur/backup`, `zeroscaler`.                                                                                                                         |
+| **app component**                       | Declared per app in `ks.yaml` `spec.components` and configured through `postBuild.substitute`: `auth`, `cnpg`, `gpu`, `kopiur/backup`, `zeroscaler`.                                                                                                                  |
 | **namespace component**                 | Declared once per namespace in `kubernetes/apps/{ns}/kustomization.yaml` under `components:`, with no per-app configuration: `alerts`, `secrets`, `kopiur/secret`. Never appears in a `ks.yaml`.                                                                      |
 | **reference app**                       | A real app under `kubernetes/apps/` that an authoring skill points at to copy a shape from. The skill names the app; it does not restate the YAML, so the reference cannot drift from the cluster.                                                                    |
 | **HelmRelease**                         | The Flux resource deploying a chart. Most apps use `bjw-s/app-template`. Distinct from the Kustomization that wraps it — `dependsOn` references the Kustomization's name, never this.                                                                                 |
@@ -54,7 +54,7 @@ Refer to the external [Dictionary of AI Coding](https://github.com/mattpocock/di
 | `security.md`     | Enabling SSO, forward auth, tinyauth ACLs                                                        |
 | `storage.md`      | Adding a PVC, wiring kopiur backup, connecting to CNPG, choosing a storage class                 |
 | `secrets.md`      | Creating an ExternalSecret, adding aKeyless credentials, understanding cluster-secrets vars      |
-| `components.md`   | Adding kopiur/cnpg/auth/zeroscaler to an app — exact `ks.yaml` stanzas                           |
+| `components.md`   | Adding gpu/kopiur/cnpg/auth/zeroscaler to an app — exact `ks.yaml` stanzas                       |
 | `docker-hosts.md` | Working on TrueNAS/Unraid/VPS docker-compose services, doco-cd GitOps                            |
 | `teardown.md`     | Removing or replacing infrastructure — an operator, a CRD-owning chart, a metrics provider       |
 

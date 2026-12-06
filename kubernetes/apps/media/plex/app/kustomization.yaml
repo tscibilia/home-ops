@@ -6,5 +6,4 @@ resources:
   - ./backendtrafficpolicy.yaml
   - ./helmrelease.yaml
   - ./pvc.yaml
-  - ./resourceclaimtemplate.yaml
   - ./grafanaalert.yaml
