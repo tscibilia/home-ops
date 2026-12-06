@@ -80,7 +80,8 @@ spec:
               repository: ghcr.io/bookorbit/bookorbit-read-aloud-worker
               tag: 3.12.0@sha256:6736758f4e776379ed7182bee893c027682c405060d1d06c45dee3b39cf8800a
             env:
-              READ_ALOUD_LIBRARY_ROOTS: /library
+              # Both roots during the library repoint; drop /library once it is removed
+              READ_ALOUD_LIBRARY_ROOTS: /library,/media/books
               # Must equal the server's <APP_DATA_PATH>/read-aloud/jobs
               READ_ALOUD_WORK_ROOT: /data/read-aloud/jobs
               # The Docker image has neither CUDA nor a WebGPU driver
@@ -164,15 +165,19 @@ spec:
             read-aloud-worker:
               - path: /data/read-aloud
                 subPath: read-aloud
-      downloads:
+      # Whole share so the library can be repointed to /media/books; dock stays on the PVC
+      media:
         type: nfs
         server: truenas.internal
         path: /mnt/nas/data/media
         advancedMounts:
           *app :
             app:
-              - path: /media/downloads
-                subPath: downloads
+              - path: /media
+            read-aloud-worker:
+              - path: /media/books
+                subPath: books
+                readOnly: true
       library:
         type: nfs
         server: truenas.internal
