@@ -1,0 +1,38 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/litellm.home-operations.com/litellmvirtualkey_v1alpha1.json
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMVirtualKey
+metadata:
+  name: bookorbit
+spec:
+  proxyRef: litellm
+  # The proxy lives in ai; this key is owned by the media-namespace app
+  proxyNamespace: ai
+  keyAlias: bookorbit
+  secretName: litellm-key-bookorbit
+  secretKey: api-key
+  models:
+    - inkling-2-small
+    - qwen-local
+    - qwen-local-fast
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/external-secrets.io/pushsecret_v1alpha1.json
+apiVersion: external-secrets.io/v1alpha1
+kind: PushSecret
+metadata:
+  name: litellm-key-bookorbit
+spec:
+  refreshInterval: 1h
+  updatePolicy: Replace
+  secretStoreRefs:
+    - kind: ClusterSecretStore
+      name: akeyless-secret-store
+  selector:
+    secret:
+      name: litellm-key-bookorbit
+  data:
+    - match:
+        secretKey: api-key
+        remoteRef:
+          remoteKey: /ai/litellm
+          property: LITELLM_BOOKORBIT_AGENTKEY
