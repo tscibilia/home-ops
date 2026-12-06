@@ -10,6 +10,7 @@ spec:
   alias: PR-Reviewer
   models:
     - flint-v1.1
+    - inkling-2-small
     - qwen-local
   mcpServers:
     - searxng_mcp
@@ -31,6 +32,7 @@ spec:
   secretKey: api-key
   models:
     - flint-v1.1
+    - inkling-2-small
     - qwen-local
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/external-secrets.io/pushsecret_v1alpha1.json

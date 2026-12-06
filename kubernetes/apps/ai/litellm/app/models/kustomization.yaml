@@ -12,6 +12,7 @@ resources:
   - ./deepseek-v4-flash.yaml
   - ./deepseek-v4.1-flash.yaml
   - ./flint-v1.1.yaml
+  - ./inkling-2-small.yaml
   - ./kimi-k3.1.yaml
   - ./qwen-image-3.yaml
   - ./nano-banana-2-lite.yaml
