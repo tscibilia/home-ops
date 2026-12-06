@@ -23,10 +23,10 @@ spec:
               repository: ghcr.io/tofatv/tofa
               tag: 0.14.0@sha256:b85c7a8658168e1041ac548b23616e39563dc47a4d95636b151ffcf6baadbbe2
             env:
+              # Must be the service's Cilium LB IP; status.hostIP:33333 is not listening,
+              # so clients race WAN/relay and get capped at 4 Mbps. Anchor keeps both in sync.
               ADVERTISED_LAN_IP:
-                valueFrom:
-                  fieldRef:
-                    fieldPath: status.hostIP
+                value: &tofa_lan_ip "192.168.42.104"
               TOFA_CUSTOM_ACCESS_URLS: "https://{{ .Release.Name }}.${SECRET_DOMAIN}"
             envFrom:
               - secretRef:
@@ -62,7 +62,7 @@ spec:
                 cpu: 100m
                 memory: 512Mi
               limits:
-                memory: 4Gi
+                memory: 6Gi
             securityContext:
               allowPrivilegeEscalation: false
               capabilities: { drop: ["ALL"] }
@@ -84,7 +84,7 @@ spec:
         controller: *app
         type: LoadBalancer
         annotations:
-          lbipam.cilium.io/ips: 192.168.42.104
+          lbipam.cilium.io/ips: *tofa_lan_ip
         ports:
           http:
             port: *port
