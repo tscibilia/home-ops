@@ -12,6 +12,9 @@ spec:
       namespace: cnpg-system
   interval: 1h
   path: ./kubernetes/apps/observability/kite/database
+  postBuild:
+    substitute:
+      APP: kite
   prune: true
   retryInterval: 2m
   sourceRef:

@@ -36,6 +36,9 @@ spec:
       namespace: cnpg-system
   interval: 1h
   path: ./kubernetes/apps/security/pocket-id/instance/database
+  postBuild:
+    substitute:
+      APP: pocketid
   prune: true
   retryInterval: 2m
   sourceRef:
