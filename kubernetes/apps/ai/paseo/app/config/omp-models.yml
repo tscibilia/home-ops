@@ -30,10 +30,10 @@ providers:
         name: DeepSeek V4 Flash
       deepseek-v4.1-flash:
         name: DeepSeek V4.1 Flash
-      flint-v1.1:
-        name: Flint v1.1
+      inkling-2-small:
+        name: Inkling 2 Small
       jev-1:
-        name: Jev-1.13-Free (system one)
+        name: Jev-1.14 (System One)
       kimi-k3.1:
         name: Kimi K3.1 Pro
       memini-embed:

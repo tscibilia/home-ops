@@ -32,8 +32,8 @@ jobs:
       && (github.event.action != 'labeled' || github.event.label.name == 'ai-review') }}
     runs-on: ${{ github.event.repository.name }}-runner
     # Backstop above the action's own budgets; worst case ≈ tool loop 900s
-    # + 4 × 300s reviews + checkout. Re-check after any timeout change.
-    timeout-minutes: 40
+    # + 4 × 600s reviews + checkout. Re-check after any timeout change.
+    timeout-minutes: 60
     permissions:
       contents: read
       id-token: write # GitHub OIDC token, consumed by the aKeyless jwt auth method
@@ -111,22 +111,23 @@ jobs:
           allowed-source-hosts: github.com,api.github.com,raw.githubusercontent.com,gitlab.com,codeberg.org,registry.terraform.io,artifacthub.io,actualbudget.org,cloudnative-pg.io,postgresql.org,www.postgresql.org,fluxcd.io,docs.cilium.io,rook.io,external-secrets.io,gateway.envoyproxy.io,kubernetes.io,kubernetes-sigs.github.io,talos.dev,www.talos.dev,bjw-s.dev,grafana.com,docs.fluentbit.io,git.erwanleboucher.dev,hub.docker.com
           ai-base-url: http://litellm.ai.svc.cluster.local:4000/v1
           ai-api-format: openai
-          # flint-v1.1 via litellm/OpenRouter; qwen-local is the fallback.
+          # flint-v1.1 via litellm/OpenRouter; inkling-2-small is the fallback.
           ai-model: flint-v1.1
           ai-api-key: ${{ steps.load-secrets.outputs.LITELLM_API_KEY }}
           ai-max-tokens: "32768"
           ai-temperature: "0.1"
           # When on, waits for every other check on the head SHA.
           ci-status-check: "false"
-          # 300s is hung, not slow; attempts are total, so 2 × 300s = 10m.
+          # flint decodes ~33 tok/s with long reasoning traces; 600s is not a
+          # hang. Attempts are total, so 2 × 600s = 20m.
           ai-primary-retries: "2"
           ai-primary-retry-delay-sec: "5"
           ai-connect-timeout-sec: "15"
-          ai-request-timeout-sec: "300"
+          ai-request-timeout-sec: "600"
           ai-stream: "true"
           ai-fallback-base-url: http://litellm.ai.svc.cluster.local:4000/v1
           ai-fallback-api-format: openai
-          ai-fallback-model: qwen-local
+          ai-fallback-model: inkling-2-small
           ai-fallback-api-key: ${{ steps.load-secrets.outputs.LITELLM_API_KEY }}
           ai-fallback-request-timeout-sec: "300"
           ai-fallback-connect-timeout-sec: "15"
