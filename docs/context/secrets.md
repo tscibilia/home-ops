@@ -89,6 +89,7 @@ Available to all apps via `substituteFrom`. Key vars:
 Standard app secret (for app-specific credentials):
 
 ```yaml
+# yaml-language-server: $schema=https://<site>/{group}/{kind}_{version}.json
 apiVersion: external-secrets.io/v1
 kind: ExternalSecret
 metadata:
@@ -113,6 +114,7 @@ Apps with native OIDC do **not** hand-template SSO endpoints. The `PocketIDOIDCC
 
 ```yaml
 # kubernetes/apps/{ns}/{app}/app/pushsecret.yaml
+# yaml-language-server: $schema=https://<site>/{group}/{kind}_{version}.json
 apiVersion: external-secrets.io/v1alpha1
 kind: PushSecret
 metadata:

@@ -1,4 +1,5 @@
 ---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/compose-spec/compose-spec/master/schema/compose-spec.json
 # doco-cd's own stack, deployed by doco-cd itself (issue #4321).
 # Not a default compose_files name (avoids autodiscovering a second project);
 # no container_name or published ports, or zero-downtime scale_out handover breaks.
