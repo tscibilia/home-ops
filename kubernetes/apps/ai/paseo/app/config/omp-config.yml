@@ -46,19 +46,22 @@ disabledProviders:
   - opencode-go
 symbolPreset: unicode
 modelRoles:
-  task: litellm/deepseek-v4-flash
-  smol: litellm/qwen-local
-  advisor: litellm/deepseek-v4.1-flash:high
-  vision: litellm/qwen-local
-  plan: litellm/deepseek-v4.1-flash:high
-  commit: litellm/qwen-local-fast
-  default: litellm/deepseek-v4.1-flash:medium
+  default: litellm/deepseek-v4.1-flash:auto
   judge: litellm/jev-1
+  advisor: litellm/deepseek-v4.1-flash:max
+  commit: litellm/qwen-local-fast
+  tiny: litellm/qwen-local-fast:auto
+  smol: litellm/qwen-local:low
+  task: litellm/flint-v1.1:auto
+  plan: litellm/deepseek-v4.1-flash:high
+  vision: litellm/qwen-local:high
   web: web/searxng
 retry:
   fallbackChains:
+    default:
+      - litellm/qwen-local:high
     litellm/qwen-local:
-      - litellm/deepseek-v4-flash
+      - litellm/deepseek-v4.1-flash:auto
 cycleOrder:
   - smol
   - slow
