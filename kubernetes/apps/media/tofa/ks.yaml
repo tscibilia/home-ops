@@ -52,6 +52,7 @@ metadata:
   name: &app tofa
 spec:
   components:
+    - ../../../../components/gpu
     - ../../../../components/cnpg
     - ../../../../components/kopiur/backup
   dependsOn:

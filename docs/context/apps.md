@@ -4,8 +4,8 @@
 
 - **Namespace = directory name:** Verify the `targetNamespace` in the app's `ks.yaml` before referencing it in manifests.
 - **kustomization.yaml must include the new app:** When adding a new app, its `ks.yaml` path must be added to `kubernetes/apps/{namespace}/kustomization.yaml` or Flux will never reconcile it.
-- **Component flags listed here:** Each app's entry notes which app components it uses (kopiur, cnpg, zeroscaler, auth). Check before assuming.
-- **App components go in ks.yaml:** The four per-app components (`auth`, `cnpg`, `kopiur/backup`, `zeroscaler`) live in `spec.components` of the Flux Kustomization (`ks.yaml`), never in the app's `kustomization.yaml`.
+- **Component flags listed here:** Each app's entry notes which app components it uses (gpu, kopiur, cnpg, zeroscaler, auth). Check before assuming.
+- **App components go in ks.yaml:** The five per-app components (`auth`, `cnpg`, `gpu`, `kopiur/backup`, `zeroscaler`) live in `spec.components` of the Flux Kustomization (`ks.yaml`), never in the app's `kustomization.yaml`.
 - **Namespace components are not listed here:** `alerts` and `secrets` are declared once per namespace in `kubernetes/apps/{ns}/kustomization.yaml` and apply to every app in it. The `[flags]` below track app components only — see `components.md`.
 - **`[auth]` vs `[oidc]`:** `[auth]` = the `components/auth` component (tinyauth forward auth). `[oidc]` = a `PocketIDOIDCClient` CR in the app dir (native OIDC, no component). They are alternatives, not companions — see `security.md`.
 - **Forward-auth apps skip Gatus route monitoring:** Apps using the `auth` component sit behind a tinyauth redirect which breaks health checks. Route monitoring is disabled; service monitoring is enabled instead.
@@ -51,7 +51,7 @@ Full list by namespace. The source of truth is `kubernetes/apps/`; the list belo
 - filebrowser _(NFS file share/drive UI)_ [kopiur, oidc]
 - homebox _(inventory)_ [kopiur, cnpg, oidc]
 - homepage _(dashboard)_ [oidc]
-- immich _(photos)_ [cnpg, oidc]
+- immich _(photos)_ [gpu, cnpg, oidc]
 - kept _(household inventory)_ [kopiur, cnpg, oidc]
 - mailflow _(mail account syncer)_ [cnpg, oidc]
 - mealie _(recipes)_ [kopiur, cnpg, oidc]
@@ -126,7 +126,7 @@ Full list by namespace. The source of truth is `kubernetes/apps/`; the list belo
 - imagemaid _(Plex image cleanup)_
 - kometa _(Plex metadata)_ [kopiur]
 - maintainerr _(media deletion rules)_ [kopiur]
-- plex [kopiur, zeroscaler]
+- plex [gpu, kopiur, zeroscaler]
 - prowlarr _(indexer manager)_ [kopiur, auth]
 - qbittorrent [kopiur, zeroscaler]
 - qui _(qbittorrent UI)_ [kopiur, zeroscaler, oidc]
@@ -135,7 +135,7 @@ Full list by namespace. The source of truth is `kubernetes/apps/`; the list belo
 - seanime _(anime library; webtoons plugin pinned via ConfigMap)_ [kopiur, zeroscaler]
 - seerr _(Plex request UI)_ [kopiur]
 - sonarr [kopiur, auth, zeroscaler]
-- tofa _(media server)_ [kopiur, cnpg]
+- tofa _(media server)_ [gpu, kopiur, cnpg]
 - tracearr _(Plex/Jellyfin tracker)_ [cnpg]
 
 ## network

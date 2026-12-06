@@ -53,6 +53,7 @@ metadata:
 spec:
   components:
     - ../../../../components/cnpg
+    - ../../../../components/gpu
     # Uses separate app/horizontalpodautoscaler.yaml for immich-server
   dependsOn:
     - name: immich-database

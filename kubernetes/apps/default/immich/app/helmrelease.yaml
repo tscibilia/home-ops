@@ -124,7 +124,7 @@ spec:
         pod:
           resourceClaims:
             - name: gpu
-              resourceClaimTemplateName: immich
+              resourceClaimTemplateName: ${APP}-gpu
     defaultPodOptions:
       securityContext:
         runAsNonRoot: true

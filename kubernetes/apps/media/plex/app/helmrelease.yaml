@@ -78,7 +78,7 @@ spec:
     defaultPodOptions:
       resourceClaims:
         - name: gpu
-          resourceClaimTemplateName: plex
+          resourceClaimTemplateName: ${APP}-gpu
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000

@@ -8,13 +8,14 @@
 - **Regenerate the inventory:** Adding or removing an app component changes the app's `[flags]` in `apps.md`. Run `just docs generate` — that list is rendered from disk, not hand-edited.
 - **The kopiur webhook gates every app that uses `kopiur/backup`:** its MutatingWebhookConfiguration has `failurePolicy: Fail` and an empty `namespaceSelector`, so while the webhook is unreachable _every_ kopiur CR write fails and the Flux Kustomization dry-run breaks for all ~39 apps at once. It runs 2 replicas with a PDB and a hostname topology spread so a node drain cannot take it to zero — do not drop it back to one replica, and never "fix" a failure by setting `failurePolicy: Ignore`, which silently skips defaulting.
 - **Placement is not interchangeable:** An app component in a namespace `kustomization.yaml` applies to every app in the namespace; a namespace component in a `ks.yaml` is missing the substitutions it never had. Check which kind you are adding before you add it.
+- **gpu template renames restart the app:** A `ResourceClaimTemplate` spec is immutable, so any claim change ships as a new `${APP}-gpu` name — the app rolls once and `prune: true` removes the old template.
 
 Components live in `kubernetes/components/`. They come in two kinds, and the difference is where they are declared:
 
-| Kind                    | Declared in                               | Configured by             | Components                                    |
-| ----------------------- | ----------------------------------------- | ------------------------- | --------------------------------------------- |
-| **app component**       | `ks.yaml` → `spec.components`             | `postBuild.substitute`    | `auth`, `cnpg`, `kopiur/backup`, `zeroscaler` |
-| **namespace component** | `kubernetes/apps/{ns}/kustomization.yaml` | nothing — no per-app vars | `alerts`, `secrets`                           |
+| Kind                    | Declared in                               | Configured by             | Components                                           |
+| ----------------------- | ----------------------------------------- | ------------------------- | ---------------------------------------------------- |
+| **app component**       | `ks.yaml` → `spec.components`             | `postBuild.substitute`    | `auth`, `cnpg`, `gpu`, `kopiur/backup`, `zeroscaler` |
+| **namespace component** | `kubernetes/apps/{ns}/kustomization.yaml` | nothing — no per-app vars | `alerts`, `secrets`                                  |
 
 Neither kind ever goes in an app's own `app/kustomization.yaml`.
 
@@ -197,6 +198,28 @@ No `dependsOn` on observability — the HPA uses the external metrics API served
     - `nfs-bkup` → `jobName: nfs_bkup_probe` → `clonenas.internal:2049`
 
 For a custom HPA targeting a different deployment in the same app (e.g., immich's `immich-server`), don't use the component — add an explicit `horizontalpodautoscaler.yaml` in `app/` with the same `probe_success` + `job: nfs_probe` selector pattern.
+
+### gpu — Intel iGPU ResourceClaimTemplate
+
+Shares one node's Intel iGPU between apps. Creates a `ResourceClaimTemplate` named `${APP}-gpu` requesting one `gpu.intel.com` device with `adminAccess: true`, because the Intel driver (v0.12.x) allocates each device to one normal claim — admin access is the only way two apps share an iGPU. The `intel-gpu-resource-driver` DaemonSet in `kube-system` provides the device class.
+
+```yaml
+# ks.yaml
+components:
+    - ../../../../components/gpu
+```
+
+The app's HelmRelease references the same substituted name:
+
+```yaml
+# HelmRelease values
+defaultPodOptions:
+    resourceClaims:
+        - name: gpu
+          resourceClaimTemplateName: ${APP}-gpu
+```
+
+There is no per-app `resourceclaimtemplate.yaml`. The component owns the claim; used by plex, tofa, and immich.
 
 ## Namespace components
 
