@@ -80,8 +80,7 @@ Home-ops monorepo. K8s cluster (Talos + Flux CD + Helm/Kustomize) on 3 bare-meta
 - Use the repository's mise-managed tools and inspect with `just <module-name>` (available modules: `bootstrap`, `kube`, `talos`, `ansible`, `docs`) to list available commands.
 - Update relevant `docs/context/*` file(s) in the same change. If the change involved a decision — a trade-off with real alternatives that's costly to reverse — add an ADR instead of writing the rationale into a context file.
 - When adding, removing or renaming an app or a docker stack changes a generated section in `docs/*`. Run `just docs generate`. `just docs test` runs both gates — the generated sections and the identifiers — and lefthook runs it pre-commit.
-- For Kubernetes manifest changes: `just kube registry-auth` — one-time per machine; required before the first `flate` run. If `flate` reports `basic credential not found`, that is the cause: the private `ocharted` proxy exempts in-cluster Flux via `auth.bypassNetworks`, not a workstation. Never "fix" it by adding `secretRef` to the OCIRepositories.
-- Then inspect the rendered impact when tools and network access permit:
+- For Kubernetes manifest changes, inspect the rendered impact when tools and network access permit:
 
 ```sh
 flate test all --path ./kubernetes/apps

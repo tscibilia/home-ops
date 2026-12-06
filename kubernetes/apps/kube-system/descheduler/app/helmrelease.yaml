@@ -8,7 +8,7 @@ spec:
   chart:
     kind: OCIRepository
     spec:
-      url: oci://ocharted.t0m.co/kubernetes-sigs.github.io/descheduler/descheduler
+      url: oci://ghcr.io/home-operations/charts-mirror/descheduler
       ref:
         tag: 0.37.0
   interval: 1h

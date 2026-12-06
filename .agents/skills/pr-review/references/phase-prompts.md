@@ -31,9 +31,6 @@ TASKS
    also checked out as `main` in another worktree and a branch checkout would be
    refused, and `--force` on remove because rendering leaves an untracked
    `.venv/` behind in the temp worktree.
-   If `flate build all` fails with "basic credential not found", run
-   `just kube registry-auth` first — private ocharted charts need OCI auth from a
-   workstation. That is not a manifest bug; never "fix" it by editing OCIRepositories.
 3. Diff base vs head THROUGH FILES. Each render is ~118,000 lines; reading
    either one, or an unfiltered diff, into your context will exhaust it and
    force a compaction loop. Never `cat` these files. Write the diff to disk,
@@ -197,11 +194,9 @@ Run build validation for this PR.
 
 TASKS
 1. Run: bash .agents/skills/pr-review/scripts/validate-pr.sh
-2. If flate fails with "basic credential not found", run `just kube registry-auth`
-   once, then re-run. That is workstation OCI auth, not a manifest bug.
-3. Report every failure with the file and the renderer's own message. Do not
+2. Report every failure with the file and the renderer's own message. Do not
    paraphrase an error — quote it.
-4. Run `just docs test` and report both gates (generated sections, identifiers).
+3. Run `just docs test` and report both gates (generated sections, identifiers).
 
 Do NOT run `just kube apply-ks` or any other command that touches the live
 cluster. This phase is read-only.

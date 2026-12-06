@@ -245,9 +245,8 @@ just docs generate
 just docs test
 ```
 
-`flate` needs `just kube registry-auth` once per machine. If it cannot run, report "not
-run" and why. Report exactly which checks ran and their result; a render error fails the
-step, it is not a note.
+If `flate` cannot run, report "not run" and why. Report exactly which checks ran and their
+result; a render error fails the step, it is not a note.
 
 ## Step 6 — Report
 

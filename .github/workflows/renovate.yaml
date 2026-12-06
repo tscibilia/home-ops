@@ -58,18 +58,9 @@ jobs:
             - name: "/kubernetes/actions-runner"
               output-name: "BOT_APP_PRIVATE_KEY"
               key: "ACTIONS_RUNNER_PRIVATE_KEY"
-            - name: "/kubernetes/ocharted"
-              output-name: "OCHARTED_USERNAME"
-              key: "OCHARTED_USERNAME"
-            - name: "/kubernetes/ocharted"
-              output-name: "OCHARTED_PASSWORD"
-              key: "OCHARTED_PASSWORD"
             - name: "/kubernetes/github"
               output-name: "GHCR_TOKEN"
               key: "GHCR_TOKEN"
-            - name: "/kubernetes/cluster-secrets"
-              output-name: "SECRET_DOMAIN"
-              key: "SECRET_DOMAIN"
 
       - name: Generate Token
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
@@ -100,16 +91,8 @@ jobs:
           RENOVATE_INTERNAL_CHECKS_FILTER: strict
           RENOVATE_PLATFORM: github
           RENOVATE_PLATFORM_COMMIT: true
-          RENOVATE_SECRETS: |-
-            {
-              "OCHARTED_USERNAME": "${{ steps.load-secrets.outputs.OCHARTED_USERNAME }}",
-              "OCHARTED_PASSWORD": "${{ steps.load-secrets.outputs.OCHARTED_PASSWORD }}"
-            }
           RENOVATE_HOST_RULES: |
-            [
-              {"hostType": "docker", "matchHost": "ghcr.io", "username": "${{ github.repository_owner }}", "password": "${{ steps.load-secrets.outputs.GHCR_TOKEN }}"},
-              {"hostType": "docker", "matchHost": "ocharted.${{ steps.load-secrets.outputs.SECRET_DOMAIN }}", "username": "{{ secrets.OCHARTED_USERNAME }}", "password": "{{ secrets.OCHARTED_PASSWORD }}"}
-            ]
+            [{"hostType": "docker", "matchHost": "ghcr.io", "username": "${{ github.repository_owner }}", "password": "${{ steps.load-secrets.outputs.GHCR_TOKEN }}"}]
         with:
           token: ${{ steps.app-token.outputs.token }}
           renovate-version: ${{ inputs.version || 'latest' }}

@@ -11,3 +11,7 @@ Local dry-run rendering moved from `flux-local` to `konflate` (`flate`), which r
 - `flate test all` and `flate build all` are the validation entry points; `FLATE_PATH` points at `kubernetes/flux/cluster`.
 - Charts served by the private `ocharted` proxy need workstation OCI credentials. The OCIRepositories deliberately carry **no** `secretRef` — ocharted's `auth.bypassNetworks` exempts in-cluster Flux, but a workstation sits outside that CIDR. The fix is `just kube registry-auth`, never a manifest edit.
 - CI and local validation share one tool, so a passing local run means something.
+
+## Amendment (2026-12-06): ocharted removed
+
+`ocharted` was added later for charts without a public OCI source. Those sources are public again — `ghcr.io/home-operations/charts-mirror`, with `external-dns` now on `registry.k8s.io` and `k8tz` on its upstream `HelmRepository` — and the proxy cost a workstation login plus aKeyless credentials in CI, so it was reverted: no proxy, no `just kube registry-auth`, no registry credentials for `flate`.

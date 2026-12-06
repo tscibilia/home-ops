@@ -10,7 +10,7 @@ spec:
   chart:
     kind: OCIRepository
     spec:
-      url: oci://ocharted.t0m.co/nvidia.github.io/k8s-device-plugin/nvidia-device-plugin
+      url: oci://ghcr.io/home-operations/charts-mirror/nvidia-device-plugin
       ref:
         tag: 0.20.2
   # https://github.com/NVIDIA/k8s-device-plugin/blob/main/deployments/helm/nvidia-device-plugin/values.yaml

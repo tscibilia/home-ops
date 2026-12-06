@@ -37,24 +37,9 @@ jobs:
     runs-on: ${{ github.event.repository.name }}-runner
     permissions:
       contents: read
-      id-token: write # GitHub OIDC token, consumed by the aKeyless jwt auth method
     outputs:
       images: ${{ steps.extract.outputs.images }}
     steps:
-      - name: Load Secrets
-        id: load-secrets
-        uses: akeyless-community/akeyless-github-action@a24ec175da29f6d0b6856c4bb4190d819973ece6 # v1.3.2
-        with:
-          access-id: ${{ vars.AKEYLESS_ACCESS_ID }}
-          access-type: jwt
-          static-secrets: |
-            - name: "/kubernetes/ocharted"
-              output-name: "OCHARTED_USERNAME"
-              key: "OCHARTED_USERNAME"
-            - name: "/kubernetes/ocharted"
-              output-name: "OCHARTED_PASSWORD"
-              key: "OCHARTED_PASSWORD"
-
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -68,19 +53,6 @@ jobs:
           cache: false
           tool_versions: |
             github:home-operations/flate 0.8.1
-
-      - name: Setup Registry Auth
-        env:
-          OCHARTED_USERNAME: ${{ steps.load-secrets.outputs.OCHARTED_USERNAME }}
-          OCHARTED_PASSWORD: ${{ steps.load-secrets.outputs.OCHARTED_PASSWORD }}
-        run: |
-          host="$(grep -rhoE 'oci://ocharted\.[^/]+' ./kubernetes/apps | sed 's|oci://||' | sort -u | head -1)"
-          if [[ -z "$host" ]]; then echo "No ocharted host found in chart urls" && exit 1; fi
-          mkdir -p "$(dirname "$FLATE_REGISTRY_CONFIG")"
-          umask 077
-          jq -n --arg host "$host" \
-            --arg auth "$(printf '%s:%s' "$OCHARTED_USERNAME" "$OCHARTED_PASSWORD" | base64 -w0)" \
-            '{auths: {($host): {auth: $auth}}}' > "$FLATE_REGISTRY_CONFIG"
 
       - name: Extract Images
         id: extract

@@ -8,7 +8,7 @@ spec:
   chart:
     kind: OCIRepository
     spec:
-      url: oci://ocharted.t0m.co/kubernetes-csi.github.io/csi-driver-nfs/csi-driver-nfs
+      url: oci://ghcr.io/home-operations/charts-mirror/csi-driver-nfs
       ref:
         tag: 4.13.6
   interval: 1h
