@@ -6,3 +6,4 @@ resources:
   - ./database.yaml
   - ./databaserole.yaml
   - ./externalsecret.yaml
+  - ./pushsecret.yaml

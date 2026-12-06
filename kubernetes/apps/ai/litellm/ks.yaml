@@ -45,6 +45,8 @@ spec:
   interval: 1h
   path: ./kubernetes/apps/ai/litellm/database
   postBuild:
+    substitute:
+      APP: litellm
     substituteFrom:
       - kind: Secret
         name: pg-litellm-s3

@@ -12,6 +12,9 @@ spec:
       namespace: cnpg-system
   interval: 1h
   path: ./kubernetes/apps/media/tracearr/database
+  postBuild:
+    substitute:
+      APP: tracearr
   prune: true
   retryInterval: 2m
   sourceRef:

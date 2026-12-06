@@ -6,7 +6,6 @@ resources:
   - ./externalsecret.yaml
   - ./helmrelease.yaml
   - ./litellmkey.yaml
-  - ./pushsecret.yaml
 generatorOptions:
   disableNameSuffixHash: true
 configMapGenerator:

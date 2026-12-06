@@ -8,4 +8,5 @@ resources:
   - ./databaserole.yaml
   - ./externalsecret.yaml
   - ./objectstore.yaml
+  - ./pushsecret.yaml
   - ./scheduledbackup.yaml
