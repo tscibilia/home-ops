@@ -1,0 +1,22 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/litellm.home-operations.com/litellmmodel_v1alpha1.json
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
+  name: &name voyage-code-4
+spec:
+  # Voyage code-retrieval embedder; 1024 is its default dimension, which kritika requires.
+  modelName: *name
+  params:
+    model: openai/mongodb/voyage-code-4
+    apiBase: https://openrouter.ai/api/v1
+    apiKeyRef:
+      name: litellm-secret
+      key: OPENROUTER_API_KEY
+  info:
+    mode: embedding
+    maxInputTokens: 32000
+    extra:
+      # OpenRouter: $0.12 per 1M input tokens; embeddings produce no output tokens.
+      input_cost_per_token: 0.00000012
+      output_cost_per_token: 0.0

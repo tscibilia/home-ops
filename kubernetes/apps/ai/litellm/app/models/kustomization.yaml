@@ -9,6 +9,7 @@ resources:
   - ./comfyui.yaml
   - ./memini-embed.yaml
   - ./memini-rerank.yaml
+  - ./voyage-code-4.yaml
   - ./deepseek-v4-flash.yaml
   - ./deepseek-v4.1-flash.yaml
   - ./flint-v1.1.yaml

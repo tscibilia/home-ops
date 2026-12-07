@@ -13,91 +13,93 @@ spec:
         tag: 0.0.131
   interval: 1h
   values:
+    replicas: 2
+    deploymentAnnotations:
+      secret.reloader.stakater.com/auto: "true"
     config:
-      agent:
-        # flint hit max_steps at 40 on every review; 80 still fits the 30m
-        # timeout and its reasoning traces need the headroom.
-        steps: 80
-        timeout: 30m
-      apps:
-        github:
-          accounts:
-            - tscibilia
-          clientId:
-            env: KRITIKA_GITHUB_CLIENT_ID
-          privateKey:
-            env: KRITIKA_GITHUB_PRIVATE_KEY
-          webhookSecret:
-            env: KRITIKA_GITHUB_WEBHOOK_SECRET
+      webUrl: https://${APP}.${SECRET_DOMAIN}
       auth:
         admin:
-          password:
-            env: KRITIKA_AUTH_ADMIN_PASSWORD
-      confidence:
-        # inkling intermittently returns truncated JSON; retry on the second key.
-        fallback: litellm-fallback/inkling-2-small
-        model: litellm/inkling-2-small
-        threshold: 4
-      egress:
-        allow:
-          - "*"
-        deny:
-          - 10.0.0.0/8
-          - 172.16.0.0/12
-          - 192.168.0.0/16
-          - "*.internal"
-      embedding:
-        dims: 1024
-        model: litellm/memini-embed
-      providers:
-        litellm:
-          apiKey:
-            env: KRITIKA_PROVIDERS_API_KEY
-          baseUrl: http://litellm.ai.svc.cluster.local:4000/v1
-          retries: 1
-          # One flint step can spend minutes on its reasoning trace.
-          timeout: 10m
-          type: openai
-        # Same endpoint under a second key, so the gateway (not the provider)
-        # tries the fallback when flint fails.
-        litellm-fallback:
-          apiKey:
-            env: KRITIKA_PROVIDERS_API_KEY
-          baseUrl: http://litellm.ai.svc.cluster.local:4000/v1
-          retries: 1
-          timeout: 10m
-          type: openai
+          password: { env: KRITIKA_AUTH_ADMIN_PASSWORD }
       review:
+        model: litellm/inkling-2-small
+        fallback: litellm-fallback/deepseek-v4.1-flash
         # AUTO-APPROVE SWITCH: add `approve: {risk: low}` below to let low-risk
         # reviews approve themselves. Left off until the reviews are trusted.
+        # approve: true
+      confidence:
+        # Deepseek scores; inkling's truncated JSON is why it is only the fallback.
+        model: litellm/deepseek-v4.1-flash
         fallback: litellm-fallback/inkling-2-small
-        model: litellm/flint-v1.1
+        threshold: 4
+      embedding:
+        model: litellm/voyage-code-4
+        dims: 1024
+        documentPrompt: "Represent the document for retrieval: "
+        queryPrompt: "Represent the query for retrieving supporting documents: "
+        similarFloor: 0.3
+      apps:
+        github:
+          accounts: [tscibilia]
+          clientId: { env: KRITIKA_GITHUB_CLIENT_ID }
+          privateKey: { env: KRITIKA_GITHUB_PRIVATE_KEY }
+          webhookSecret: { env: KRITIKA_GITHUB_WEBHOOK_SECRET }
+      providers:
+        litellm:
+          type: openai
+          apiKey: { env: KRITIKA_PROVIDERS_API_KEY }
+          baseUrl: http://litellm.ai.svc.cluster.local:4000/v1
+          pricing:
+            deepseek-v4.1-flash: { input: 0.098, output: 0.294, cacheRead: 0.00294 }
+            inkling-2-small: { input: 0.285, output: 0.95, cacheRead: 0.0285 }
+            voyage-code-4: { input: 0.12, output: 0 }
+          retries: 1
+          timeout: 10m
+        litellm-fallback:
+          type: openai
+          apiKey: { env: KRITIKA_PROVIDERS_API_KEY }
+          baseUrl: http://litellm.ai.svc.cluster.local:4000/v1
+          pricing:
+            deepseek-v4.1-flash: { input: 0.098, output: 0.294, cacheRead: 0.00294 }
+            inkling-2-small: { input: 0.285, output: 0.95, cacheRead: 0.0285 }
+          retries: 1
+          timeout: 10m
+      egress:
+        allow: ["*"]
+        deny: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, "*.internal"]
       trigger:
         exclude:
-          - name: forks
-            expr: pr.fork
-          - name: release-please
-            expr: pr.headRef.startsWith("release-please--")
-      webUrl: https://kritika.${SECRET_DOMAIN}
+          - { name: forks, expr: pr.fork }
+          - { name: release-please, expr: 'pr.headRef.startsWith("release-please--")' }
+    envFrom:
+      - secretRef:
+          name: kritika-secret
     database:
       app:
         existingSecret: kritika-postgres-app
         role: kritika_app
       owner:
         existingSecret: kritika-postgres-owner
-    deploymentAnnotations:
-      reloader.stakater.com/auto: "true"
-    envFrom:
-      - secretRef:
-          name: kritika-secret
+    runner:
+      admissionPolicy:
+        enabled: true
+      podTemplate:
+        spec:
+          resources:
+            requests:
+              cpu: 10m
+              memory: 128Mi
+            limits:
+              memory: 2Gi
+          runtimeClassName: gvisor
     httpRoute:
+      enabled: true
       annotations:
         gatus.home-operations.com/endpoint: |-
           conditions: ["[STATUS] == 200"]
           path: /api/v1/meta
-      enabled: true
       hostnames:
-        - kritika.${SECRET_DOMAIN}
+        - ${APP}.${SECRET_DOMAIN}
       parentRefs:
         - name: envoy-external
           namespace: network
@@ -113,6 +115,9 @@ spec:
       serviceMonitor:
         enabled: true
     networkPolicy:
+      enabled: true
+      # bpf.tproxy is on, so the chart's Cilium DNS rules are enforceable.
+      type: cilium
       extraEgress:
         - to:
             - namespaceSelector:
@@ -128,23 +133,9 @@ spec:
         namespace: cnpg-system
         podSelector:
           cnpg.io/cluster: pg-main
-      # Cilium's L7 proxy is off here (bpf.tproxy: false), so the chart's DNS
-      # rules drop runner lookups; standard NetworkPolicies enforce the rest.
-      type: default
-    replicas: 2
     resources:
       requests:
-        cpu: 50m
-        memory: 128Mi
+        cpu: 10m
+        memory: 64Mi
       limits:
-        memory: 512Mi
-    runner:
-      podTemplate:
-        spec:
-          resources:
-            requests:
-              cpu: 10m
-              memory: 128Mi
-            limits:
-              memory: 1Gi
-          runtimeClassName: gvisor
+        memory: 128Mi
