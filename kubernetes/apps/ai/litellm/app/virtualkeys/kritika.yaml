@@ -3,43 +3,37 @@
 apiVersion: litellm.home-operations.com/v1alpha1
 kind: LiteLLMTeam
 metadata:
-  name: pr-reviewer
+  name: kritika
 spec:
   proxyRef: litellm
-  teamID: pr-reviewer
-  alias: PR-Reviewer
+  teamID: kritika
+  alias: Kritika
   models:
     - flint-v1.1
     - inkling-2-small
-    - qwen-local
-  mcpServers:
-    - searxng_mcp
-    - victoria_logs_mcp
-    - sidero_mcp
-    - context7_mcp
-    - talos_mcp
+    - memini-embed
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/litellm.home-operations.com/litellmvirtualkey_v1alpha1.json
 apiVersion: litellm.home-operations.com/v1alpha1
 kind: LiteLLMVirtualKey
 metadata:
-  name: pr-reviewer
+  name: kritika
 spec:
   proxyRef: litellm
-  teamID: pr-reviewer
-  keyAlias: PR-Reviewer
-  secretName: litellm-key-pr-reviewer
+  teamID: kritika
+  keyAlias: Kritika
+  secretName: litellm-key-kritika
   secretKey: api-key
   models:
     - flint-v1.1
     - inkling-2-small
-    - qwen-local
+    - memini-embed
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/external-secrets.io/pushsecret_v1alpha1.json
 apiVersion: external-secrets.io/v1alpha1
 kind: PushSecret
 metadata:
-  name: litellm-key-pr-reviewer
+  name: litellm-key-kritika
 spec:
   refreshInterval: 1h
   updatePolicy: Replace
@@ -48,10 +42,10 @@ spec:
       name: akeyless-secret-store
   selector:
     secret:
-      name: litellm-key-pr-reviewer
+      name: litellm-key-kritika
   data:
     - match:
         secretKey: api-key
         remoteRef:
           remoteKey: /ai/litellm
-          property: LITELLM_PRREVIEWER_AGENTKEY
+          property: LITELLM_KRITIKA_AGENTKEY

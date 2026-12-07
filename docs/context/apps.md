@@ -78,7 +78,6 @@ Full list by namespace. The source of truth is `kubernetes/apps/`; the list belo
 ## flux-system
 
 - flux-operator
-- konflate _(local manifest rendering)_
 
 ## home-automation
 
@@ -97,6 +96,10 @@ Full list by namespace. The source of truth is `kubernetes/apps/`; the list belo
 
 - b2-sync _(kopia sync-to rclone CronJob to B2)_
 - kopiur _(PVC backup/restore operator)_
+
+## kritika-system
+
+- kritika _(AI PR reviewer)_
 
 ## kube-system
 

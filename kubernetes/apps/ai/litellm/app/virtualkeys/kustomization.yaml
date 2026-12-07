@@ -6,4 +6,4 @@ resources:
   - ./natively.yaml
   - ./omp.yaml
   - ./opencode.yaml
-  - ./pr-reviewer.yaml
+  - ./kritika.yaml
