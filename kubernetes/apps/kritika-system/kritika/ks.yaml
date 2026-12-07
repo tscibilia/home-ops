@@ -24,11 +24,7 @@ spec:
   healthChecks:
     - apiVersion: &postgresVersion postgresql.cnpg.io/v1
       kind: Database
-      name: &databaseName kritika
-      namespace: cnpg-system
-    - apiVersion: *postgresVersion
-      kind: DatabaseRole
-      name: *databaseName
+      name: kritika
       namespace: cnpg-system
     - apiVersion: *postgresVersion
       kind: DatabaseRole
