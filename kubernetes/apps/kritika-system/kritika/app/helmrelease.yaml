@@ -111,6 +111,7 @@ spec:
       serviceMonitor:
         enabled: true
     networkPolicy:
+      enabled: false
       extraEgress:
         - to:
             - namespaceSelector:
