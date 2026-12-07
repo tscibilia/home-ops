@@ -1,0 +1,48 @@
+---
+# yaml-language-server: $schema=https://kritika.home-operations.com/kritika.schema.json
+skills:
+  scope:
+    reviewing-pull-requests:
+      load: true
+tools:
+  # renovate: datasource=github-releases depName=home-operations/flate
+  aqua:home-operations/flate: v0.8.2
+rules:
+  - id: renovate
+    when:
+      - expr: pr.headRef.startsWith("renovate/")
+    rule: >-
+      This is a Renovate dependency update. Find what changed between the old
+      and new versions from upstream's release notes, changelog or compare
+      view, fetching them with gh when the body does not include them. Then
+      check how this repository uses the package (its HelmRelease values, the
+      inline OCIRepository chart spec, overrides and CRDs) and report each
+      breaking change, deprecation, removed or renamed value, or changed
+      default that affects it. Start the summary with a verdict, safe to merge
+      or not, and name the sources you read.
+  - id: home-ops-conventions
+    paths:
+      - kubernetes/**
+    rule: >-
+      Read AGENTS.md, CONTEXT.md and the ADR touching the area before judging.
+      These are deliberate and are not findings: metadata.namespace is absent
+      on HelmRelease and Kustomization, because the namespace kustomization
+      injects it; OCI chart references are pinned by tag, not digest; each app
+      is kubernetes/apps/<namespace>/<app>/ with ks.yaml and app/; per-app
+      components live in ks.yaml spec.components, never in the app's
+      kustomization.yaml. Report: a new app missing from its namespace
+      kustomization.yaml; an explicit metadata.namespace on a HelmRelease or
+      Kustomization; a secret value in Helm values instead of an ExternalSecret
+      or aKeyless reference; an HTTPRoute on envoy-external that is not
+      deliberate public exposure.
+  - id: rendered-impact
+    paths:
+      - kubernetes/**
+    rule: >-
+      Flux reconciles on merge, so judge the rendered resources, not only the
+      source diff. Run `flate test all` and `flate diff all --base
+      origin/main` with the installed flate tool and report what changes in
+      the rendered manifests. Treat a render failure as a blocker. Call out
+      data-loss or availability risk in persistent volumes, CloudNativePG
+      bootstrap or recovery, backup policies, resource renames and Flux
+      prune/suspend changes, and name the dependents affected.

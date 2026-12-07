@@ -11,4 +11,3 @@ resources:
   - ./namespace.yaml
   - ./artifactgenerator.yaml
   - ./flux-operator/ks.yaml
-  - ./konflate/ks.yaml

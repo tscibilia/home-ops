@@ -1,0 +1,88 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: kritika-database
+spec:
+  dependsOn:
+    - name: secret-stores
+      namespace: external-secrets
+    - name: pg-main
+      namespace: cnpg-system
+  interval: 1h
+  path: ./kubernetes/apps/kritika-system/kritika/database
+  postBuild:
+    substitute:
+      APP: kritika
+  prune: true
+  retryInterval: 2m
+  sourceRef:
+    kind: ExternalArtifact
+    name: kritika
+  targetNamespace: cnpg-system
+  healthChecks:
+    - apiVersion: &postgresVersion postgresql.cnpg.io/v1
+      kind: Database
+      name: &databaseName kritika
+      namespace: cnpg-system
+    - apiVersion: *postgresVersion
+      kind: DatabaseRole
+      name: *databaseName
+      namespace: cnpg-system
+    - apiVersion: *postgresVersion
+      kind: DatabaseRole
+      name: kritika-owner
+      namespace: cnpg-system
+    - apiVersion: *postgresVersion
+      kind: DatabaseRole
+      name: kritika-app
+      namespace: cnpg-system
+    - apiVersion: external-secrets.io/v1
+      kind: ExternalSecret
+      name: kritika-postgres-owner
+      namespace: cnpg-system
+    - apiVersion: external-secrets.io/v1
+      kind: ExternalSecret
+      name: kritika-postgres-app
+      namespace: cnpg-system
+  healthCheckExprs:
+    - apiVersion: *postgresVersion
+      kind: Database
+      current: status.applied == true && status.observedGeneration == metadata.generation
+    - apiVersion: *postgresVersion
+      kind: DatabaseRole
+      current: status.applied == true && status.observedGeneration == metadata.generation
+    - apiVersion: external-secrets.io/v1
+      kind: ExternalSecret
+      current: status.conditions.filter(e, e.type == 'Ready').all(e, e.status == 'True')
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: &app kritika
+spec:
+  dependsOn:
+    - name: secret-stores
+      namespace: external-secrets
+    - name: kritika-database
+    - name: gvisor
+      namespace: kube-system
+  interval: 1h
+  path: ./kubernetes/apps/kritika-system/kritika/app
+  postBuild:
+    substituteFrom:
+      - kind: Secret
+        name: cluster-secrets
+  prune: true
+  retryInterval: 5m
+  sourceRef:
+    kind: ExternalArtifact
+    name: *app
+  targetNamespace: kritika-system
+  healthChecks:
+    - apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      name: *app
+      namespace: kritika-system

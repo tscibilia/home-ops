@@ -1,0 +1,145 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app kritika
+spec:
+  chart:
+    kind: OCIRepository
+    spec:
+      url: oci://ghcr.io/home-operations/charts/kritika
+      ref:
+        tag: 0.0.131
+  interval: 1h
+  values:
+    config:
+      agent:
+        # flint decodes ~33 tok/s with long reasoning traces; 20m cuts a
+        # review off before it reads the files it means to.
+        steps: 40
+        timeout: 30m
+      apps:
+        github:
+          accounts:
+            - tscibilia
+          clientId:
+            env: KRITIKA_GITHUB_CLIENT_ID
+          privateKey:
+            env: KRITIKA_GITHUB_PRIVATE_KEY
+          webhookSecret:
+            env: KRITIKA_GITHUB_WEBHOOK_SECRET
+      auth:
+        admin:
+          password:
+            env: KRITIKA_AUTH_ADMIN_PASSWORD
+      confidence:
+        model: litellm/inkling-2-small
+        threshold: 4
+      egress:
+        allow:
+          - "*"
+        deny:
+          - 10.0.0.0/8
+          - 172.16.0.0/12
+          - 192.168.0.0/16
+          - "*.internal"
+      embedding:
+        dims: 1024
+        model: litellm/memini-embed
+      providers:
+        litellm:
+          apiKey:
+            env: KRITIKA_PROVIDERS_API_KEY
+          baseUrl: http://litellm.ai.svc.cluster.local:4000/v1
+          retries: 1
+          # One flint step can spend minutes on its reasoning trace.
+          timeout: 10m
+          type: openai
+        # Same endpoint under a second key, so the gateway (not the provider)
+        # tries the fallback when flint fails.
+        litellm-fallback:
+          apiKey:
+            env: KRITIKA_PROVIDERS_API_KEY
+          baseUrl: http://litellm.ai.svc.cluster.local:4000/v1
+          retries: 1
+          timeout: 10m
+          type: openai
+      review:
+        # AUTO-APPROVE SWITCH: add `approve: {risk: low}` below to let low-risk
+        # reviews approve themselves. Left off until the reviews are trusted.
+        fallback: litellm-fallback/inkling-2-small
+        model: litellm/flint-v1.1
+      trigger:
+        exclude:
+          - name: forks
+            expr: pr.fork
+          - name: release-please
+            expr: pr.headRef.startsWith("release-please--")
+      webUrl: https://kritika.${SECRET_DOMAIN}
+    database:
+      app:
+        existingSecret: kritika-postgres-app
+        role: kritika_app
+      owner:
+        existingSecret: kritika-postgres-owner
+    deploymentAnnotations:
+      reloader.stakater.com/auto: "true"
+    envFrom:
+      - secretRef:
+          name: kritika-secret
+    httpRoute:
+      annotations:
+        gatus.home-operations.com/endpoint: |-
+          conditions: ["[STATUS] == 200"]
+          path: /api/v1/meta
+      enabled: true
+      hostnames:
+        - kritika.${SECRET_DOMAIN}
+      parentRefs:
+        - name: envoy-external
+          namespace: network
+    monitoring:
+      dashboards:
+        enabled: true
+        grafanaOperator:
+          enabled: true
+          matchLabels:
+            dashboards: grafana
+      prometheusRule:
+        enabled: true
+      serviceMonitor:
+        enabled: true
+    networkPolicy:
+      extraEgress:
+        - to:
+            - namespaceSelector:
+                matchLabels:
+                  kubernetes.io/metadata.name: ai
+              podSelector:
+                matchLabels:
+                  app.kubernetes.io/name: litellm
+          ports:
+            - port: 4000
+              protocol: TCP
+      postgres:
+        namespace: cnpg-system
+        podSelector:
+          cnpg.io/cluster: pg-main
+    replicas: 2
+    resources:
+      requests:
+        cpu: 50m
+        memory: 128Mi
+      limits:
+        memory: 512Mi
+    runner:
+      podTemplate:
+        spec:
+          resources:
+            requests:
+              cpu: 10m
+              memory: 128Mi
+            limits:
+              memory: 1Gi
+          runtimeClassName: gvisor
