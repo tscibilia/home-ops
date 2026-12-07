@@ -24,7 +24,7 @@ spec:
           app:
             image:
               repository: ghcr.io/tscibilia/paseo
-              tag: 0.19.2@sha256:71fd700aa7f6ac0e93b4526800a233ad7be82da7e16a98be32a36c8e83365a6a
+              tag: 0.19.3@sha256:0a4a7e53049236b82bb6781d8843223e2b5241ca9da487e285def0307d780d1c
             envFrom:
               - secretRef:
                   name: "{{ .Release.Name }}-secret"
