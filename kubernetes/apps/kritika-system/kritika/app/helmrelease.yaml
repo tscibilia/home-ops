@@ -15,9 +15,9 @@ spec:
   values:
     config:
       agent:
-        # flint decodes ~33 tok/s with long reasoning traces; 20m cuts a
-        # review off before it reads the files it means to.
-        steps: 40
+        # flint hit max_steps at 40 on every review; 80 still fits the 30m
+        # timeout and its reasoning traces need the headroom.
+        steps: 80
         timeout: 30m
       apps:
         github:
@@ -34,6 +34,8 @@ spec:
           password:
             env: KRITIKA_AUTH_ADMIN_PASSWORD
       confidence:
+        # inkling intermittently returns truncated JSON; retry on the second key.
+        fallback: litellm-fallback/inkling-2-small
         model: litellm/inkling-2-small
         threshold: 4
       egress:
