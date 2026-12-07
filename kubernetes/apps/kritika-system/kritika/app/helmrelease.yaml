@@ -126,6 +126,9 @@ spec:
         namespace: cnpg-system
         podSelector:
           cnpg.io/cluster: pg-main
+      # Cilium's L7 proxy is off here (bpf.tproxy: false), so the chart's DNS
+      # rules drop runner lookups; standard NetworkPolicies enforce the rest.
+      type: default
     replicas: 2
     resources:
       requests:
