@@ -13,6 +13,7 @@ spec:
   secretKey: api-key
   models:
     - deepseek-v4.1-flash
+    - flint-v1.1
     - inkling-2-small
     - voyage-code-4
 ---
