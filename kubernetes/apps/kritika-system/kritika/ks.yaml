@@ -14,21 +14,17 @@ spec:
   path: ./kubernetes/apps/kritika-system/kritika/database
   postBuild:
     substitute:
-      APP: kritika
+      APP: &app kritika
   prune: true
   retryInterval: 2m
   sourceRef:
     kind: ExternalArtifact
-    name: kritika
+    name: *app
   targetNamespace: cnpg-system
   healthChecks:
     - apiVersion: &postgresVersion postgresql.cnpg.io/v1
       kind: Database
-      name: &databaseName kritika
-      namespace: cnpg-system
-    - apiVersion: *postgresVersion
-      kind: DatabaseRole
-      name: *databaseName
+      name: *app
       namespace: cnpg-system
     - apiVersion: *postgresVersion
       kind: DatabaseRole
