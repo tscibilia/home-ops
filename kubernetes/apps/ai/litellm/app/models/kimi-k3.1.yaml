@@ -13,6 +13,16 @@ spec:
     apiKeyRef:
       name: litellm-secret
       key: OPENROUTER_API_KEY
+    additional:
+      extra_body:
+        provider:
+          # DI $1.90/$9.50, Wafer $1.80/$9.00.
+          order: ["deepinfra/bf16", "wafer/mxfp4"]
+          allow_fallbacks: true
+          zdr: true # zero data retention
+          max_price:
+            prompt: 2.00
+            completion: 10.00
   info:
     mode: chat
     maxTokens: 131072

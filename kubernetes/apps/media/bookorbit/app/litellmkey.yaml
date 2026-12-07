@@ -13,6 +13,7 @@ spec:
   secretKey: api-key
   models:
     - inkling-2-small
+    - inkling-2-small-flex
     - qwen-local
     - qwen-local-fast
 ---

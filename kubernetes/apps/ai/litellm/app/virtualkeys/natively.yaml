@@ -10,8 +10,9 @@ spec:
   secretName: litellm-key-natively
   secretKey: api-key
   models:
-    - deepseek-v4.1-flash
+    - inkling-2-mini
     - inkling-2-small
+    - inkling-2-small-flex
     - qwen-local
     - qwen-local-fast
 ---

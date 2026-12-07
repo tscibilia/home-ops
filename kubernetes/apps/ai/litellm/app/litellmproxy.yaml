@@ -42,8 +42,8 @@ spec:
       - qwen-local: [deepseek-v4.1-flash]
       - qwen-local-fast: [deepseek-v4.1-flash]
       - qwen-local-assist: [deepseek-v4.1-flash]
-      - deepseek-v4-flash: [deepseek-v4.1-flash]
       - deepseek-v4.1-flash: [kimi-k3.1]
+      - inkling-2-small-flex: [inkling-2-small]
     # Local 429/timeout means the single slot is saturated; retrying adds latency.
     model_group_retry_policy:
       qwen-local:

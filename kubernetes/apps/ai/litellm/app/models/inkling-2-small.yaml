@@ -16,9 +16,10 @@ spec:
     additional:
       extra_body:
         provider:
-          # DeepInfra ($0.285/in $0.95/out); the cap admits cheaper providers on failure.
-          order: ["deepinfra"]
-          allow_fallbacks: true
+          # DeepInfra fp4 alone: $0.285/$0.95. The flex tier is inkling-2-small-flex.
+          order: ["deepinfra/fp4"]
+          allow_fallbacks: false
+          zdr: true # zero data retention
           max_price:
             prompt: 0.285
             completion: 0.95

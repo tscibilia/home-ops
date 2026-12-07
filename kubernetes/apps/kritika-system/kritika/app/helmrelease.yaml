@@ -22,14 +22,15 @@ spec:
         admin:
           password: { env: KRITIKA_AUTH_ADMIN_PASSWORD }
       review:
-        model: litellm/inkling-2-small
-        fallback: litellm-fallback/deepseek-v4.1-flash
+        # Flex tier first; a failure moves to the standard tier rather than a hidden,
+        # pricier OpenRouter fallback, so one price per model holds.
+        model: litellm/inkling-2-mini-flex
+        fallback: litellm-fallback/inkling-2-mini
         # AUTO-APPROVE SWITCH: add `approve: {risk: low}` below to let low-risk
         # reviews approve themselves. Left off until the reviews are trusted.
         # approve: true
       confidence:
-        # Deepseek scores; inkling's truncated JSON is why it is only the fallback.
-        model: litellm/deepseek-v4.1-flash
+        model: litellm/inkling-2-small-flex
         fallback: litellm-fallback/inkling-2-small
         threshold: 4
       embedding:
@@ -50,8 +51,8 @@ spec:
           apiKey: { env: KRITIKA_PROVIDERS_API_KEY }
           baseUrl: http://litellm.ai.svc.cluster.local:4000/v1
           pricing:
-            deepseek-v4.1-flash: { input: 0.098, output: 0.294, cacheRead: 0.00294 }
-            inkling-2-small: { input: 0.285, output: 0.95, cacheRead: 0.0285 }
+            inkling-2-mini-flex: { input: 0.0375, output: 0.15, cacheRead: 0.0075 }
+            inkling-2-small-flex: { input: 0.075, output: 0.25, cacheRead: 0.015 }
             voyage-code-4: { input: 0.12, output: 0 }
           retries: 1
           timeout: 10m
@@ -60,7 +61,7 @@ spec:
           apiKey: { env: KRITIKA_PROVIDERS_API_KEY }
           baseUrl: http://litellm.ai.svc.cluster.local:4000/v1
           pricing:
-            deepseek-v4.1-flash: { input: 0.098, output: 0.294, cacheRead: 0.00294 }
+            inkling-2-mini: { input: 0.075, output: 0.30, cacheRead: 0.015 }
             inkling-2-small: { input: 0.285, output: 0.95, cacheRead: 0.0285 }
           retries: 1
           timeout: 10m
@@ -71,6 +72,10 @@ spec:
         exclude:
           - { name: forks, expr: pr.fork }
           - { name: release-please, expr: 'pr.headRef.startsWith("release-please--")' }
+      tuning:
+        worker:
+          # The 4096 default ran out mid-reasoning: "did not call confidence (stop max_tokens)".
+          confidenceMaxOutputTokens: 16384
     envFrom:
       - secretRef:
           name: kritika-secret
