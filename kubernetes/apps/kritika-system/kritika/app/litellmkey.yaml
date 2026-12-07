@@ -12,9 +12,9 @@ spec:
   secretName: litellm-key-kritika
   secretKey: api-key
   models:
-    - flint-v1.1
+    - deepseek-v4.1-flash
     - inkling-2-small
-    - memini-embed
+    - voyage-code-4
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/external-secrets.io/pushsecret_v1alpha1.json
 apiVersion: external-secrets.io/v1alpha1
