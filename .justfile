@@ -37,7 +37,7 @@ log lvl msg *args:
 [private]
 [script]
 template file *args:
-    minijinja-cli "{{ file }}" {{ args }} | bash kubernetes/bootstrap/scripts/akeyless-inject.sh
+    minijinja-cli --config-file "{{ source_directory() }}/.minijinja.toml" "{{ file }}" {{ args }} | bash kubernetes/bootstrap/scripts/akeyless-inject.sh
 
 [private]
 [script]
