@@ -50,8 +50,11 @@ rules:
       source diff. Before any other command, run `flate test all --path
       ./kubernetes/apps` and `flate diff all --path ./kubernetes/apps --base
       origin/main` with the installed flate tool and report what changes in
-      the rendered manifests. A review that does not run both commands is
-      incomplete: say so in the summary and do not claim the render passed.
+      the rendered manifests. If origin/main is not available in this checkout
+      (no git history), run `flate build all --path ./kubernetes/apps` instead
+      and say in the summary that the base diff could not be rendered. A review
+      that runs neither the diff nor the fallback is incomplete: say so in the
+      summary and do not claim the render passed.
       Treat a render failure as a blocker. Call out data-loss or availability
       risk in persistent volumes, CloudNativePG bootstrap or recovery, backup
       policies, resource renames and Flux prune/suspend changes, and name the
