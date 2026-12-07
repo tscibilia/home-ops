@@ -1,18 +1,4 @@
 ---
-# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/litellm.home-operations.com/litellmteam_v1alpha1.json
-apiVersion: litellm.home-operations.com/v1alpha1
-kind: LiteLLMTeam
-metadata:
-  name: kritika
-spec:
-  proxyRef: litellm
-  teamID: kritika
-  alias: Kritika
-  models:
-    - flint-v1.1
-    - inkling-2-small
-    - memini-embed
----
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/litellm.home-operations.com/litellmvirtualkey_v1alpha1.json
 apiVersion: litellm.home-operations.com/v1alpha1
 kind: LiteLLMVirtualKey
@@ -20,8 +6,9 @@ metadata:
   name: kritika
 spec:
   proxyRef: litellm
-  teamID: kritika
-  keyAlias: Kritika
+  # The proxy lives in ai; this key is owned by the kritika-system app
+  proxyNamespace: ai
+  keyAlias: kritika
   secretName: litellm-key-kritika
   secretKey: api-key
   models:
