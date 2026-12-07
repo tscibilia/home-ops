@@ -58,7 +58,7 @@ EOF
 
 ## OSD Fails to Join Cluster
 
-This issue can occur after moving a storage device from one node to another, especially if you've deleted the authentication as described above. If the OSD fails to join the cluster due to what appears to be a permission issue, follow these steps to import the credentials. Solution adapted from [this GitHub issue](https://github.com/rook/rook/issues/4238#issuecomment-664627282).
+This issue can occur after moving a storage device from one node to another, especially if you've deleted the authentication as described above. If the OSD fails to join the cluster due to what appears to be a permission issue, follow these steps to import the credentials. Solution adapted from [this GitHub issue](https://redirect.github.com/rook/rook/issues/4238#issuecomment-664627282).
 
 1. Start a debug pod for the OSD having issues:
 

@@ -15,4 +15,5 @@ glob = [
   "docs/scripts/**",
   "CONTEXT.md",
   ".agents/skills/**",
+  "**/*.md",
 ]

@@ -259,6 +259,39 @@ def skill_headings():
     return sorted(failures)
 
 
+@check("github-links", "cross-repo GitHub issue and PR links use redirect.github.com")
+def github_redirect_links():
+    """A github.com issue/PR URL or a bare owner/repo#N opens a cross-reference event.
+
+    Same-repo references are written #N. ADRs are immutable, so they are skipped.
+    """
+    failures = []
+    for path in sorted(ROOT.rglob("*.md")):
+        rel = path.relative_to(ROOT)
+        if (
+            rel.parts[0] == ".git"
+            or "node_modules" in rel.parts
+            or rel.parts[:2] == ("docs", "adr")
+        ):
+            continue
+        for lineno, line in enumerate(path.read_text().splitlines(), 1):
+            for match in re.finditer(
+                r"https?://(?:www\.)?github\.com/([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+)/(?:issues|pull|discussions)/\d+",
+                line,
+            ):
+                if (match.group(1), match.group(2)) != ("tscibilia", "home-ops"):
+                    failures.append(
+                        f"{rel}:{lineno}: {match.group(0)} — link through redirect.github.com"
+                    )
+            for match in re.finditer(
+                r"(?<!\[)\b([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+)#\d+\b(?!\])", line
+            ):
+                failures.append(
+                    f"{rel}:{lineno}: bare {match.group(0)} — write #N or link through redirect.github.com"
+                )
+    return failures
+
+
 def main() -> int:
     failures = 0
     for slug, description, fn in CHECKS:
