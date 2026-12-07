@@ -100,7 +100,3 @@ spec:
     socketLB:
       enabled: true
       hostNamespaceOnly: true
-    # Temporary: OnDelete keeps the netkit agents running until each node is
-    # drained and its cilium pod deleted; remove after the rollout.
-    updateStrategy:
-      type: OnDelete
