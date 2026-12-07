@@ -2,9 +2,15 @@
 # yaml-language-server: $schema=https://kritika.home-operations.com/kritika.schema.json
 skills:
   scope:
+    # Local harness skill; never offer its "do not publish" instructions to the bot.
+    pr-review:
+      when:
+        - expr: "false"
     reviewing-pull-requests:
       load: true
 tools:
+  # renovate: datasource=github-releases depName=google/go-containerregistry
+  aqua:google/go-containerregistry: v0.22.1
   # renovate: datasource=github-releases depName=home-operations/flate
   aqua:home-operations/flate: v0.8.2
 rules:
