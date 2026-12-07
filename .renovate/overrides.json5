@@ -5,6 +5,15 @@
   vulnerabilityAlerts: false,
   customManagers: [
     {
+      // kritika's `.kritika.yaml` pins flate by release tag; no manager reads it.
+      customType: "regex",
+      description: "Track the flate release pinned in kritika's repository config",
+      managerFilePatterns: ["/^\\.kritika\\.yaml$/"],
+      matchStrings: [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n\\s+aqua:\\S+: (?<currentValue>\\S+)",
+      ],
+    },
+    {
       // inbox-zero has no chart OCI/index; pin the GitRepository commit and track it with git-refs.
       // The flux manager needs ref.tag; the image moves separately as a docker digest of `latest`.
       customType: "regex",

@@ -10,7 +10,6 @@ resources:
   - ./deepwiki-mcp.yaml
   - ./context7-mcp.yaml
   - ./github-mcp.yaml
-  - ./konflate-mcp.yaml
   - ./talos-mcp.yaml
   - ./ha-mcp.yaml
   - ./mcp-secrets.yaml

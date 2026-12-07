@@ -13,7 +13,7 @@ Output path for every phase: `.agents/pr-review/pr-${PR_ID}/`
 Determine the real cluster impact of this change by diffing rendered manifests,
 not the git diff.
 
-Repo: home-ops (Talos + Flux + Helm/Kustomize). Renderer: flate (konflate).
+Repo: home-ops (Talos + Flux + Helm/Kustomize). Renderer: flate.
 
 TASKS
 1. Render the head side from the current working tree, exactly as it stands:
