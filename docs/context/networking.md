@@ -21,7 +21,7 @@ Domain variable: `${SECRET_DOMAIN}` (from `cluster-secrets` Secret).
 
 ## HTTPRoute Pattern
 
-Routes are **inline in the HelmRelease** `values.route` block — no separate HTTPRoute manifest. Exception: routes needing path-level auth (e.g., `prometheus-remote-write`) use a standalone `httproute-*.yaml` file. ([ADR-0002](../adr/0002-flux-repository-conventions.md))
+Routes are **inline in the HelmRelease** `values.route` block — no separate HTTPRoute manifest. Exceptions: charts that can't template routes (`cilium`'s hubble-ui, `flux-webhook`, `kopiur`, `grafana-operator`) and routes needing path-level auth (e.g., `prometheus-remote-write`) use a standalone `httproute*.yaml` file. ([ADR-0002](../adr/0002-flux-repository-conventions.md))
 
 ```yaml
 # values section of HelmRelease
