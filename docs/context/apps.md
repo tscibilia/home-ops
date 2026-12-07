@@ -103,7 +103,7 @@ Full list by namespace. The source of truth is `kubernetes/apps/`; the list belo
 
 ## kube-system
 
-- cilium _(CNI/eBPF)_
+- cilium _(CNI/eBPF)_ [auth]
 - coredns
 - csi-driver-nfs
 - descheduler _(k8s eviction rules)_

@@ -5,9 +5,17 @@ kind: Kustomization
 metadata:
   name: &app cilium
 spec:
+  components:
+    - ../../../../components/auth
+  dependsOn:
+    - name: secret-stores
+      namespace: external-secrets
   interval: 1h
   path: ./kubernetes/apps/kube-system/cilium/app
   postBuild:
+    substitute:
+      APP: *app
+      EXT_AUTH_TARGET: hubble-ui
     substituteFrom:
       - kind: Secret
         name: cluster-secrets

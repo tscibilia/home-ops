@@ -58,6 +58,9 @@ spec:
         enabled: true
       ui:
         enabled: true
+        service:
+          annotations:
+            gatus.home-operations.com/enabled: "true"
     ipam:
       mode: kubernetes
     ipv4NativeRoutingCIDR: "10.42.0.0/16"
