@@ -108,6 +108,7 @@ Full list by namespace. The source of truth is `kubernetes/apps/`; the list belo
 - csi-driver-nfs
 - descheduler _(k8s eviction rules)_
 - generic-device-plugin _(TUN/DRI device exposure DaemonSet)_
+- gvisor
 - intel-gpu-resource-driver
 - k8tz _(timezone injection admission controller)_
 - metrics-server
