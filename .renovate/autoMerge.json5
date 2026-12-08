@@ -6,6 +6,7 @@
     {
       description: "Auto-merge patch and digest updates",
       matchUpdateTypes: ["patch", "digest"],
+      minimumReleaseAge: "3 days",
       automerge: true,
       automergeType: "pr",
       ignoreTests: false,
