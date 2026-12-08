@@ -1,6 +1,15 @@
 {
   $schema: "https://docs.renovatebot.com/renovate-schema.json",
   packageRules: [
+    // Broadest rule; the package-specific rules below narrow it.
+    // Renovate-only; release-please PRs are outside this config and stay manual.
+    {
+      description: "Auto-merge patch and digest updates",
+      matchUpdateTypes: ["patch", "digest"],
+      automerge: true,
+      automergeType: "pr",
+      ignoreTests: false,
+    },
     {
       description: "Auto-merge trusted OCI digests",
       matchDatasources: ["docker"],
