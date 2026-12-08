@@ -10,7 +10,7 @@ trusted_proxies = [
 
 [botdetection.ip_limit]
 filter_link_local = true
-link_token = false        # MUST be false for headless API clients like open-webui
+link_token = false        # MUST be false for headless API clients
 
 [botdetection.ip_lists]
 block_ip = []
