@@ -66,6 +66,9 @@ spec:
               TTS_BACKEND: KOKORO_FASTAPI
               TTS_MODELS: kokoro
               TTS_STREAMING_MODELS: kokoro
+              # Realtime streams PCM as generated; 50-char chunks start audio sooner.
+              TTS_REALTIME_MODELS: kokoro
+              TTS_STREAMING_MAX_CHARS: "50"
               WYOMING_LANGUAGES: en
               WYOMING_VOICES: >-
                 af_alloy af_aoede af_bella af_heart af_jadzia af_jessica
