@@ -95,7 +95,8 @@ spec:
               cpu: 10m
               memory: 128Mi
             limits:
-              memory: 2Gi
+              # flate renders the flux-operator CRDs at ~4.7Gi peak; 2Gi OOMKilled PR #5448.
+              memory: 8Gi
           runtimeClassName: gvisor
     httpRoute:
       enabled: true
