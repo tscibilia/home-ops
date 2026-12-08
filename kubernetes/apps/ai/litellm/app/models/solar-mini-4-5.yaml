@@ -1,0 +1,40 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/litellm.home-operations.com/litellmmodel_v1alpha1.json
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
+  name: &name solar-mini-4-5
+spec:
+  # Sparse MoE: 34B total / 3B active, text-only, 524K context, thinking off, 157 tok/s.
+  modelName: *name
+  params:
+    model: openai/upstage/solar-mini-4-5
+    apiBase: https://openrouter.ai/api/v1
+    apiKeyRef:
+      name: litellm-secret
+      key: OPENROUTER_API_KEY
+    additional:
+      extra_body:
+        provider:
+          order: ["upstage"]
+          allow_fallbacks: false
+          zdr: true # zero data retention
+        reasoning:
+          # Thinking is off upstream by default; pinned to never add latency.
+          effort: none
+  info:
+    mode: chat
+    maxTokens: 131072
+    maxInputTokens: 393216 # 524288 context minus 131072 output
+    maxOutputTokens: 131072
+    supportsFunctionCalling: true
+    supportsPromptCaching: true
+    supportsVision: false
+    extra:
+      # No thinking here; an empty list makes LiteLLM drop the effort clients.
+      reasoning_effort_levels: []
+      supports_reasoning: true
+      # Upstage via OpenRouter: $0.01 in / $0.04 out / $0.001 cached read per 1M
+      input_cost_per_token: 0.0000000100
+      cache_read_input_token_cost: 0.0000000010
+      output_cost_per_token: 0.0000000400
