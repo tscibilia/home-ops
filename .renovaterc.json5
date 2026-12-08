@@ -13,4 +13,6 @@
     "github>tscibilia/home-ops//.renovate/overrides.json5",
     ":timezone(America/New_York)",
   ],
+  // Arm GitHub's native auto-merge instead of Renovate merging as the bot.
+  platformAutomerge: true,
 }
