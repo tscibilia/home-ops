@@ -17,10 +17,12 @@ repository and answers in the PR is worth more than two that each do half.
   its `LiteLLMTeam`/`LiteLLMVirtualKey` are removed, as is the `konflate`
   deployment and its MCP registration. Kritika runs in `kritika-system`, two
   replicas, behind `envoy-external` at `kritika.<domain>`.
-- **Models are the existing litellm fleet.** `inkling-2-mini` reviews and
-  `inkling-2-small` scores confidence, each on its PrimeIntellect flex tier
-  first and its standard tier as the fallback; `voyage-code-4` indexes code.
-  One litellm virtual key is scoped to those five models.
+- **Models are the existing litellm fleet.** `inkling-2-small` reviews on its
+  PrimeIntellect flex tier, with its standard tier as the fallback; it scores
+  confidence on the standard tier, with flex as the fallback. Mini left the
+  review path after exhausting its 60-step budget on PR #5440.
+  `voyage-code-4` indexes code. One litellm virtual key is scoped to those
+  models.
 - **OpenRouter models route to zero-retention endpoints.** `provider.zdr` is
   set on every OpenRouter-routed model, which excludes endpoints that retain
   prompts. Flex and standard tiers are separate litellm models because kritika
