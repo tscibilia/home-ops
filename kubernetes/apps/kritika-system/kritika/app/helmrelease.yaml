@@ -22,16 +22,17 @@ spec:
         admin:
           password: { env: KRITIKA_AUTH_ADMIN_PASSWORD }
       review:
-        # Flex tier first; a failure moves to the standard tier rather than a hidden,
-        # pricier OpenRouter fallback, so one price per model holds.
-        model: litellm/inkling-2-mini-flex
-        fallback: litellm-fallback/inkling-2-mini
+        # Small (17B active) on flex: mini burned its 60-step budget on tool calls.
+        # A failed call moves to standard-tier small; one price per tier keeps costs exact.
+        model: litellm/inkling-2-small-flex
+        fallback: litellm-fallback/inkling-2-small
         # AUTO-APPROVE SWITCH: add `approve: {risk: low}` below to let low-risk
         # reviews approve themselves. Left off until the reviews are trusted.
         # approve: true
       confidence:
-        model: litellm/inkling-2-small-flex
-        fallback: litellm-fallback/inkling-2-small
+        # Standard tier for the single scoring call; flex is its fallback.
+        model: litellm-fallback/inkling-2-small
+        fallback: litellm/inkling-2-small-flex
         threshold: 4
       embedding:
         model: litellm/voyage-code-4
