@@ -15,6 +15,4 @@
   ],
   // Arm GitHub's native auto-merge instead of Renovate merging as the bot.
   platformAutomerge: true,
-  // Digest updates often carry no release timestamp; do not hold them forever.
-  minimumReleaseAgeBehaviour: "timestamp-optional",
 }

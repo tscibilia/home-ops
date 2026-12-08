@@ -6,7 +6,6 @@
     {
       description: "Auto-merge patch and digest updates",
       matchUpdateTypes: ["patch", "digest"],
-      minimumReleaseAge: "3 days",
       automerge: true,
       automergeType: "pr",
       ignoreTests: false,
@@ -36,17 +35,6 @@
       matchUpdateTypes: ["minor", "patch", "digest"],
       automerge: true,
       automergeType: "pr",
-      minimumReleaseAge: "3 days",
-      ignoreTests: true,
-    },
-    {
-      description: "Auto-merge trusted GitHub Actions",
-      matchManagers: ["github-actions"],
-      matchPackageNames: ["/^actions\\//", "/^renovatebot\\//"],
-      matchUpdateTypes: ["minor", "patch", "digest"],
-      automerge: true,
-      automergeType: "pr",
-      minimumReleaseAge: "1 minute",
       ignoreTests: true,
     },
     {
