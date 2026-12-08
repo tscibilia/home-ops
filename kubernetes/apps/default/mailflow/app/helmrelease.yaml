@@ -22,7 +22,7 @@ spec:
           app:
             image:
               repository: ghcr.io/maathimself/mailflow-backend
-              tag: 4.5.2@sha256:0b4c8c02204b770f0a38783eb576c739b17dcab3aab780dc5b03ea87e6a6b95f
+              tag: 4.5.3@sha256:07da3691f822b75986fa5fa011e6b8fca0512de7144ab590fe02304cc7948f70
             env:
               NODE_ENV: production
               PORT: &apiPort 3000
@@ -70,7 +70,7 @@ spec:
           app:
             image:
               repository: ghcr.io/maathimself/mailflow-frontend
-              tag: 4.5.2@sha256:60c959ad7b76ab8ea7b53f073caefc18a6d8f87345e31550ba72c59f36c7e335
+              tag: 4.5.3@sha256:49f1919754a25a3c10ef625dcde102846bcaa978d07c9015e10d41940f09dd33
             env:
               # Envoy terminates TLS; Caddy serves plain HTTP on 80 behind it.
               TLS_MODE: "off"
