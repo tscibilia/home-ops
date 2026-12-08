@@ -263,13 +263,14 @@ def skill_headings():
 def github_redirect_links():
     """A github.com issue/PR URL or a bare owner/repo#N opens a cross-reference event.
 
-    Same-repo references are written #N. ADRs are immutable, so they are skipped.
+    Same-repo references are written #N. ADRs are immutable, so they are skipped,
+    and so are hidden directories — their notes are scratch, not repo docs.
     """
     failures = []
     for path in sorted(ROOT.rglob("*.md")):
         rel = path.relative_to(ROOT)
         if (
-            rel.parts[0] == ".git"
+            any(part.startswith(".") for part in rel.parts[:-1])
             or "node_modules" in rel.parts
             or rel.parts[:2] == ("docs", "adr")
         ):
