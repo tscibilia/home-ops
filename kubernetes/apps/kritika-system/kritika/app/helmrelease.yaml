@@ -26,9 +26,10 @@ spec:
         # pricier OpenRouter fallback, so one price per model holds.
         model: litellm/inkling-2-mini-flex
         fallback: litellm-fallback/inkling-2-mini
-        # AUTO-APPROVE SWITCH: add `approve: {risk: low}` below to let low-risk
-        # reviews approve themselves. Left off until the reviews are trusted.
-        # approve: true
+        # Trial: any open finding withholds approval; medium risk or lower passes.
+        approve:
+          findings: none
+          risk: medium
       confidence:
         model: litellm/inkling-2-small-flex
         fallback: litellm-fallback/inkling-2-small
