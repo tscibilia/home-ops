@@ -1,0 +1,37 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/litellm.home-operations.com/litellmmodel_v1alpha1.json
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
+  name: &name inkling-2-mini-flex
+spec:
+  # Open-weight multimodal looped MoE reasoning model: 3.4B active / 26.4B total.
+  modelName: *name
+  params:
+    model: openai/thinkingmachines/inkling-2-mini
+    apiBase: https://openrouter.ai/api/v1
+    apiKeyRef:
+      name: litellm-secret
+      key: OPENROUTER_API_KEY
+    additional:
+      extra_body:
+        provider:
+          # PrimeIntellect's flex tier alone: $0.0375/$0.15. No OpenRouter fallbacks; a failed
+          # step fails over to the standard-tier model rather than costing twice as much.
+          order: ["primeintellect/flex"]
+          allow_fallbacks: false
+          zdr: true # zero data retention
+  info:
+    mode: chat
+    maxTokens: 65536
+    maxInputTokens: 1048576
+    maxOutputTokens: 65536
+    supportsFunctionCalling: true
+    supportsPromptCaching: true
+    supportsVision: true
+    extra:
+      supports_reasoning: true
+      # PrimeIntellect flex via OpenRouter: $0.0375 in / $0.15 out / $0.0075 cached read per 1M
+      input_cost_per_token: 0.0000000375
+      cache_read_input_token_cost: 0.0000000075
+      output_cost_per_token: 0.00000015

@@ -16,16 +16,12 @@ data:
             context_length: 131072
           deepseek-v4.1-flash:
             context_length: 1048560
-          deepseek-v4-flash:
-            context_length: 1048576
-          # Image models. Hermes has no image-generation auxiliary task, so these
-          # are reachable only when a turn names them explicitly.
-          nano-banana-2-lite:
-            context_length: 65536
+          # Hermes has no image-generation auxiliary task, so this model is
+          # reachable only when a turn names it explicitly.
           qwen-image-3:
             context_length: 65536
     model:
-      default: deepseek-v4-flash
+      default: deepseek-v4.1-flash
       provider: litellm
     # Ordered by what each rung survives: a provider fault, then a WAN fault.
     fallback_providers:
@@ -88,8 +84,6 @@ data:
           reference_models:
             - provider: custom:litellm
               model: qwen-local
-            - provider: custom:litellm
-              model: deepseek-v4-flash
             - provider: custom:litellm
               model: deepseek-v4.1-flash
           aggregator:
@@ -157,7 +151,7 @@ data:
           remembering him is the whole job.
 
           To make a picture, use qwen-image-3 — it returns an image and no
-          text. Use nano-banana-2-lite only when he asks for it.
+          text.
       allow_mentions:
         everyone: false
         roles: false

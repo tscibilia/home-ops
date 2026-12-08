@@ -20,6 +20,7 @@ spec:
           # relace $0.12/$0.50, river $0.0864/$0.3456. max_price filters on prompt AND completion.
           order: ["deepinfra", "wafer/us", "relace", "river"]
           allow_fallbacks: true
+          zdr: true
           max_price:
             prompt: 0.14
             completion: 0.50

@@ -52,7 +52,7 @@ modelRoles:
   commit: litellm/qwen-local-fast
   tiny: litellm/qwen-local-fast:auto
   smol: litellm/qwen-local:low
-  task: litellm/inkling-2-small:auto
+  task: litellm/inkling-2-mini:auto
   plan: litellm/deepseek-v4.1-flash:high
   vision: litellm/qwen-local:high
   web: web/searxng

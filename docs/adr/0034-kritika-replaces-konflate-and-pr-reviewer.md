@@ -17,10 +17,15 @@ repository and answers in the PR is worth more than two that each do half.
   its `LiteLLMTeam`/`LiteLLMVirtualKey` are removed, as is the `konflate`
   deployment and its MCP registration. Kritika runs in `kritika-system`, two
   replicas, behind `envoy-external` at `kritika.<domain>`.
-- **Models are the existing litellm fleet.** `flint-v1.1` reviews,
-  `inkling-2-small` is the gateway-side fallback and the confidence scorer,
-  `memini-embed` (Qwen3-Embedding-0.6B, 1024 dims) indexes code. One litellm
-  virtual key scoped to those three models.
+- **Models are the existing litellm fleet.** `inkling-2-mini` reviews and
+  `inkling-2-small` scores confidence, each on its PrimeIntellect flex tier
+  first and its standard tier as the fallback; `voyage-code-4` indexes code.
+  One litellm virtual key is scoped to those five models.
+- **OpenRouter models route to zero-retention endpoints.** `provider.zdr` is
+  set on every OpenRouter-routed model, which excludes endpoints that retain
+  prompts. Flex and standard tiers are separate litellm models because kritika
+  cannot see which tier served a step and litellm reports no per-call cost, so
+  one model has to carry one price.
 - **The database lives on `pg-main`**, following ADR-0033 rather than
   kritika's example of a dedicated cluster. `kritika_owner` owns the database
   and runs migrations; `kritika_app` owns nothing and is not a member of the

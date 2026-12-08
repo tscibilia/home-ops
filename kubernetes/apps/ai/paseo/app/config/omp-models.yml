@@ -26,12 +26,16 @@ providers:
     modelOverrides:
       comfyui:
         name: ComfyUI (GPU wake switch)
-      deepseek-v4-flash:
-        name: DeepSeek V4 Flash
       deepseek-v4.1-flash:
         name: DeepSeek V4.1 Flash
+      inkling-2-mini:
+        name: Inkling 2 Mini
+      inkling-2-mini-flex:
+        name: Inkling 2 Mini (Flex)
       inkling-2-small:
         name: Inkling 2 Small
+      inkling-2-small-flex:
+        name: Inkling 2 Small (Flex)
       jev-1:
         name: Jev-1.14 (System One)
       kimi-k3.1:
@@ -40,8 +44,6 @@ providers:
         name: Memini Embed
       memini-rerank:
         name: Memini Rerank
-      nano-banana-2-lite:
-        name: Gemini 3.1 Flash Lite Image
       qwen-image-3:
         name: Qwen Image 3
       # Qwen4 only accepts low/high/xhigh (plus off via the fast model);
@@ -53,9 +55,6 @@ providers:
           mode: effort
           efforts: [low, high, xhigh]
           defaultLevel: high
-      qwen-local-assist:
-        name: Qwen4 35B-A3B (assist)
-        tokenizer: qwen3
       qwen-local-fast:
         name: Qwen4 35B-A3B (fast)
         tokenizer: qwen3
