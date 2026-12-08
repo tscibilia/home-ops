@@ -121,7 +121,7 @@ Full list by namespace. The source of truth is `kubernetes/apps/`; the list belo
 
 - agregarr _(home media aggregator dashboard)_ [kopiur]
 - airwave [cnpg]
-- autobrr _(torrent automation)_ [kopiur, zeroscaler, oidc]
+- autobrr _(torrent automation)_ [kopiur, oidc]
 - bazarr _(subtitles)_ [kopiur, auth, zeroscaler]
 - bookorbit [kopiur, cnpg, zeroscaler, oidc]
 - cleanrr

@@ -6,7 +6,6 @@ metadata:
   name: &app autobrr
 spec:
   components:
-    - ../../../../components/zeroscaler
     - ../../../../components/kopiur/backup
   dependsOn:
     - name: secret-stores
