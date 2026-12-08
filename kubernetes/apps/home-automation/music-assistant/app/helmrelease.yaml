@@ -114,6 +114,10 @@ spec:
         fsGroupChangePolicy: OnRootMismatch
     service:
       app:
+        annotations:
+          gatus.home-operations.com/enabled: "true"
+          gatus.home-operations.com/endpoint: |
+            group: "services"
         controller: *app
         ports:
           http:
@@ -124,8 +128,8 @@ spec:
     route:
       app:
         annotations:
-          gatus.home-operations.com/endpoint: |-
-            conditions: ["[STATUS] == 200"]
+          # envoy-internal routes are guarded DNS probes; HTTP-status conditions never pass.
+          gatus.home-operations.com/enabled: "false"
         hostnames: ["${GATUS_SUBDOMAIN}.${SECRET_DOMAIN}"]
         parentRefs:
           - name: envoy-internal
