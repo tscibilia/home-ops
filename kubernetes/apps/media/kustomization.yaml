@@ -8,7 +8,6 @@ components:
   - ../../components/secrets
 resources:
   - ./namespace.yaml
-  - ./airwave/ks.yaml
   - ./autobrr/ks.yaml
   - ./bazarr/ks.yaml
   - ./bookorbit/ks.yaml
