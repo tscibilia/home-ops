@@ -51,10 +51,10 @@ The pool only _enforces_ the invariant; it never decides who should own the
 slot. That decision comes from `ModelRouter/ai3090-router`, whose activator
 scales a member up when a request names it. So the switch is a chat message:
 
-| Want      | Do                                                                                                    |
-| --------- | ----------------------------------------------------------------------------------------------------- |
-| ComfyUI   | send anything to model `comfyui` (open-webui picker, hermes, or a POST to `litellm.${SECRET_DOMAIN}`) |
-| Qwen back | nothing — the next `qwen-local` request drains ComfyUI and reloads it                                 |
+| Want      | Do                                                                                 |
+| --------- | ---------------------------------------------------------------------------------- |
+| ComfyUI   | send anything to model `comfyui` (hermes, or a POST to `litellm.${SECRET_DOMAIN}`) |
+| Qwen back | nothing — the next `qwen-local` request drains ComfyUI and reloads it              |
 
 `defaultRouteStrategy: BackendNameMatch` is what makes naming the model route
 to that backend. ComfyUI's web UI can never trigger this itself: the activator
