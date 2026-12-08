@@ -1,5 +1,15 @@
 ---
 # yaml-language-server: $schema=https://kritika.home-operations.com/kritika.schema.json
+confidence:
+  # Renovate patch/digest PRs must reach 5/5 for Kritika / Review to pass; other
+  # PRs show their score and are not held by the gate.
+  threshold: 5
+  gate:
+    when:
+      - name: renovate-patch-digest
+        expr: >-
+          pr.headRef.startsWith("renovate/") &&
+          pr.labels.exists(l, l.name in ["type/patch", "type/digest"])
 skills:
   scope:
     # Local harness skill; never offer its "do not publish" instructions to the bot.

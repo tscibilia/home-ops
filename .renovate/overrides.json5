@@ -28,6 +28,12 @@
   ],
   packageRules: [
     {
+      // GitHub Actions wait 3 days; all other patch/digest auto-merge immediately.
+      description: "Hold GitHub Actions for 3 days",
+      matchManagers: ["github-actions"],
+      minimumReleaseAge: "3 days",
+    },
+    {
       // The flux manager extracts this GitRepository but cannot resolve a digest without ref.tag.
       // Suppress that duplicate; the git-refs custom manager above is the working path.
       description: "inbox-zero: suppress the flux manager's unupdatable GitRepository commit dep",
