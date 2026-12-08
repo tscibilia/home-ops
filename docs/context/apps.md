@@ -119,7 +119,6 @@ Full list by namespace. The source of truth is `kubernetes/apps/`; the list belo
 
 ## media
 
-- airwave [cnpg]
 - autobrr _(torrent automation)_ [kopiur, oidc]
 - bazarr _(subtitles)_ [kopiur, auth, zeroscaler]
 - bookorbit [kopiur, cnpg, zeroscaler, oidc]
