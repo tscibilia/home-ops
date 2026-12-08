@@ -71,3 +71,11 @@ repository and answers in the PR is worth more than two that each do half.
   suspended. Restoring it means re-adding the workflow and its litellm key.
 - Node rolls are still manual for schematic changes (tuppr ignores them), so the
   gVisor runtime class is inert until that roll happens.
+
+## Trial note (2026-12-08)
+
+Auto-approval is on trial, amending the "Auto-approval stays off" decision
+above: `review.approve` is `findings: none` and `risk: medium`. Any open
+finding withholds approval, so a review comment parks the pull request until
+a later review finds it fixed or someone dismisses it. Remove the `approve`
+block from the HelmRelease to end the trial.
