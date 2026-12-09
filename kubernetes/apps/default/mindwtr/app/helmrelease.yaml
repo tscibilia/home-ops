@@ -1,0 +1,224 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app mindwtr
+spec:
+  chart:
+    kind: OCIRepository
+    spec:
+      url: oci://ghcr.io/bjw-s-labs/helm/app-template
+      ref:
+        tag: 5.3.0
+  interval: 1h
+  values:
+    controllers:
+      cloud:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        containers:
+          app:
+            image:
+              repository: ghcr.io/dongdongbh/mindwtr-cloud
+              tag: 1.3.9@sha256:9bd240a1da46f18e38ca93fe105faad7d79667d1bf12a156250a92700a28aede
+            env:
+              MINDWTR_CLOUD_AUTH_TOKENS:
+                valueFrom:
+                  secretKeyRef:
+                    name: "{{ .Release.Name }}-secret"
+                    key: MINDWTR_CLOUD_AUTH_TOKENS
+              MINDWTR_CLOUD_CORS_ORIGIN: https://mindwtr.${SECRET_DOMAIN}
+            probes:
+              liveness: &cloudProbes
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /health
+                    port: &cloudPort 8787
+              readiness:
+                <<: *cloudProbes
+                spec:
+                  httpGet:
+                    path: /ready
+                    port: *cloudPort
+              startup:
+                <<: *cloudProbes
+                spec:
+                  httpGet:
+                    path: /health
+                    port: *cloudPort
+                  failureThreshold: 30
+                  periodSeconds: 5
+            resources:
+              requests:
+                cpu: 10m
+                memory: 64Mi
+              limits:
+                memory: 512Mi
+            securityContext: &securityContext
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+        pod:
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            fsGroup: 1000
+            fsGroupChangePolicy: OnRootMismatch
+      web:
+        containers:
+          app:
+            image:
+              repository: ghcr.io/dongdongbh/mindwtr-app
+              tag: 1.3.9@sha256:91eb0e968593e898bbeae02e86879b76bc56b93f1bb03a5fa7a27e18c2db54cf
+            # nginx's entrypoint runs as root to chown /var/cache/nginx, so
+            # this container keeps CHOWN/SETUID/SETGID and no pod securityContext.
+            probes:
+              liveness: &webProbes
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /
+                    port: &webPort 5173
+              readiness: *webProbes
+            resources:
+              requests:
+                cpu: 10m
+                memory: 16Mi
+              limits:
+                memory: 128Mi
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop: ["ALL"]
+                add: ["CHOWN", "SETUID", "SETGID"]
+      mcp:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        containers:
+          app:
+            image:
+              repository: ghcr.io/dongdongbh/mindwtr-mcp
+              tag: 1.1.15@sha256:6d5f5904bfc9c8e965464b94dd39666e9262f828c858706b830e17fd1269a5e8
+            args:
+              - "--http"
+              - "--http-host"
+              - "0.0.0.0"
+              - "--http-port"
+              - "8722"
+              - "--cloud-allow-insecure-http=true"
+            env:
+              MINDWTR_MCP_CLOUD_TOKEN:
+                valueFrom:
+                  secretKeyRef:
+                    name: "{{ .Release.Name }}-secret"
+                    key: MINDWTR_MCP_CLOUD_TOKEN
+              MINDWTR_MCP_CLOUD_URL: http://mindwtr-cloud.default.svc.cluster.local:8787
+              MINDWTR_MCP_HTTP_TOKEN:
+                valueFrom:
+                  secretKeyRef:
+                    name: "{{ .Release.Name }}-secret"
+                    key: MINDWTR_MCP_HTTP_TOKEN
+            probes:
+              liveness: &mcpProbes
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /healthz
+                    port: &mcpPort 8722
+              readiness: *mcpProbes
+            resources:
+              requests:
+                cpu: 10m
+                memory: 32Mi
+              limits:
+                memory: 256Mi
+            securityContext: *securityContext
+        pod:
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+    service:
+      cloud:
+        controller: cloud
+        ports:
+          http:
+            port: *cloudPort
+      web:
+        annotations:
+          gatus.home-operations.com/enabled: "true"
+        controller: web
+        ports:
+          http:
+            port: *webPort
+      mcp:
+        controller: mcp
+        ports:
+          http:
+            port: *mcpPort
+    route:
+      api:
+        annotations:
+          gatus.home-operations.com/enabled: "false"
+        hostnames: ["{{ .Release.Name }}.${SECRET_DOMAIN}"]
+        parentRefs:
+          - name: envoy-internal
+            namespace: network
+        rules:
+          - matches:
+              - path:
+                  type: PathPrefix
+                  value: /mcp
+            backendRefs:
+              - identifier: mcp
+                port: *mcpPort
+          - matches:
+              - path:
+                  type: PathPrefix
+                  value: /v1
+              - path:
+                  type: Exact
+                  value: /health
+              - path:
+                  type: Exact
+                  value: /ready
+            backendRefs:
+              - identifier: cloud
+                port: *cloudPort
+      web:
+        annotations:
+          gatus.home-operations.com/enabled: "false"
+        hostnames: ["{{ .Release.Name }}.${SECRET_DOMAIN}"]
+        parentRefs:
+          - name: envoy-internal
+            namespace: network
+        rules:
+          - matches:
+              - path:
+                  type: PathPrefix
+                  value: /
+            backendRefs:
+              - identifier: web
+                port: *webPort
+    persistence:
+      data:
+        existingClaim: *app
+        advancedMounts:
+          cloud:
+            app:
+              - path: /app/cloud_data
+      tmp:
+        type: emptyDir
+        advancedMounts:
+          cloud:
+            app:
+              - path: /tmp
+          mcp:
+            app:
+              - path: /tmp
