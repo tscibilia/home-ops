@@ -1,7 +1,8 @@
 # kritika replaces konflate and the pr-reviewer action
 
-**Status:** accepted · auto-approval on trial (2026-12-08)
+**Status:** accepted
 **Date:** 2026-12-06
+**Trial:** auto-approval (2026-12-08)
 
 [Issue #5111](https://redirect.github.com/tscibilia/home-ops/issues/5111) evaluated [kritika](https://redirect.github.com/home-operations/kritika) and recommended holding it. The review bot churn was real: 126 releases in 53 days to `0.0.126`, a model switch reverted the same day, and the README still calls the configuration unstable. The decision here is to adopt it anyway and retire both reviewers it replaces, because one reviewer that renders, reads the repository and answers in the PR is worth more than two that each do half.
 

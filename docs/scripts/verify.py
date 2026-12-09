@@ -22,6 +22,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 CONTEXT = ROOT / "docs" / "context"
+ADR = ROOT / "docs" / "adr"
 COMPONENTS = ROOT / "kubernetes" / "components"
 ADD_APP = ROOT / ".agents" / "skills" / "add-app"
 
@@ -290,6 +291,19 @@ def github_redirect_links():
                 failures.append(
                     f"{rel}:{lineno}: bare {match.group(0)} — write #N or link through redirect.github.com"
                 )
+    return failures
+
+
+@check("adr-status", "ADR status is exactly accepted or superseded")
+def adr_status():
+    allowed = {"accepted", "superseded"}
+    failures = []
+    for path in sorted(ADR.glob("*.md")):
+        match = re.search(r"^\*\*Status:\*\* (.+)$", path.read_text(), re.M)
+        if not match:
+            failures.append(f"{path.name}: missing **Status:** line")
+        elif match.group(1).strip() not in allowed:
+            failures.append(f"{path.name}: status {match.group(1).strip()!r}")
     return failures
 
 

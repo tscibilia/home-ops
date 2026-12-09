@@ -3,6 +3,7 @@
 **Status:** accepted
 **Date:** 2026-12-01
 **Supersedes:** the VPS coturn relay decision (git history; PRs #5182, #5184, #5202)
+**Known issue:** #5485
 
 PairDrop's signaling works over HTTPS/WebSocket, but WebRTC media needs a UDP path. A public coturn on the VPS was deployed for that. Its Prometheus counters over its whole life showed ICE control traffic only — 430 packets, five allocation episodes, zero relayed media bytes — including a verified off-LAN transfer. STUN-derived `srflx` candidates connected every tested pair, so the relay cost a public UDP surface and a static credential for no media.
 
@@ -17,4 +18,3 @@ PairDrop's signaling works over HTTPS/WebSocket, but WebRTC media needs a UDP pa
 - CGNAT and symmetric-NAT pairs fail the transfer with a UI error. `WS_FALLBACK` stays off, so there is no server-mediated fallback.
 - The ICE server set is upstream code; a digest-pinned image bump is the only way it changes, and the bump's diff shows it.
 - Re-adding a relay is cheap: the compose file, UFW specs, and `RTC_CONFIG` mount remain in git history.
-- Known issue: #5485.

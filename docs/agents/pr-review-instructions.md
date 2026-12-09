@@ -15,7 +15,15 @@ awareness" note in the review.
 
 ## ADR status
 
-Only ADRs with `**Status:** accepted` are binding. A `superseded` ADR is history — cite it as background, never as a current rule. When an ADR and `docs/context/` disagree, `docs/context/` describes the current state and the ADR explains why.
+`**Status:**` is exactly one token — `accepted` or `superseded` — and `just docs test` rejects anything else. Conditions are separate lines and do not change the status:
+
+- `**Superseded by:**` — full replacement; the ADR is history.
+- `**Superseded (partial):**` — the named part is history; the rest is binding.
+- `**Amended:**` / `**Amended by:**` — read the amendment.
+- `**Trial:**` — binding, but the named setting is under trial.
+- `**Known issue:**` — binding, with a tracked defect.
+
+Only `accepted` is binding. A `superseded` ADR is history — cite it as background, never as a current rule. When an ADR and `docs/context/` disagree, `docs/context/` describes the current state and the ADR explains why.
 
 ## Documented conventions to honour without reporting
 

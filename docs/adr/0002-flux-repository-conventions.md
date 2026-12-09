@@ -97,7 +97,6 @@ resources:
 components:
     - ../../components/alerts
     - ../../components/secrets
-    - ../../components/kopiur/secret # only where the namespace has kopiur-backed apps
 ```
 
 App components (`auth`, `cnpg`, `kopiur/backup`, `zeroscaler`) go in the app's own `ks.yaml` instead — see `docs/context/components.md`.

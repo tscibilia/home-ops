@@ -1,6 +1,7 @@
 # Pangolin for external ingress
 
-**Status:** superseded by [ADR-0015](0015-towonel-over-pangolin.md)
+**Status:** superseded
+**Superseded by:** [ADR-0015](0015-towonel-over-pangolin.md)
 **Date:** 2026-05-02
 **Supersedes:** [ADR-0001](0001-follow-onedr0p-cluster-template.md) (cloudflared)
 **Reconstructed:** from `e95f52bd8` (2026-08-08), the commit that retired it

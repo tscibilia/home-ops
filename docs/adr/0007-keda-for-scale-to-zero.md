@@ -1,6 +1,7 @@
 # KEDA for scale-to-zero
 
-**Status:** superseded by [ADR-0010](0010-zeroscaler-over-keda.md)
+**Status:** superseded
+**Superseded by:** [ADR-0010](0010-zeroscaler-over-keda.md)
 **Date:** 2025-06-14
 **Reconstructed:** from `c13968e9a` (2026-05-17), the commit that removed it
 

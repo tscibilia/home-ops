@@ -1,6 +1,7 @@
 # Separate pgvector cluster for vector workloads
 
-**Status:** superseded by [ADR-0028](0028-consolidate-cnpg-clusters.md)
+**Status:** superseded
+**Superseded by:** [ADR-0028](0028-consolidate-cnpg-clusters.md)
 **Date:** 2026-05-21
 **Refines:** [ADR-0004](0004-cloudnativepg-for-postgresql.md)
 
