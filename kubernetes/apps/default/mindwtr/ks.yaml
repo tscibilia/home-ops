@@ -1,0 +1,30 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: &app mindwtr
+spec:
+  components:
+    - ../../../../components/auth
+    - ../../../../components/kopiur/backup
+  dependsOn:
+    - name: secret-stores
+      namespace: external-secrets
+    - name: kopiur
+      namespace: kopiur-system
+  interval: 1h
+  path: ./kubernetes/apps/default/mindwtr/app
+  postBuild:
+    substitute:
+      APP: *app
+      EXT_AUTH_TARGET: mindwtr-web
+      KOPIUR_CAPACITY: 2Gi
+    substituteFrom:
+      - kind: Secret
+        name: cluster-secrets
+  prune: true
+  sourceRef:
+    kind: ExternalArtifact
+    name: mindwtr
+  targetNamespace: default

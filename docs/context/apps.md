@@ -54,6 +54,7 @@ Full list by namespace. The source of truth is `kubernetes/apps/`; the list belo
 - kept _(household inventory)_ [kopiur, cnpg, oidc]
 - mailflow _(mail account syncer)_ [cnpg, oidc]
 - mealie _(recipes)_ [kopiur, cnpg, oidc]
+- mindwtr [kopiur, auth]
 - obsidian-couchdb _(CouchDB for Obsidian LiveSync)_ [kopiur]
 - pairdrop _(airdrop alternative)_ [auth]
 - pgadmin _(PostgreSQL web UI)_ [kopiur]
