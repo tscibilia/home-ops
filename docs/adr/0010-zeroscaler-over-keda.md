@@ -2,7 +2,7 @@
 
 **Status:** accepted
 **Date:** 2026-05-17
-**Supersedes:** ADR-0007
+**Supersedes:** [ADR-0007](0007-keda-for-scale-to-zero.md)
 
 KEDA was replaced with a generic `zeroscaler` Kustomize component driving a **native** HorizontalPodAutoscaler against the `probe_success` metric, served through `prometheus-adapter`'s external metrics API. This removed an operator, its CRDs and its bootstrap release in exchange for a component that any app can add in one line.
 

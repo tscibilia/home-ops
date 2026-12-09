@@ -1,9 +1,11 @@
 # CloudNativePG for PostgreSQL
 
-**Status:** accepted
+**Status:** accepted · topology superseded by [ADR-0011](0011-pgvector-cluster-split.md), then [ADR-0028](0028-consolidate-cnpg-clusters.md)
 **Date:** 2025-04-21
 
-Apps needing Postgres get it from a shared CloudNativePG cluster in the `database` namespace rather than a per-app database container, so backup, WAL archival, failover and version upgrades are solved once instead of per app.
+Apps needing Postgres get it from a shared CloudNativePG cluster rather than a per-app database container, so backup, WAL archival, failover and version upgrades are solved once instead of per app.
+
+The current topology, namespaces, and credential mechanism are in [ADR-0028](0028-consolidate-cnpg-clusters.md).
 
 ## Consequences
 

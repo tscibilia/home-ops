@@ -2,7 +2,7 @@
 
 **Status:** accepted
 **Date:** 2026-11-19
-**Relates to:** ADR-0019
+**Relates to:** [ADR-0019](0019-agent-opens-prs-cannot-land-them.md)
 
 ADR-0019 relied on an empty ruleset bypass list to stop agents landing changes. That only blocked direct pushes. With `pull_request` at zero required approvals, a write collaborator could still merge its own PR — and `obi-pod-kenobi` did.
 

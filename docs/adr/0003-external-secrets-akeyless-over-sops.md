@@ -2,7 +2,7 @@
 
 **Status:** accepted
 **Date:** 2025-04-06
-**Supersedes:** ADR-0001 (SOPS + age)
+**Supersedes:** [ADR-0001](0001-follow-onedr0p-cluster-template.md) (SOPS + age)
 
 The upstream template encrypts secrets into git with SOPS + age, which means every secret rotation is a commit and every consumer needs the age key. External Secrets Operator was adopted instead, backed by aKeyless as the remote store, so secrets live outside the repo entirely and rotate without a commit.
 

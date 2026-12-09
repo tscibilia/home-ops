@@ -1,0 +1,41 @@
+# Host the Paseo agent daemon in-cluster with scoped credentials
+
+**Status:** accepted
+**Date:** 2026-11-18
+**Amended:** 2026-11-20 (least-privilege kubeconfig)
+**Replaces:** the Paseo architecture, Talos-credential, and kubeconfig ADRs of 2026-11 (#5001, #5003, #5027, #5044)
+
+Paseo is a daemon plus clients: the Windows app, the Linux app, the browser UI, and the phone all attach to one host. A WSL daemon dies with the workstation; the cluster daemon stays up and gives every client the same sessions and worktrees.
+
+## Decision
+
+- Run Paseo in the `ai` namespace on a `ceph-ssd` PVC. `/home/paseo` holds daemon state and is backed up by kopiur; `/workspace` holds git clones and worktrees and is not backed up.
+- Build a child image from `ghcr.io/getpaseo/paseo` in a standalone `tscibilia/containers` repo, baking OMP (`@oh-my-pi/pi-coding-agent`), OpenCode, Bun, Node 24, Python/uv, Go, mise, and the home-ops toolset. The upstream image ships no agent CLIs.
+- Expose the daemon on `envoy-internal` at `paseo.${SECRET_DOMAIN}` with Paseo password auth, and enable the relay for off-LAN and phone use. Native clients authenticate over WebSocket; forward auth breaks that path.
+- Give the pod its own `paseo` ServiceAccount and a `paseo-agent` ClusterRole: `get`/`list`/`watch` on the cluster and `patch`/`update` on Flux resources. The core group is enumerated because RBAC has no deny rules; every other group is wildcarded. **Secrets and ConfigMaps are not readable.** The kubeconfig points `tokenFile` and `certificate-authority` at the projected service-account files, so kubelet rotates the token.
+- Give the pod Talos `os:admin` through a `talos.dev/v1alpha1` `ServiceAccount` named `paseo-talosconfig`, projected next to the kubeconfig. `os:reader` cannot run `apply-config`.
+- Link `kubeconfig` and `talosconfig` at each worktree root through the `worktree.setup` hook in the tracked `paseo.json`; `.mise.toml` points `KUBECONFIG`/`TALOSCONFIG` there.
+- Sign commits with a dedicated SSH signing key on the `obi-pod-kenobi` machine user, push with its fine-grained PAT, and require a signed PR through the branch ruleset. The bot has no bypass.
+- Derive the memini namespace from each repository's git remote/toplevel; do not set `MEMINI_NAMESPACE`.
+
+## Why
+
+A human prompt is not a boundary when the agent writes the code being approved. The earlier `tools.approval.eval: prompt` guard prompted on every `eval` call, could not be granted for a session, did not cover `bash` (`kubectl get secret` ran free), and did not cover subagents (they run headless, so a prompt fails or is skipped). RBAC is the boundary; the `secret-guard` pre-hook is defense in depth, not the boundary.
+
+## Considered options
+
+- **Cluster-admin kubeconfig.** Rejected: a prompt injection or malicious dependency reads it and takes over the cluster.
+- **Read-only ServiceAccount.** Rejected: it cannot repair the cluster, which is the point of the host.
+- **`os:reader` only.** Rejected: `just talos apply-node` calls `apply-config`.
+- **Render a talosconfig from the aKeyless CA.** Rejected: it means signing an `os:admin` client certificate from the CA key inside the pod, where an agent can read it.
+- **Copy the operator's talosconfig into aKeyless.** Rejected: a static long-lived credential and a second copy of a cluster-wide secret.
+- **Forward auth or OIDC.** Rejected: the native clients authenticate to the daemon over WebSocket.
+
+## Consequences
+
+- Blast radius is cluster read, Flux writes, and Talos `os:admin` (reboot, reset, reconfigure any node). Treat the host as a privileged operator workstation, not a sandbox.
+- Secret metadata inspection from the pod is gone; operators inspect from a workstation or a temporary elevated kubeconfig. Destructive recipes (`apply-ks`, `delete-ks`, `node-shell`, `snapshot`/`restore`, `delete-pods`, `scale`, `annotate`, `exec`) need elevation. Reconcile, suspend/resume, and read paths still work.
+- New API groups installed later are unreadable until added to the ClusterRole; the core group is explicit for this reason.
+- Worktree creation depends on the `paseo.json` hook. A checkout without it reaches neither Kubernetes nor Talos.
+- The image is a maintained artifact; Renovate bumps Paseo, OpenCode, OMP, Bun, and the toolset.
+- `/workspace` is disposable. Only `/home/paseo` is backed up; repos are recoverable from GitHub. Clone and PVC caveats live in `docs/context/apps.md`.

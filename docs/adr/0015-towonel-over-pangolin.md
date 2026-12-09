@@ -2,7 +2,7 @@
 
 **Status:** accepted
 **Date:** 2026-08-08
-**Supersedes:** ADR-0009
+**Supersedes:** [ADR-0009](0009-pangolin-for-external-ingress.md)
 
 Public ingress moved from Pangolin (Traefik + WireGuard) to towonel (SNI passthrough over iroh QUIC). DNS points at the VPS on :443, Caddy splits on SNI, and the connection is tunnelled to the in-cluster `envoy-external` gateway — which now terminates TLS itself, so certificates exist in one place instead of two.
 

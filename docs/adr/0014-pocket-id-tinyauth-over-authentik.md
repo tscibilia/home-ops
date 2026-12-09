@@ -2,7 +2,7 @@
 
 **Status:** accepted
 **Date:** 2026-08-05
-**Supersedes:** ADR-0006
+**Supersedes:** [ADR-0006](0006-authentik-for-sso.md)
 
 SSO split into two purpose-built pieces: **pocket-id** as the cluster IdP with an operator that registers clients from `PocketIDOIDCClient` CRs, and **tinyauth** as a single forward-auth proxy for apps with no OIDC support. Client configuration became declarative and git-resident, which it never was under Authentik.
 

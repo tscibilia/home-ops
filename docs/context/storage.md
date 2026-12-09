@@ -19,7 +19,7 @@ The media library is **not** a storage class. Media apps mount it directly as a 
 
 ## Kopiur (PVC Backup/Restore via Kopia)
 
-Kopiur backs up PVCs via Kopia to a `ClusterRepository` on NFS (`clonenas.internal:/mnt/vault/backups/kubernetes/kopia`). Uses `kopiur.home-operations.com/v1alpha1` CRDs (SnapshotPolicy, SnapshotSchedule, Restore). Movers run centrally in `kopiur-system` (`execution.mode: Central`, [ADR-0032](../adr/0032-kopiur-central-execution.md)), which needs the `CrossNamespaceVolumeDataSource` gate on the API server and controller manager plus the CSI provisioner. rclone syncs the NFS repo to B2 separately. ([ADR-0013](../adr/0013-kopiur-over-volsync.md))
+Kopiur backs up PVCs via Kopia to a `ClusterRepository` on NFS (`clonenas.internal:/mnt/vault/backups/kubernetes/kopia`). Uses `kopiur.home-operations.com/v1alpha1` CRDs (SnapshotPolicy, SnapshotSchedule, Restore). Movers run centrally in `kopiur-system` (`execution.mode: Central`, [ADR-0027](../adr/0027-kopiur-central-execution.md)), which needs the `CrossNamespaceVolumeDataSource` gate on the API server and controller manager plus the CSI provisioner. rclone syncs the NFS repo to B2 separately. ([ADR-0013](../adr/0013-kopiur-over-volsync.md))
 
 Backing up an app's PVC, the substitution vars, and the restore procedure are all in `components.md` → `kopiur/backup`.
 
@@ -27,7 +27,7 @@ Backing up an app's PVC, the substitution vars, and the restore procedure are al
 
 **Backups:** layered — pgdumps (via `cnpg` component CronJob) to NFS on `clonenas.internal` (`/mnt/vault/backups/kubernetes/postgres`), and continuous WAL archival via barman-cloud to Backblaze B2.
 
-Clusters ([ADR-0004](../adr/0004-cloudnativepg-for-postgresql.md), [ADR-0033](../adr/0033-consolidate-cnpg-clusters.md) superseding [ADR-0011](../adr/0011-pgvector-cluster-split.md)):
+Clusters ([ADR-0004](../adr/0004-cloudnativepg-for-postgresql.md), [ADR-0028](../adr/0028-consolidate-cnpg-clusters.md) superseding [ADR-0011](../adr/0011-pgvector-cluster-split.md)):
 
 | Cluster      | Namespace     | Purpose          | Notes                                      |
 | ------------ | ------------- | ---------------- | ------------------------------------------ |

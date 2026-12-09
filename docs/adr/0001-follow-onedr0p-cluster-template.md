@@ -11,25 +11,25 @@ This ADR is the **predecessor of record**. Every later divergence supersedes a r
 
 Rendered by the template at init (2025-03-24), or selected shortly after from the options its README recommended.
 
-| Element                             | Source                | Status                 |
-| ----------------------------------- | --------------------- | ---------------------- |
-| Talos Linux                         | template              | accepted               |
-| Flux CD (operator + instance)       | template              | accepted               |
-| Cilium                              | template              | accepted               |
-| CoreDNS                             | template              | accepted               |
-| cert-manager                        | template              | accepted               |
-| metrics-server                      | template              | accepted               |
-| reloader                            | template              | accepted               |
-| spegel                              | template              | accepted               |
-| external-dns                        | template              | accepted               |
-| echo                                | template              | accepted               |
-| Rook Ceph                           | README recommendation | accepted               |
-| OpenEBS (hostpath)                  | README recommendation | accepted               |
-| SOPS + age                          | template              | superseded by ADR-0003 |
-| ingress-nginx (internal + external) | template              | superseded by ADR-0008 |
-| cloudflared                         | template              | superseded by ADR-0009 |
-| k8s-gateway                         | template              | superseded by ADR-0008 |
-| flux-local                          | template              | superseded by ADR-0012 |
+| Element                             | Source                | Status                                                                |
+| ----------------------------------- | --------------------- | --------------------------------------------------------------------- |
+| Talos Linux                         | template              | accepted                                                              |
+| Flux CD (operator + instance)       | template              | accepted                                                              |
+| Cilium                              | template              | accepted                                                              |
+| CoreDNS                             | template              | accepted                                                              |
+| cert-manager                        | template              | accepted                                                              |
+| metrics-server                      | template              | accepted                                                              |
+| reloader                            | template              | accepted                                                              |
+| spegel                              | template              | accepted                                                              |
+| external-dns                        | template              | accepted                                                              |
+| echo                                | template              | accepted                                                              |
+| Rook Ceph                           | README recommendation | accepted                                                              |
+| OpenEBS (hostpath)                  | README recommendation | accepted                                                              |
+| SOPS + age                          | template              | superseded by [ADR-0003](0003-external-secrets-akeyless-over-sops.md) |
+| ingress-nginx (internal + external) | template              | superseded by [ADR-0008](0008-envoy-gateway-over-ingress-nginx.md)    |
+| cloudflared                         | template              | superseded by [ADR-0009](0009-pangolin-for-external-ingress.md)       |
+| k8s-gateway                         | template              | superseded by [ADR-0008](0008-envoy-gateway-over-ingress-nginx.md)    |
+| flux-local                          | template              | superseded by [ADR-0012](0012-konflate-over-flux-local.md)            |
 
 **Editing rule:** this table's `Status` column is the one thing in `docs/adr/` that changes over time — a row is updated only to point at the ADR that superseded it. Nothing else in this file is edited. See `docs/agents/domain.md`.
 

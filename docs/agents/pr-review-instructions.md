@@ -13,6 +13,10 @@ If a pattern is explicitly documented as intentional in `AGENTS.md` (or in the
 conventions listed below), do not surface it as a concern, warning, or "for
 awareness" note in the review.
 
+## ADR status
+
+Only ADRs with `**Status:** accepted` are binding. A `superseded` ADR is history — cite it as background, never as a current rule. When an ADR and `docs/context/` disagree, `docs/context/` describes the current state and the ADR explains why.
+
 ## Documented conventions to honour without reporting
 
 - **`metadata.namespace` is intentionally absent on `HelmRelease` and `Kustomization` resources.** The namespace is injected at build time by kustomize's `namespace:` directive in the per-app `kustomization.yaml` (e.g., `namespace: ai`). **Do not report** the absence of `metadata.namespace` on these resources as an issue.

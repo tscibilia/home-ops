@@ -1,6 +1,6 @@
 # Authentik for SSO
 
-**Status:** superseded by ADR-0014
+**Status:** superseded by [ADR-0014](0014-pocket-id-tinyauth-over-authentik.md)
 **Date:** 2025-05-01
 **Reconstructed:** from `7f02baf9b` (2026-08-05), the commit that removed it
 

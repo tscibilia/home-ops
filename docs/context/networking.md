@@ -42,9 +42,10 @@ route:
 PairDrop runs without `RTC_CONFIG`, so the server advertises the image's
 built-in ICE config: Google STUN only (`stun:stun.l.google.com:19302`). There
 is no TURN relay anywhere; the retired VPS coturn never carried media bytes
-(ADR-0029), and a verified LAN↔remote-WiFi transfer rode on STUN-derived
-`srflx` candidates. Peers that cannot traverse (e.g. CGNAT pairs) fail the
-transfer with a UI error; `WS_FALLBACK` stays off.
+([ADR-0024](../adr/0024-pairdrop-stun-only.md)), and a verified LAN↔remote-WiFi
+transfer rode on STUN-derived `srflx` candidates. Peers that cannot traverse
+(e.g. CGNAT pairs) fail the transfer with a UI error; `WS_FALLBACK` stays off.
+Current transfers fail; see #5485.
 
 The route is behind tinyauth (`components/auth`). With the XFF pin below,
 discovery is one global room for every authenticated session, so the auth gate
