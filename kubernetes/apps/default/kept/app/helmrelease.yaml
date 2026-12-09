@@ -23,7 +23,7 @@ spec:
           01-migrate:
             image: &image
               repository: ghcr.io/keptinventory/kept
-              tag: 1.14.11@sha256:4edcaa95f19b7ec70ebd433cc8d0608ea9937db162c23bd9c02c7cb404cd501d
+              tag: 1.14.12@sha256:8c41aaf92c98988287b05e70a20ef50edac47b84cabc29439567b2994aee2041
             command: ["kept"]
             args: ["migrate"]
             env:
