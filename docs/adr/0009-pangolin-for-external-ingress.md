@@ -1,8 +1,9 @@
 # Pangolin for external ingress
 
-**Status:** superseded by ADR-0015
+**Status:** superseded
+**Superseded by:** [ADR-0015](0015-towonel-over-pangolin.md)
 **Date:** 2026-05-02
-**Supersedes:** ADR-0001 (cloudflared)
+**Supersedes:** [ADR-0001](0001-follow-onedr0p-cluster-template.md) (cloudflared)
 **Reconstructed:** from `e95f52bd8` (2026-08-08), the commit that retired it
 
 Public ingress moved off Cloudflare Tunnel onto a self-hosted VPS running Pangolin (Traefik + WireGuard), reached in-cluster by a `pangolin-operator` managing `NewtSite` resources. The motivation was owning the edge rather than terminating traffic in Cloudflare's network.

@@ -13,6 +13,18 @@ If a pattern is explicitly documented as intentional in `AGENTS.md` (or in the
 conventions listed below), do not surface it as a concern, warning, or "for
 awareness" note in the review.
 
+## ADR status
+
+`**Status:**` is exactly one token — `accepted` or `superseded` — and `just docs test` rejects anything else. Conditions are separate lines and do not change the status:
+
+- `**Superseded by:**` — full replacement; the ADR is history.
+- `**Superseded (partial):**` — the named part is history; the rest is binding.
+- `**Amended:**` / `**Amended by:**` — read the amendment.
+- `**Trial:**` — binding, but the named setting is under trial.
+- `**Known issue:**` — binding, with a tracked defect.
+
+Only `accepted` is binding. A `superseded` ADR is history — cite it as background, never as a current rule. When an ADR and `docs/context/` disagree, `docs/context/` describes the current state and the ADR explains why.
+
 ## Documented conventions to honour without reporting
 
 - **`metadata.namespace` is intentionally absent on `HelmRelease` and `Kustomization` resources.** The namespace is injected at build time by kustomize's `namespace:` directive in the per-app `kustomization.yaml` (e.g., `namespace: ai`). **Do not report** the absence of `metadata.namespace` on these resources as an issue.

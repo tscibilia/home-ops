@@ -3,7 +3,7 @@
 ## ⚠️ Gotchas & Interactions
 
 - **zeroscaler requires a prometheus-adapter metric:** Adding the `zeroscaler` component to `ks.yaml` is not enough — the app also needs a custom metric entry in the `prometheus-adapter` ConfigMap. Component without metric = scaling never triggers, silently.
-- **cnpg does not create the database:** the component supplies credentials and backups. Database and role creation is declarative in the app's `<app>/database/` directory (`Database`/`DatabaseRole`), applied by the app's `<app>-database` Kustomization before the app starts ([ADR-0033](../adr/0033-consolidate-cnpg-clusters.md)). Do not add a `postgres-init` init container or `${APP}-initdb-secret`.
+- **cnpg does not create the database:** the component supplies credentials and backups. Database and role creation is declarative in the app's `<app>/database/` directory (`Database`/`DatabaseRole`), applied by the app's `<app>-database` Kustomization before the app starts ([ADR-0028](../adr/0028-consolidate-cnpg-clusters.md)). Do not add a `postgres-init` init container or `${APP}-initdb-secret`.
 - **Seeded CNPG passwords belong in `database/`, not `app/`:** the `<app>-database` Kustomization health-checks the password ExternalSecret, and the app Kustomization `dependsOn` it — so the `${APP}-pgpass` generator + `PushSecret` pair in `app/` deadlocks the first deploy (role → secret → push → app → database). That Kustomization must set `postBuild.substitute.APP` (it has no other substitutions) or the pair renders with a literal `${APP}` name and fails validation. Also: `/database/cnpg-users` is a `STATIC_SECRET` holding one shared JSON value; `akeyless update-secret-val --custom-field` writes metadata the provider never reads, so there is no safe CLI one-liner. See `components/cnpg/README.md`.
 - **Regenerate the inventory:** Adding or removing an app component changes the app's `[flags]` in `apps.md`. Run `just docs generate` — that list is rendered from disk, not hand-edited.
 - **The kopiur webhook gates every app that uses `kopiur/backup`:** its MutatingWebhookConfiguration has `failurePolicy: Fail` and an empty `namespaceSelector`, so while the webhook is unreachable _every_ kopiur CR write fails and the Flux Kustomization dry-run breaks for all ~39 apps at once. It runs 2 replicas with a PDB and a hostname topology spread so a node drain cannot take it to zero — do not drop it back to one replica, and never "fix" a failure by setting `failurePolicy: Ignore`, which silently skips defaulting.
@@ -25,7 +25,7 @@ Each section below is complete: everything a component needs in a `ks.yaml` is s
 
 ### kopiur/backup — PVC backup to NFS (clonenas) via Kopia
 
-Uses `kopiur.home-operations.com` CRDs (SnapshotPolicy, SnapshotSchedule, Restore) with a `ClusterRepository` pointing to NFS on `clonenas.internal`. ([ADR-0013](../adr/0013-kopiur-over-volsync.md), [ADR-0032](../adr/0032-kopiur-central-execution.md))
+Uses `kopiur.home-operations.com` CRDs (SnapshotPolicy, SnapshotSchedule, Restore) with a `ClusterRepository` pointing to NFS on `clonenas.internal`. ([ADR-0013](../adr/0013-kopiur-over-volsync.md), [ADR-0027](../adr/0027-kopiur-central-execution.md))
 
 ```yaml
 # ks.yaml
@@ -248,7 +248,7 @@ The same file also declares the `password10` / `password32` / `password64` `Pass
 
 ### kopiur repository secret — the Kopia password
 
-The `kopiur-nas-secret` ExternalSecret (`KOPIA_PASSWORD`) sits beside the `ClusterRepository` in `kopiur-system`. Movers run there under `execution.mode: Central`, so no app namespace needs the password. ([ADR-0032](../adr/0032-kopiur-central-execution.md))
+The `kopiur-nas-secret` ExternalSecret (`KOPIA_PASSWORD`) sits beside the `ClusterRepository` in `kopiur-system`. Movers run there under `execution.mode: Central`, so no app namespace needs the password. ([ADR-0027](../adr/0027-kopiur-central-execution.md))
 
 ⚠️ The aKeyless key it reads is `/kubernetes/volsync`, not `/kubernetes/kopiur` — a leftover from before [ADR-0013](../adr/0013-kopiur-over-volsync.md). Renaming it means updating the secret in aKeyless and the ExternalSecret together.
 <!-- verify-ignore: akeyless /kubernetes/kopiur -->  named deliberately above as the path that does *not* exist

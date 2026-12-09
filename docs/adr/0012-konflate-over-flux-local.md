@@ -2,13 +2,14 @@
 
 **Status:** accepted
 **Date:** 2026-06-18
-**Supersedes:** ADR-0001 (flux-local)
+**Supersedes:** [ADR-0001](0001-follow-onedr0p-cluster-template.md) (flux-local)
+**Amended by:** [ADR-0025](0025-fluxinstance-synced-apps.md) (sync path), [ADR-0029](0029-kritika-replaces-konflate-and-pr-reviewer.md) (konflate removed)
 
 Local dry-run rendering moved from `flux-local` to `konflate` (`flate`), which resolves OCI chart sources and `postBuild` substitutions closer to what the cluster actually reconciles.
 
 ## Consequences
 
-- `flate test all` and `flate build all` are the validation entry points; `FLATE_PATH` points at `kubernetes/flux/cluster`.
+- `flate test all` and `flate build all` are the validation entry points; `FLATE_PATH` points at `kubernetes/apps` ([ADR-0025](0025-fluxinstance-synced-apps.md)).
 - Charts served by the private `ocharted` proxy need workstation OCI credentials. The OCIRepositories deliberately carry **no** `secretRef` — ocharted's `auth.bypassNetworks` exempts in-cluster Flux, but a workstation sits outside that CIDR. The fix is `just kube registry-auth`, never a manifest edit.
 - CI and local validation share one tool, so a passing local run means something.
 

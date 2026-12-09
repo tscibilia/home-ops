@@ -2,7 +2,7 @@
 
 **Status:** accepted
 **Date:** 2025-10-21 (nginx removed 2025-11-10)
-**Supersedes:** ADR-0001 (ingress-nginx, k8s-gateway)
+**Supersedes:** [ADR-0001](0001-follow-onedr0p-cluster-template.md) (ingress-nginx, k8s-gateway)
 
 Ingress was moved from ingress-nginx to Envoy Gateway and the Gateway API, replacing per-app `Ingress` objects and their annotation soup with typed `HTTPRoute`, `SecurityPolicy` and `Gateway` resources. Two gateways serve the split: `envoy-internal` for LAN-only apps, `envoy-external` for internet-facing ones.
 

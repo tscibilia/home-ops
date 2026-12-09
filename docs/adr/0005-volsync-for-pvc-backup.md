@@ -1,6 +1,7 @@
 # VolSync for PVC backup
 
-**Status:** superseded by ADR-0013
+**Status:** superseded
+**Superseded by:** [ADR-0013](0013-kopiur-over-volsync.md)
 **Date:** 2025-04-23
 **Reconstructed:** from `574a0c0e2` (2026-07-05), the commit that removed it
 

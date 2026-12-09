@@ -138,6 +138,8 @@ READ FIRST: CONTEXT.md (the map), then the docs/context/ file its routing table
 names for the areas this PR touches, then any ADR in docs/adr/ covering them.
 ADR-0002 governs Flux repository conventions and ks.yaml structure.
 
+Only `**Status:**` exactly `accepted` is binding; `superseded` is history. `**Superseded by:**`, `**Superseded (partial):**`, `**Amended:**`, `**Trial:**`, and `**Known issue:**` are conditions, not statuses.
+
 TASKS
 1. Structure: kubernetes/apps/{namespace}/{app}/ with ks.yaml + app/.
 2. ks.yaml: dependsOn, postBuild.substitute, components, targetNamespace — per ADR-0002.
