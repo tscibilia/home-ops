@@ -6,8 +6,14 @@
     <meta name="description" content="Documentation for the home-ops cluster" />
     <title>home-ops docs</title>
     <link rel="stylesheet" href="//cdn.jsdelivr.net/npm/docsify@5/dist/themes/core.min.css" />
+    <!-- Dark mode via media query; core-dark overrides core theme properties only in dark. -->
+    <link rel="stylesheet" href="//cdn.jsdelivr.net/npm/docsify@5/dist/themes/addons/core-dark.min.css" media="(prefers-color-scheme: dark)" />
+    <style>
+      /* overflow-wrap:anywhere on content links splits ADR numbers; keep index cells whole. */
+      .markdown-section td:first-child a { white-space: nowrap; }
+    </style>
   </head>
-  <body>
+  <body class="sidebar-chevron-left sidebar-chevron-root-hidden sidebar-group-underline sidebar-link-clamp sidebar-toggle-chevron">
     <div id="app">Loading…</div>
     <script>
       window.$docsify = {
