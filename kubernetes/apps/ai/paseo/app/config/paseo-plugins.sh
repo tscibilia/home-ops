@@ -3,12 +3,20 @@
 # hook runs this after the daemon answers /api/health; an install that still
 # carries a registry identity is replaced by the explicit source so updates
 # cannot float. Failures are logged; the daemon is not blocked.
+#
+# Flux postBuild substitution rewrites dollar-open-brace expressions in every
+# resource; avoid them (no substring/array/pattern forms) and use plain "$var".
 
-set -uo pipefail
+set -o pipefail
 
-manifest=${PASEO_PLUGINS_MANIFEST:-/etc/paseo/plugins.json}
-daemon=${PASEO_DAEMON_URL:-http://127.0.0.1:6767}
-dry_run=${DRY_RUN:-0}
+manifest=/etc/paseo/plugins.json
+[ -n "$PASEO_PLUGINS_MANIFEST" ] && manifest=$PASEO_PLUGINS_MANIFEST
+daemon=http://127.0.0.1:6767
+[ -n "$PASEO_DAEMON_URL" ] && daemon=$PASEO_DAEMON_URL
+dry_run=0
+# DRY_RUN is an environment override.
+# shellcheck disable=SC2153
+[ "$DRY_RUN" = "1" ] && dry_run=1
 
 log() { printf '[paseo-plugins] %s\n' "$*"; }
 
@@ -55,12 +63,12 @@ while IFS=$'\t' read -r _key id source ref version; do
   fi
 
   if [ "$dry_run" = 1 ]; then
-    log "would install $id from $source (current=${current:-none}, registry=${registry:-unknown})"
+    log "would install $id from $source (current=$current, registry=$registry)"
     continue
   fi
 
   if [ "$present" = yes ]; then
-    log "replacing $id (current=${current:-none}, registry=${registry:-unknown})"
+    log "replacing $id (current=$current, registry=$registry)"
     paseo plugin remove "$id" >/dev/null || { log "remove $id failed"; continue; }
   fi
 
@@ -68,7 +76,7 @@ while IFS=$'\t' read -r _key id source ref version; do
     log "installing $id from $source at $ref"
     paseo plugin install "$source" --id "$id" --ref "$ref" >/dev/null || { log "install $id failed"; continue; }
   else
-    log "installing $id from ${source}@${version}"
-    paseo plugin install "${source}@${version}" --id "$id" >/dev/null || { log "install $id failed"; continue; }
+    log "installing $id from $source@$version"
+    paseo plugin install "$source@$version" --id "$id" >/dev/null || { log "install $id failed"; continue; }
   fi
 done
