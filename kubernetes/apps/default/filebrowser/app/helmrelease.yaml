@@ -23,7 +23,7 @@ spec:
               # v2 is in beta: Renovate is pinned to 2.x.x-beta via .renovate/overrides.json5 because
               # stable/latest still resolve to v1 and would downgrade.
               repository: ghcr.io/gtsteffaniak/filebrowser
-              tag: 2.2.0-beta@sha256:20b903c5099e435f432ea7d7281db9f51743707e5e56fed3915945777afeb8d4
+              tag: 2.2.1-beta@sha256:166f132acb1831529390371d52146a30360cf02acea126b96f5855aa94cdae7c
             env:
               FILEBROWSER_CONFIG: /config/config.yaml
             probes:
