@@ -41,21 +41,42 @@ installed=$(paseo plugin ls --json 2>/dev/null) || {
   exit 0
 }
 
-jq -r 'to_entries[] | [.key, (.value.id // .key), .value.source, (.value.ref // ""), (.value.version // "")] | @tsv' "$manifest" |
-while IFS=$'\t' read -r _key id source ref version; do
-  [ -n "$id" ] || continue
+jq -r 'to_entries[] | [.key, (.value.id // .key), (.value.source // ""), (.value.ref // ""), (.value.version // "")] | join("\u001f")' "$manifest" |
+while IFS=$'\x1f' read -r key id source ref version; do
+  if [ -z "$id" ] || [ -z "$source" ]; then
+    log "skip $key: missing id or source"
+    continue
+  fi
+  if [ -n "$ref" ] && [ -n "$version" ]; then
+    log "skip $id: set either ref or version, not both"
+    continue
+  fi
+  case "$source" in
+    git:* | github:*) wanted_kind=git ;;
+    npm:*) wanted_kind=npm ;;
+    *)
+      log "skip $id: unsupported source $source"
+      continue
+      ;;
+  esac
+  if [ "$wanted_kind" = git ]; then
+    wanted=$ref
+    if ! grep -Eq '^[0-9a-f]{40}$' <<<"$ref"; then
+      log "skip $id: ref is not a 40-character commit"
+      continue
+    fi
+  else
+    wanted=$version
+    if [ -z "$version" ]; then
+      log "skip $id: no version"
+      continue
+    fi
+  fi
+
   present=$(jq -r --arg id "$id" 'if any(.[]; .id == $id) then "yes" else "no" end' <<<"$installed")
   current=$(jq -r --arg id "$id" '.[] | select(.id == $id) | .installation.currentRevision // ""' <<<"$installed")
   kind=$(jq -r --arg id "$id" '.[] | select(.id == $id) | .installation.identity.kind // ""' <<<"$installed")
   registry=$(jq -r --arg id "$id" '.[] | select(.id == $id) | if .installation.identity.registry then "yes" else "no" end' <<<"$installed")
-
-  if [ -n "$ref" ]; then
-    wanted=$ref
-    wanted_kind=git
-  else
-    wanted=$version
-    wanted_kind=npm
-  fi
 
   if [ "$present" = yes ] && [ "$kind" = "$wanted_kind" ] && [ "$registry" = no ] && [ "$current" = "$wanted" ]; then
     log "$id pinned at $wanted"
