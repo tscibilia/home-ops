@@ -25,6 +25,29 @@
       packageNameTemplate: "https://github.com/elie222/inbox-zero",
       datasourceTemplate: "git-refs",
     },
+    {
+      // Paseo plugins are unsandboxed; the deployment installer compares this digest
+      // to the installed revision and replaces anything that does not match.
+      customType: "regex",
+      description: "Track the pinned Paseo Git plugin revision",
+      managerFilePatterns: ["/^kubernetes\\/apps\\/ai\\/paseo\\/app\\/config\\/plugins\\.json$/"],
+      // Both key orders: the entries are flat JSON objects and an edit may reorder them.
+      matchStrings: [
+        '"source":\\s*"git:(?<depName>[^"]+)"[^}]*"ref":\\s*"(?<currentDigest>[0-9a-f]{40})"',
+        '"ref":\\s*"(?<currentDigest>[0-9a-f]{40})"[^}]*"source":\\s*"git:(?<depName>[^"]+)"',
+      ],
+      datasourceTemplate: "github-digest",
+    },
+    {
+      customType: "regex",
+      description: "Track the pinned Paseo npm plugin version",
+      managerFilePatterns: ["/^kubernetes\\/apps\\/ai\\/paseo\\/app\\/config\\/plugins\\.json$/"],
+      matchStrings: [
+        '"source":\\s*"npm:(?<depName>[^"]+)"[^}]*"version":\\s*"(?<currentValue>[^"]+)"',
+        '"version":\\s*"(?<currentValue>[^"]+)"[^}]*"source":\\s*"npm:(?<depName>[^"]+)"',
+      ],
+      datasourceTemplate: "npm",
+    },
   ],
   packageRules: [
     {
@@ -139,6 +162,12 @@
       matchManagers: ["mise"],
       matchDepNames: ["python"],
       minimumReleaseAge: "28 days",
+    },
+    {
+      // Keep last: it must win over the broad patch/digest auto-merge rule in autoMerge.json5.
+      description: "Hold Paseo plugin pins for review",
+      matchPackageNames: ["RoundRedDot/better-paseo", "paseo-plugin-secure-input"],
+      automerge: false,
     },
   ],
 }

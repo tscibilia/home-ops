@@ -2,7 +2,7 @@
 
 **Status:** accepted
 **Date:** 2026-11-18
-**Amended:** 2026-11-20 (least-privilege kubeconfig)
+**Amended:** 2026-11-20 (least-privilege kubeconfig), 2026-12-10 (per-workspace toolchain)
 **Replaces:** the Paseo architecture, Talos-credential, and kubeconfig ADRs of 2026-11 (#5001, #5003, #5027, #5044)
 
 Paseo is a daemon plus clients: the Windows app, the Linux app, the browser UI, and the phone all attach to one host. A WSL daemon dies with the workstation; the cluster daemon stays up and gives every client the same sessions and worktrees.
@@ -10,7 +10,8 @@ Paseo is a daemon plus clients: the Windows app, the Linux app, the browser UI, 
 ## Decision
 
 - Run Paseo in the `ai` namespace on a `ceph-ssd` PVC. `/home/paseo` holds daemon state and is backed up by kopiur; `/workspace` holds git clones and worktrees and is not backed up.
-- Build a child image from `ghcr.io/getpaseo/paseo` in a standalone `tscibilia/containers` repo, baking OMP (`@oh-my-pi/pi-coding-agent`), OpenCode, Bun, Node 24, Python/uv, Go, mise, and the home-ops toolset. The upstream image ships no agent CLIs.
+- Build a child image from `ghcr.io/getpaseo/paseo` in a standalone `tscibilia/containers` repo. It bakes the agent runtimes (OMP, OpenCode), Bun, `mise`, the akeyless CLI, the third-party agent skills, and the secret guards; it does not bake the home-ops toolchain. The base image's Node runs the daemon, and a required `mise-ensure` plugin wraps every agent and terminal launch to trust and install the repository's `.mise.toml` pins into `MISE_DATA_DIR` on the `paseo` PVC.
+- Pin third-party Paseo plugins in `plugins.json` and install a pin from the app container's `postStart` hook when the installed revision or source kind differs.
 - Expose the daemon on `envoy-internal` at `paseo.${SECRET_DOMAIN}` with Paseo password auth, and enable the relay for off-LAN and phone use. Native clients authenticate over WebSocket; forward auth breaks that path.
 - Give the pod its own `paseo` ServiceAccount and a `paseo-agent` ClusterRole: `get`/`list`/`watch` on the cluster and `patch`/`update` on Flux resources. The core group is enumerated because RBAC has no deny rules; every other group is wildcarded. **Secrets and ConfigMaps are not readable.** The kubeconfig points `tokenFile` and `certificate-authority` at the projected service-account files, so kubelet rotates the token.
 - Give the pod Talos `os:admin` through a `talos.dev/v1alpha1` `ServiceAccount` named `paseo-talosconfig`, projected next to the kubeconfig. `os:reader` cannot run `apply-config`.
@@ -37,5 +38,8 @@ A human prompt is not a boundary when the agent writes the code being approved. 
 - Secret metadata inspection from the pod is gone; operators inspect from a workstation or a temporary elevated kubeconfig. Destructive recipes (`apply-ks`, `delete-ks`, `node-shell`, `snapshot`/`restore`, `delete-pods`, `scale`, `annotate`, `exec`) need elevation. Reconcile, suspend/resume, and read paths still work.
 - New API groups installed later are unreadable until added to the ClusterRole; the core group is explicit for this reason.
 - Worktree creation depends on the `paseo.json` hook. A checkout without it reaches neither Kubernetes nor Talos.
-- The image is a maintained artifact; Renovate bumps Paseo, OpenCode, OMP, Bun, and the toolset.
+- The image is a maintained artifact; Renovate bumps Paseo, OpenCode, OMP, and Bun. Tool versions are per repository, so image and workspace pins cannot drift.
+- The first open of a repository on a fresh PVC blocks on `mise install`; later opens reuse the PVC. A repository without a `.mise.toml` gets only the image baseline, and a tool that is neither pinned nor part of the image baseline is a hard error: mise does not auto-install or fall back to a system binary.
+- The wrap applies to providers that declare `launchWrap` (OMP and OpenCode); a provider without it fails to open rather than running unwrapped.
+- A plugin pin bump is a GitOps change and needs review: plugins run unsandboxed, and the installer replaces the installed revision on the next start.
 - `/workspace` is disposable. Only `/home/paseo` is backed up; repos are recoverable from GitHub. Clone and PVC caveats live in `docs/context/apps.md`.
