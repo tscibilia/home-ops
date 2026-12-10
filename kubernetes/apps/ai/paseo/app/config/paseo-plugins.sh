@@ -1,0 +1,74 @@
+#!/usr/bin/env bash
+# Pin third-party Paseo plugins to the revisions in plugins.json. A postStart
+# hook runs this after the daemon answers /api/health; an install that still
+# carries a registry identity is replaced by the explicit source so updates
+# cannot float. Failures are logged; the daemon is not blocked.
+
+set -uo pipefail
+
+manifest=${PASEO_PLUGINS_MANIFEST:-/etc/paseo/plugins.json}
+daemon=${PASEO_DAEMON_URL:-http://127.0.0.1:6767}
+dry_run=${DRY_RUN:-0}
+
+log() { printf '[paseo-plugins] %s\n' "$*"; }
+
+healthy() { curl -fsS --max-time 2 "$daemon/api/health" >/dev/null 2>&1; }
+
+jq -e . "$manifest" >/dev/null 2>&1 || {
+  log "invalid manifest $manifest"
+  exit 0
+}
+
+for _ in $(seq 1 150); do
+  healthy && break
+  sleep 2
+done
+if ! healthy; then
+  log "daemon not healthy; plugin pins not checked"
+  exit 0
+fi
+
+installed=$(paseo plugin ls --json 2>/dev/null) || {
+  log "paseo plugin ls failed; plugin pins not checked"
+  exit 0
+}
+
+jq -r 'to_entries[] | [.key, (.value.id // .key), .value.source, (.value.ref // ""), (.value.version // "")] | @tsv' "$manifest" |
+while IFS=$'\t' read -r _key id source ref version; do
+  [ -n "$id" ] || continue
+  present=$(jq -r --arg id "$id" 'if any(.[]; .id == $id) then "yes" else "no" end' <<<"$installed")
+  current=$(jq -r --arg id "$id" '.[] | select(.id == $id) | .installation.currentRevision // ""' <<<"$installed")
+  kind=$(jq -r --arg id "$id" '.[] | select(.id == $id) | .installation.identity.kind // ""' <<<"$installed")
+  registry=$(jq -r --arg id "$id" '.[] | select(.id == $id) | if .installation.identity.registry then "yes" else "no" end' <<<"$installed")
+
+  if [ -n "$ref" ]; then
+    wanted=$ref
+    wanted_kind=git
+  else
+    wanted=$version
+    wanted_kind=npm
+  fi
+
+  if [ "$present" = yes ] && [ "$kind" = "$wanted_kind" ] && [ "$registry" = no ] && [ "$current" = "$wanted" ]; then
+    log "$id pinned at $wanted"
+    continue
+  fi
+
+  if [ "$dry_run" = 1 ]; then
+    log "would install $id from $source (current=${current:-none}, registry=${registry:-unknown})"
+    continue
+  fi
+
+  if [ "$present" = yes ]; then
+    log "replacing $id (current=${current:-none}, registry=${registry:-unknown})"
+    paseo plugin remove "$id" >/dev/null || { log "remove $id failed"; continue; }
+  fi
+
+  if [ "$wanted_kind" = git ]; then
+    log "installing $id from $source at $ref"
+    paseo plugin install "$source" --id "$id" --ref "$ref" >/dev/null || { log "install $id failed"; continue; }
+  else
+    log "installing $id from ${source}@${version}"
+    paseo plugin install "${source}@${version}" --id "$id" >/dev/null || { log "install $id failed"; continue; }
+  fi
+done

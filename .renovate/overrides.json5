@@ -25,8 +25,34 @@
       packageNameTemplate: "https://github.com/elie222/inbox-zero",
       datasourceTemplate: "git-refs",
     },
+    {
+      // Paseo plugins are unsandboxed; the deployment installer compares this digest
+      // to the installed revision and replaces anything that does not match.
+      customType: "regex",
+      description: "Track the pinned Paseo Git plugin revision",
+      managerFilePatterns: ["/^kubernetes\\/apps\\/ai\\/paseo\\/app\\/config\\/plugins\\.json$/"],
+      matchStrings: [
+        '"source":\\s*"git:(?<depName>[^"]+)"[^}]*"ref":\\s*"(?<currentDigest>[0-9a-f]{40})"',
+      ],
+      datasourceTemplate: "github-digest",
+    },
+    {
+      customType: "regex",
+      description: "Track the pinned Paseo npm plugin version",
+      managerFilePatterns: ["/^kubernetes\\/apps\\/ai\\/paseo\\/app\\/config\\/plugins\\.json$/"],
+      matchStrings: [
+        '"source":\\s*"npm:(?<depName>[^"]+)"[^}]*"version":\\s*"(?<currentValue>[^"]+)"',
+      ],
+      datasourceTemplate: "npm",
+    },
   ],
   packageRules: [
+    {
+      // A plugin runs unsandboxed, so a pin bump needs a human look even when Renovate labels it a digest.
+      description: "Hold Paseo plugin pins for review",
+      matchPackageNames: ["RoundRedDot/better-paseo", "paseo-plugin-secure-input"],
+      automerge: false,
+    },
     {
       // GitHub Actions wait 3 days; all other patch/digest auto-merge immediately.
       description: "Hold GitHub Actions for 3 days",

@@ -24,7 +24,7 @@ spec:
           app:
             image:
               repository: ghcr.io/tscibilia/paseo
-              tag: 0.20.3@sha256:320d896cc8681c56cae902421d47227f04b558720f87d6167b7aaca149eb932b
+              tag: 0.20.3@sha256:24c07bf860fafc2db2defd5434baf3fdedaba0f57c27a5d0f5a552d6a31acab3
             envFrom:
               - secretRef:
                   name: "{{ .Release.Name }}-secret"
@@ -48,6 +48,12 @@ spec:
                   secretKeyRef:
                     name: litellm-key-paseo
                     key: api-key
+            lifecycle:
+              postStart:
+                exec:
+                  command:
+                    - /bin/bash
+                    - /etc/paseo/paseo-plugins.sh
             probes:
               startup:
                 enabled: true

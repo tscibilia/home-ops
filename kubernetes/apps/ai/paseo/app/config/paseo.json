@@ -1,5 +1,6 @@
 {
   "version": 1,
+  "pluginsEnabled": true,
   "app": {
     "baseUrl": "https://${APP}.${SECRET_DOMAIN}"
   },
