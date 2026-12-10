@@ -53,5 +53,17 @@
       automergeType: "pr",
       ignoreTests: true,
     },
+    {
+      description: "Never auto-merge Talos/Kubernetes (node reboots)",
+      matchPackageNames: [
+        "siderolabs/talos",
+        "/siderolabs/kubelet/",
+        "/kube-apiserver/",
+        "/kube-controller-manager/",
+        "/kube-proxy/",
+        "/kube-scheduler/",
+      ],
+      automerge: false,
+    },
   ],
 }
