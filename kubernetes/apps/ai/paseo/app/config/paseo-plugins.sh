@@ -91,6 +91,8 @@ while IFS=$'\x1f' read -r key id source ref version; do
   if [ "$present" = yes ]; then
     log "replacing $id (current=$current, registry=$registry)"
     paseo plugin remove "$id" >/dev/null || { log "remove $id failed"; continue; }
+  elif paseo plugin remove "$id" >/dev/null 2>&1; then
+    log "removed orphaned source for $id"
   fi
 
   if [ "$wanted_kind" = git ]; then
