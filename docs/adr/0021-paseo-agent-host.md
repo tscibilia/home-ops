@@ -2,7 +2,7 @@
 
 **Status:** accepted
 **Date:** 2026-11-18
-**Amended:** 2026-11-20 (least-privilege kubeconfig), 2026-12-10 (per-workspace toolchain)
+**Amended:** 2026-11-20 (least-privilege kubeconfig), 2026-12-10 (per-workspace toolchain), 2026-12-11 (dropped the stale "required" wording for mise-ensure)
 **Replaces:** the Paseo architecture, Talos-credential, and kubeconfig ADRs of 2026-11 (#5001, #5003, #5027, #5044)
 
 Paseo is a daemon plus clients: the Windows app, the Linux app, the browser UI, and the phone all attach to one host. A WSL daemon dies with the workstation; the cluster daemon stays up and gives every client the same sessions and worktrees.
@@ -10,8 +10,8 @@ Paseo is a daemon plus clients: the Windows app, the Linux app, the browser UI, 
 ## Decision
 
 - Run Paseo in the `ai` namespace on a `ceph-ssd` PVC. `/home/paseo` holds daemon state and is backed up by kopiur; `/workspace` holds git clones and worktrees and is not backed up.
-- Build a child image from `ghcr.io/getpaseo/paseo` in a standalone `tscibilia/containers` repo. It bakes the agent runtimes (OMP, OpenCode), Bun, `mise`, the akeyless CLI, the third-party agent skills, and the secret guards; it does not bake the home-ops toolchain. The base image's Node runs the daemon, and a required `mise-ensure` plugin wraps every agent and terminal launch to trust and install the repository's `.mise.toml` pins into `MISE_DATA_DIR` on the `paseo` PVC.
-- Pin third-party Paseo plugins in `plugins.json`; a `postStart` hook backgrounds an installer that applies a pin when the installed revision or source kind differs. Pins land asynchronously after the daemon is up, so readiness does not wait for them.
+- Build a child image from `ghcr.io/getpaseo/paseo` in a standalone `tscibilia/containers` repo. It bakes the agent runtimes (OMP, OpenCode), Bun, `mise`, the akeyless CLI, the third-party agent skills, and the secret guards; it does not bake the home-ops toolchain. The base image's Node runs the daemon, and an `mise-ensure` plugin wraps every agent and terminal launch to trust and install the repository's `.mise.toml` pins into `MISE_DATA_DIR` on the `paseo` PVC.
+- Pin third-party Paseo plugins in `plugins.json`; a `postStart` hook starts the installer detached (log to the container's stdout via `/proc/1/fd/1`) and fails closed if `mise-ensure` is not running after ~120s. Pins land asynchronously after the daemon is up, so readiness does not wait for them.
 - Expose the daemon on `envoy-internal` at `paseo.${SECRET_DOMAIN}` with Paseo password auth, and enable the relay for off-LAN and phone use. Native clients authenticate over WebSocket; forward auth breaks that path.
 - Give the pod its own `paseo` ServiceAccount and a `paseo-agent` ClusterRole: `get`/`list`/`watch` on the cluster and `patch`/`update` on Flux resources. The core group is enumerated because RBAC has no deny rules; every other group is wildcarded. **Secrets and ConfigMaps are not readable.** The kubeconfig points `tokenFile` and `certificate-authority` at the projected service-account files, so kubelet rotates the token.
 - Give the pod Talos `os:admin` through a `talos.dev/v1alpha1` `ServiceAccount` named `paseo-talosconfig`, projected next to the kubeconfig. `os:reader` cannot run `apply-config`.

@@ -24,7 +24,7 @@ spec:
           app:
             image:
               repository: ghcr.io/tscibilia/paseo
-              tag: 0.20.3@sha256:8645ba64a70f45fb63411d3410a28a60d24b62f2d4c03313784eeb4bb45762be
+              tag: 0.20.3@sha256:00c820437a582281f9269cf8cb47771c52cc72368ddfc12cdc5ef748e8ff66f9
             envFrom:
               - secretRef:
                   name: "{{ .Release.Name }}-secret"
@@ -53,8 +53,7 @@ spec:
                 exec:
                   command:
                     - /bin/bash
-                    - -c
-                    - "nohup /bin/bash /etc/paseo/paseo-plugins.sh 2>&1 &"
+                    - /etc/paseo/paseo-poststart.sh
             probes:
               startup:
                 enabled: true
