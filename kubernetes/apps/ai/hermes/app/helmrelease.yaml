@@ -30,6 +30,10 @@ spec:
                 cp -r /opt/hermes/. /agent-src/
                 chown -R 10000:10000 /agent-src/
                 chmod -R u+rwX /agent-src/plugins/
+                # code-server used to run as uid 1000; the kopiur mover is uid 10000.
+                if [ -d /opt/data/.vscode ]; then
+                  chown -R 10000:10000 /opt/data/.vscode
+                fi
             securityContext:
               allowPrivilegeEscalation: true
               runAsGroup: 0
@@ -268,12 +272,18 @@ spec:
               - --port
               - "12321"
               - /opt/data
+            # Bypass the entrypoint: fixuid needs privilege escalation, which is off.
+            command:
+              - /usr/bin/code-server
             env:
               GITHUB_TOKEN:
                 valueFrom:
                   secretKeyRef:
                     name: hermes-secret
                     key: GITHUB_TOKEN
+              HOME: /opt/data
+              # code-server writes config here; /opt/data/.config is not writable by uid 10000.
+              XDG_CONFIG_HOME: /opt/data/.vscode
               # DISCORD_WEBHOOK:
               #   valueFrom:
               #     secretKeyRef:
@@ -310,6 +320,8 @@ spec:
             securityContext:
               allowPrivilegeEscalation: false
               capabilities: { drop: ["ALL"] }
+              runAsGroup: *uid
+              runAsUser: *uid
         serviceAccount:
           identifier: *app
     defaultPodOptions:
@@ -351,6 +363,8 @@ spec:
         existingClaim: *app
         advancedMounts:
           *app :
+            01-agent-source:
+              - path: /opt/data
             02-init-config:
               - path: /opt/data
             03-install-tools:
