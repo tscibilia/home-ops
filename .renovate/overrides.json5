@@ -14,18 +14,6 @@
       ],
     },
     {
-      // inbox-zero has no chart OCI/index; pin the GitRepository commit and track it with git-refs.
-      // The flux manager needs ref.tag; the image moves separately as a docker digest of `latest`.
-      customType: "regex",
-      description: "Track upstream inbox-zero main HEAD as the chart GitRepository commit",
-      managerFilePatterns: ["/^kubernetes\\/apps\\/ai\\/inbox-zero\\/app\\/gitrepository\\.yaml$/"],
-      matchStrings: ["commit:\\s*(?<currentDigest>[0-9a-f]{40})"],
-      currentValueTemplate: "main",
-      depNameTemplate: "elie222/inbox-zero",
-      packageNameTemplate: "https://github.com/elie222/inbox-zero",
-      datasourceTemplate: "git-refs",
-    },
-    {
       // Paseo plugins are unsandboxed; the deployment installer compares this digest
       // to the installed revision and replaces anything that does not match.
       customType: "regex",
@@ -50,6 +38,17 @@
       ],
       datasourceTemplate: "npm",
     },
+    {
+      // preset's annotation manager needs a `key: value` line; bare URL resources match nothing.
+      // restores the raw-URL handler dropped in ef1b75a68 (2026-06-19).
+      customType: "regex",
+      description: "Process annotated raw.githubusercontent URLs (version in the path segment)",
+      managerFilePatterns: ["/\\.ya?ml(?:\\.j2)?$/"],
+      matchStrings: [
+        "datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n.+/(?<currentValue>(v|\\d)[^/]+)",
+      ],
+      datasourceTemplate: "{{#if datasource}}{{{datasource}}}{{else}}github-releases{{/if}}",
+    },
   ],
   packageRules: [
     {
@@ -57,15 +56,6 @@
       description: "Hold GitHub Actions for 3 days",
       matchManagers: ["github-actions"],
       minimumReleaseAge: "3 days",
-    },
-    {
-      // The flux manager extracts this GitRepository but cannot resolve a digest without ref.tag.
-      // Suppress that duplicate; the git-refs custom manager above is the working path.
-      description: "inbox-zero: suppress the flux manager's unupdatable GitRepository commit dep",
-      matchManagers: ["flux"],
-      matchDatasources: ["git-refs"],
-      matchPackageNames: ["https://github.com/elie222/inbox-zero.git"],
-      enabled: false,
     },
     {
       description: "Loose versioning for RustFS, stable tags only (excludes -glibc and -preview variants)",
@@ -135,20 +125,6 @@
       ],
       overrideDatasource: "github-releases",
       overridePackageName: "immich-app/immich",
-    },
-    {
-      // Tags are "pg<pgMajor>.<pgMinor>-ts<semver>". Default docker versioning cannot parse
-      description: "TimescaleDB HA uses 'pg<major>.<minor>-ts<semver>' tags",
-      matchDatasources: ["docker"],
-      matchPackageNames: ["timescale/timescaledb-ha"],
-      versioning: "regex:^pg(?<compatibility>\\d+)\\.(?<major>\\d+)-ts(?<minor>\\d+)\\.(?<patch>\\d+)\\.(?<build>\\d+)$",
-    },
-    {
-      description: "No digest-only PRs for TimescaleDB HA",
-      matchDatasources: ["docker"],
-      matchPackageNames: ["timescale/timescaledb-ha"],
-      matchUpdateTypes: ["digest"],
-      enabled: false,
     },
     {
       description: "No digest-only PRs for CNPG postgresql",
