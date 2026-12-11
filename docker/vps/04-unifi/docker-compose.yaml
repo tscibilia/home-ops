@@ -3,7 +3,7 @@ name: unifi
 
 services:
   unifi-db:
-    image: docker.io/mongo:8.3@sha256:19ff07e5287e53fda5f44b72880109fda006d97f3120f512b10af9ccbf6c2b77
+    image: docker.io/mongo:8.3@sha256:cfdf8c0faa29e1c50bc05925ce0851a5f358c43fe0ae352f605e6c17b1969b7b
     container_name: unifi-db
     restart: unless-stopped
     environment:
