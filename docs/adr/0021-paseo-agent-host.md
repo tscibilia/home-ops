@@ -2,7 +2,7 @@
 
 **Status:** accepted
 **Date:** 2026-11-18
-**Amended:** 2026-11-20 (least-privilege kubeconfig), 2026-12-10 (per-workspace toolchain)
+**Amended:** 2026-11-20 (least-privilege kubeconfig), 2026-12-10 (per-workspace toolchain), 2026-12-11 (dropped the stale "required" wording for mise-ensure)
 **Replaces:** the Paseo architecture, Talos-credential, and kubeconfig ADRs of 2026-11 (#5001, #5003, #5027, #5044)
 
 Paseo is a daemon plus clients: the Windows app, the Linux app, the browser UI, and the phone all attach to one host. A WSL daemon dies with the workstation; the cluster daemon stays up and gives every client the same sessions and worktrees.
