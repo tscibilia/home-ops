@@ -35,6 +35,9 @@ spec:
               PASEO_WEB_UI_ENABLED: "true"
               PASEO_RELAY_ENABLED: "true"
               PASEO_LOG_FILE_LEVEL: info
+              # The start wrapper runs jq from /workspace, where no repo pins it; without
+              # the fallback the PVC shim errors and the container exits before boot.
+              MISE_NOT_FOUND_SYSTEM_FALLBACK: "true"
               KUBECONFIG: /etc/paseo/kubeconfig
               TALOSCONFIG: /etc/paseo/talosconfig
               GIT_CONFIG_GLOBAL: /etc/paseo/gitconfig
