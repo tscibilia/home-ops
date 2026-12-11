@@ -2,7 +2,7 @@
   "better-paseo": {
     "source": "git:RoundRedDot/better-paseo",
     "id": "better-paseo",
-    "ref": "82df675f0c08117aa04f6b24e866e46aad6cdd6f"
+    "ref": "1.8.3"
   },
   "secure-input": {
     "source": "npm:paseo-plugin-secure-input",

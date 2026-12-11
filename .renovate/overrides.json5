@@ -14,19 +14,17 @@
       ],
     },
     {
-      // Paseo plugins run inside the pod's gVisor sandbox; the deployment installer
-      // compares this digest to the installed revision and replaces mismatches.
+      // Paseo git plugins pin a release tag; the installer resolves it to a commit SHA.
+      // Release-driven on purpose: tracking main opened a PR per upstream push (#5531).
       customType: "regex",
-      description: "Track the pinned Paseo Git plugin revision",
+      description: "Track the pinned Paseo Git plugin release",
       managerFilePatterns: ["/^kubernetes\\/apps\\/ai\\/paseo\\/app\\/config\\/plugins\\.json$/"],
       // Both key orders: the entries are flat JSON objects and an edit may reorder them.
       matchStrings: [
-        '"source":\\s*"git:(?<depName>[^"]+)"[^}]*"ref":\\s*"(?<currentDigest>[0-9a-f]{40})"',
-        '"ref":\\s*"(?<currentDigest>[0-9a-f]{40})"[^}]*"source":\\s*"git:(?<depName>[^"]+)"',
+        '"source":\\s*"git:(?<depName>[^"]+)"[^}]*"ref":\\s*"(?<currentValue>[^"]+)"',
+        '"ref":\\s*"(?<currentValue>[^"]+)"[^}]*"source":\\s*"git:(?<depName>[^"]+)"',
       ],
-      // github-digest matches currentValue against a tag or branch; without it the lookup fails.
-      currentValueTemplate: "main",
-      datasourceTemplate: "github-digest",
+      datasourceTemplate: "github-releases",
     },
     {
       customType: "regex",
