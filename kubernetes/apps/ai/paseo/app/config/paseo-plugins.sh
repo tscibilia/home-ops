@@ -45,6 +45,8 @@ installed=$(paseo plugin ls --json 2>/dev/null) || {
   log "paseo plugin ls failed; plugin pins not checked"
   exit 0
 }
+plugin_count=$(jq 'length' <<<"$installed" 2>/dev/null)
+[ -n "$plugin_count" ] || plugin_count=0
 
 jq -r 'to_entries[] | [.key, (.value.id // .key), (.value.source // ""), (.value.ref // ""), (.value.version // "")] | join("\u001f")' "$manifest" |
 while IFS=$'\x1f' read -r key id source ref version; do
@@ -96,9 +98,11 @@ while IFS=$'\x1f' read -r key id source ref version; do
   if [ "$present" = yes ]; then
     log "replacing $id (current=$current, registry=$registry)"
     paseo plugin remove "$id" >/dev/null || { log "remove $id failed"; continue; }
-  elif [ -f "$sources" ] && jq -e --arg id "$id" 'has($id)' "$sources" >/dev/null 2>&1; then
+  elif [ "$plugin_count" -gt 0 ] && [ -f "$sources" ] && jq -e --arg id "$id" 'has($id)' "$sources" >/dev/null 2>&1; then
     log "removing orphaned source for $id"
     paseo plugin remove "$id" >/dev/null 2>&1 || log "remove $id failed"
+  elif [ "$plugin_count" -eq 0 ]; then
+    log "plugin list empty; skipping orphan removal for $id"
   fi
 
   if [ "$wanted_kind" = git ]; then
