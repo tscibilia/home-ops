@@ -21,6 +21,9 @@ paseo_home=$HOME/.paseo
 [ -n "$PASEO_HOME" ] && paseo_home=$PASEO_HOME
 sources=$paseo_home/plugins/sources.json
 
+# Resolve jq from the image; the PVC's mise shim has no version in /workspace.
+jq() { /usr/bin/jq "$@"; }
+
 log() { printf '[paseo-plugins] %s\n' "$*"; }
 
 healthy() { curl -fsS --max-time 2 "$daemon/api/health" >/dev/null 2>&1; }
