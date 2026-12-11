@@ -69,8 +69,16 @@ while IFS=$'\x1f' read -r key id source ref version; do
   if [ "$wanted_kind" = git ]; then
     wanted=$ref
     if ! grep -Eq '^[0-9a-f]{40}$' <<<"$ref"; then
-      log "skip $id: ref is not a 40-character commit"
-      continue
+      # Release tags resolve to their commit so the pin check and install stay SHA-exact.
+      repo=$(awk -F: 'NR==1 { print $2 }' <<<"$source")
+      refs=$(git ls-remote "https://github.com/$repo" "refs/tags/$ref" 2>/dev/null) || refs=""
+      # Annotated tags list a peeled ^{} commit; prefer it over the tag object.
+      wanted=$(grep -F "refs/tags/$ref^{}" <<<"$refs" | awk 'NR==1 { print $1 }')
+      [ -z "$wanted" ] && wanted=$(awk 'NR==1 { print $1 }' <<<"$refs")
+      if ! grep -Eq '^[0-9a-f]{40}$' <<<"$wanted"; then
+        log "skip $id: cannot resolve ref $ref of $repo to a commit"
+        continue
+      fi
     fi
   else
     wanted=$version
@@ -106,8 +114,9 @@ while IFS=$'\x1f' read -r key id source ref version; do
   fi
 
   if [ "$wanted_kind" = git ]; then
-    log "installing $id from $source at $ref"
-    paseo plugin install "$source" --id "$id" --ref "$ref" >/dev/null || { log "install $id failed"; continue; }
+    # Install the resolved commit so currentRevision matches the pin check for tag pins.
+    log "installing $id from $source at $wanted"
+    paseo plugin install "$source" --id "$id" --ref "$wanted" >/dev/null || { log "install $id failed"; continue; }
   else
     log "installing $id from $source@$version"
     paseo plugin install "$source@$version" --id "$id" >/dev/null || { log "install $id failed"; continue; }
