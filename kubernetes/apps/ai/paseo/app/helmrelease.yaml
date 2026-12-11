@@ -54,7 +54,7 @@ spec:
                   command:
                     - /bin/bash
                     - -c
-                    - "nohup /bin/bash /etc/paseo/paseo-plugins.sh >/tmp/paseo-plugins.log 2>&1 &"
+                    - "nohup /bin/bash /etc/paseo/paseo-plugins.sh 2>&1 &"
             probes:
               startup:
                 enabled: true

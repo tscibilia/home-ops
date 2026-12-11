@@ -17,6 +17,9 @@ dry_run=0
 # DRY_RUN is an environment override.
 # shellcheck disable=SC2153
 [ "$DRY_RUN" = "1" ] && dry_run=1
+paseo_home=$HOME/.paseo
+[ -n "$PASEO_HOME" ] && paseo_home=$PASEO_HOME
+sources=$paseo_home/plugins/sources.json
 
 log() { printf '[paseo-plugins] %s\n' "$*"; }
 
@@ -91,8 +94,9 @@ while IFS=$'\x1f' read -r key id source ref version; do
   if [ "$present" = yes ]; then
     log "replacing $id (current=$current, registry=$registry)"
     paseo plugin remove "$id" >/dev/null || { log "remove $id failed"; continue; }
-  elif paseo plugin remove "$id" >/dev/null 2>&1; then
-    log "removed orphaned source for $id"
+  elif [ -f "$sources" ] && jq -e --arg id "$id" 'has($id)' "$sources" >/dev/null 2>&1; then
+    log "removing orphaned source for $id"
+    paseo plugin remove "$id" >/dev/null 2>&1 || log "remove $id failed"
   fi
 
   if [ "$wanted_kind" = git ]; then
