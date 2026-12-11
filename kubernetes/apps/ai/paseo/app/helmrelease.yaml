@@ -54,7 +54,7 @@ spec:
                   command:
                     - /bin/bash
                     - -c
-                    - "nohup /bin/bash /etc/paseo/paseo-plugins.sh 2>&1 &"
+                    - "setsid /bin/bash /etc/paseo/paseo-plugins.sh >/proc/1/fd/1 2>&1 </dev/null &"
             probes:
               startup:
                 enabled: true
