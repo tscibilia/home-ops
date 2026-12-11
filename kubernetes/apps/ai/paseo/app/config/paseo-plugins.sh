@@ -114,8 +114,9 @@ while IFS=$'\x1f' read -r key id source ref version; do
   fi
 
   if [ "$wanted_kind" = git ]; then
-    log "installing $id from $source at $ref"
-    paseo plugin install "$source" --id "$id" --ref "$ref" >/dev/null || { log "install $id failed"; continue; }
+    # Install the resolved commit so currentRevision matches the pin check for tag pins.
+    log "installing $id from $source at $wanted"
+    paseo plugin install "$source" --id "$id" --ref "$wanted" >/dev/null || { log "install $id failed"; continue; }
   else
     log "installing $id from $source@$version"
     paseo plugin install "$source@$version" --id "$id" >/dev/null || { log "install $id failed"; continue; }
