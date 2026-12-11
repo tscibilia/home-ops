@@ -14,8 +14,8 @@
       ],
     },
     {
-      // Paseo plugins are unsandboxed; the deployment installer compares this digest
-      // to the installed revision and replaces anything that does not match.
+      // Paseo plugins run inside the pod's gVisor sandbox; the deployment installer
+      // compares this digest to the installed revision and replaces mismatches.
       customType: "regex",
       description: "Track the pinned Paseo Git plugin revision",
       managerFilePatterns: ["/^kubernetes\\/apps\\/ai\\/paseo\\/app\\/config\\/plugins\\.json$/"],

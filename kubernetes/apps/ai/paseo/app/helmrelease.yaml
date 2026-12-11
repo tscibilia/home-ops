@@ -18,8 +18,6 @@ spec:
         annotations:
           reloader.stakater.com/auto: "true"
         strategy: Recreate
-        pod:
-          terminationGracePeriodSeconds: 600
         containers:
           app:
             image:
@@ -83,10 +81,13 @@ spec:
               readOnlyRootFilesystem: true
               capabilities:
                 drop: ["ALL"]
+        pod:
+          terminationGracePeriodSeconds: 600
     defaultPodOptions:
       automountServiceAccountToken: true
       imagePullSecrets:
         - name: "{{ .Release.Name }}-ghcr-pull"
+      runtimeClassName: gvisor
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000
