@@ -94,13 +94,14 @@ Read the ADRs touching the area you're about to work in. Don't re-litigate a rec
 | [0021](docs/adr/0021-paseo-agent-host.md)                            | Paseo runs in-cluster with scoped credentials               | 2026-11-18 | accepted · least-privilege, amended 2026-11-20 |
 | [0022](docs/adr/0022-owner-only-merge-bypass.md)                     | Owner-only merge exemption on `home-ops` main               | 2026-11-19 | accepted                                       |
 | [0023](docs/adr/0023-add-app-is-a-prose-procedure.md)                | add-app is a prose procedure, not a scaffolder              | 2026-11-23 | accepted                                       |
-| [0024](docs/adr/0024-pairdrop-stun-only.md)                          | PairDrop uses STUN only; no TURN relay                      | 2026-12-01 | accepted · known issue #5485                   |
+| [0024](docs/adr/0024-pairdrop-stun-only.md)                          | PairDrop uses STUN only; no TURN relay                      | 2026-12-01 | superseded by 0031                             |
 | [0025](docs/adr/0025-fluxinstance-synced-apps.md)                    | FluxInstance syncs `kubernetes/apps` directly               | 2026-12-02 | accepted                                       |
 | [0026](docs/adr/0026-per-app-external-artifacts.md)                  | Per-app ExternalArtifacts via ArtifactGenerator             | 2026-12-02 | accepted · extends 0025                        |
 | [0027](docs/adr/0027-kopiur-central-execution.md)                    | Central kopiur movers                                       | 2026-12-02 | accepted                                       |
 | [0028](docs/adr/0028-consolidate-cnpg-clusters.md)                   | Consolidate CloudNativePG to two clusters                   | 2026-12-04 | accepted · supersedes 0011                     |
 | [0029](docs/adr/0029-kritika-replaces-konflate-and-pr-reviewer.md)   | kritika replaces konflate and pr-reviewer                   | 2026-12-06 | accepted · auto-approval on trial              |
 | [0030](docs/adr/0030-post-quantum-tls.md)                            | Prefer post-quantum key exchange on TLS and Postgres        | 2026-12-11 | accepted                                       |
+| [0031](docs/adr/0031-pairdrop-lan-turn.md)                           | PairDrop relays LAN transfers through a LAN-only coturn     | 2026-12-11 | accepted · supersedes 0024                     |
 
 **0005, 0006, 0007 and 0009 are reconstructed** — written after the fact from the commits that removed them, not from contemporaneous notes. Each says so. Trust their consequences more than their rationale.
 

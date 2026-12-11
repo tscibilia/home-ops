@@ -1,6 +1,7 @@
 # PairDrop uses STUN only; no TURN relay
 
-**Status:** accepted
+**Status:** superseded
+**Superseded by:** [ADR-0031](0031-pairdrop-lan-turn.md)
 **Date:** 2026-12-01
 **Supersedes:** the VPS coturn relay decision (git history; PRs #5182, #5184, #5202)
 **Known issue:** #5485
