@@ -36,6 +36,8 @@
         '"source":\\s*"git:(?<depName>[^"]+)"[^}]*"ref":\\s*"(?<currentDigest>[0-9a-f]{40})"',
         '"ref":\\s*"(?<currentDigest>[0-9a-f]{40})"[^}]*"source":\\s*"git:(?<depName>[^"]+)"',
       ],
+      // github-digest matches currentValue against a tag or branch; without it the lookup fails.
+      currentValueTemplate: "main",
       datasourceTemplate: "github-digest",
     },
     {
