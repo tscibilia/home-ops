@@ -7,6 +7,8 @@ metadata:
   annotations:
     cnpg.io/skipEmptyWalArchiveCheck: "enabled"
 spec:
+  # Operator 1.31 changed the smartShutdownTimeout default (180s -> 0s); keep the prior window
+  smartShutdownTimeout: 180
   instances: 2
   imageCatalogRef:
     apiGroup: postgresql.cnpg.io
