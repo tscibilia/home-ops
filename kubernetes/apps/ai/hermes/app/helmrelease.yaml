@@ -269,8 +269,9 @@ spec:
               - /opt/data/.vscode
               - --extensions-dir
               - /opt/data/.vscode
-              - --port
-              - "12321"
+              # --port alone leaves the config file's 127.0.0.1 bind in place.
+              - --bind-addr
+              - 0.0.0.0:12321
               - /opt/data
             # Bypass the entrypoint: fixuid needs privilege escalation, which is off.
             command:
