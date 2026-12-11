@@ -26,6 +26,7 @@ spec:
             env:
               IPV6_LOCALIZE: "false"
               RATE_LIMIT: "true"
+              RTC_CONFIG: /app/rtc_config.json
             probes:
               liveness: &probes
                 enabled: true
@@ -58,6 +59,65 @@ spec:
                 memory: 128M
               limits:
                 memory: 256M
+      coturn:
+        strategy: Recreate
+        annotations:
+          reloader.stakater.com/auto: "true"
+        pod:
+          annotations:
+            k8s.v1.cni.cncf.io/networks: |-
+              [{
+                "name": "lan",
+                "namespace": "network",
+                "ips": ["192.168.5.240/24"],
+                "mac": "02:7f:b4:2c:e9:20"
+              }]
+        containers:
+          coturn:
+            image:
+              repository: coturn/coturn
+              tag: 4.19.2@sha256:ccdbc51e6f072130b0fc9eebda21f8d026d0a25581746c52557e887818011a3f
+            args:
+              - --log-file=stdout
+              - --listening-ip=192.168.5.240
+              - --listening-port=3478
+              - --relay-ip=192.168.5.240
+              - --external-ip=192.168.5.240
+              - --min-port=10000
+              - --max-port=10099
+              - --lt-cred-mech
+              - --realm=${GATUS_SUBDOMAIN}.${SECRET_DOMAIN}
+              - --user=$(TURN_USER):$(TURN_PASSWORD)
+              - --no-tls
+              - --no-cli
+              - --no-multicast-peers
+              - --denied-peer-ip=0.0.0.0/8
+              - --denied-peer-ip=127.0.0.0/8
+              - --denied-peer-ip=169.254.0.0/16
+              - --prometheus
+            env:
+              TURN_PASSWORD:
+                valueFrom:
+                  secretKeyRef:
+                    name: pairdrop-turn
+                    key: password
+              TURN_USER:
+                valueFrom:
+                  secretKeyRef:
+                    name: pairdrop-turn
+                    key: username
+            resources:
+              requests:
+                cpu: 10m
+                memory: 64M
+              limits:
+                memory: 128M
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              runAsNonRoot: true
+              runAsUser: 65534
+              runAsGroup: 65534
     defaultPodOptions:
       securityContext:
         runAsNonRoot: true
@@ -71,6 +131,16 @@ spec:
         ports:
           http:
             port: &port 3000
+      coturn:
+        controller: coturn
+        ports:
+          metrics:
+            port: 9641
+    serviceMonitor:
+      coturn:
+        endpoints:
+          - port: metrics
+        serviceName: pairdrop-coturn
     route:
       app:
         hostnames: ["${GATUS_SUBDOMAIN}.${SECRET_DOMAIN}"]
@@ -102,3 +172,12 @@ spec:
           *app :
             app:
               - path: /root/.npm/_logs
+      rtc-config:
+        type: secret
+        name: pairdrop-turn
+        advancedMounts:
+          *app :
+            app:
+              - path: /app/rtc_config.json
+                subPath: rtc_config.json
+                readOnly: true

@@ -42,6 +42,7 @@
     - [Consolidate CloudNativePG to two clusters with declarative tenants](/docs/adr/0028-consolidate-cnpg-clusters.md)
     - [kritika replaces konflate and the pr-reviewer action](/docs/adr/0029-kritika-replaces-konflate-and-pr-reviewer.md)
     - [Prefer post-quantum key exchange on TLS terminators and Postgres](/docs/adr/0030-post-quantum-tls.md)
+    - [PairDrop relays LAN transfers through a LAN-only coturn](/docs/adr/0031-pairdrop-lan-turn.md)
 
 - **For agents**
     - [Domain Docs](/docs/agents/domain.md)

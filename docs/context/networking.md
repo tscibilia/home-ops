@@ -9,6 +9,7 @@
 - **Don't set `TS_DEBUG_MTU` in the ProxyClass:** 1280 is already tailscaled's default TUN MTU, so the override changed nothing and the operator logs a warning that custom Tailscale env vars may break in future releases.
 - **BGP CRDs are feature-gated:** They only install when `bgpControlPlane.enabled: true` in the Helm chart. Enabling it in an existing cluster via Flux causes a dry-run deadlock (the Kustomization validates `networks.yaml` before the HelmRelease upgrades). Fix: `kubectl apply -n kube-system -f kubernetes/apps/kube-system/cilium/app/helmrelease.yaml --server-side --field-manager=kustomize-controller` to break the cycle.
 - **Cilium replaces kube-proxy with eBPF:** use the `cilium` CLI for network debugging; the iptables/kube-proxy paths do not exist.
+- **The WAN is CGNAT:** the UDM's PCP/PMP mapping reports `100.35.75.195` (inside `100.64.0.0/10`), and STUN from the LAN returns the same address. There is no inbound port forward and no hairpin, so any app needing an inbound UDP path needs a relay on a LAN address instead.
 
 ## Gateways
 
@@ -43,21 +44,30 @@ route:
 
 ## WebRTC / TURN (PairDrop)
 
-PairDrop runs without `RTC_CONFIG`, so the server advertises the image's
-built-in ICE config: Google STUN only (`stun:stun.l.google.com:19302`). There
-is no TURN relay anywhere; the retired VPS coturn never carried media bytes
-([ADR-0024](../adr/0024-pairdrop-stun-only.md)), and a verified LAN↔remote-WiFi
-transfer rode on STUN-derived `srflx` candidates. Peers that cannot traverse
-(e.g. CGNAT pairs) fail the transfer with a UI error; `WS_FALLBACK` stays off.
-Current transfers fail; see #5485.
+PairDrop shows a device only once `peer-connected` fires, which needs the
+WebRTC data channel — a peer that joins the room but never connects is
+invisible. Same-LAN pairs have no direct path here: Firefox obfuscates its host
+candidate to a `.local` mDNS name that iOS Safari cannot resolve, the CGNAT WAN
+makes `srflx` useless between two peers behind it, and a Windows client whose
+network is classified `Public` drops the peer's inbound ICE checks outright
+(Zen's firewall rules are `Private` only). A coturn Deployment relays on a
+Multus `lan` address (`192.168.5.240:3478`, UDP `10000-10099`), so each peer only
+needs an outbound allocation and no client setting matters. `RTC_CONFIG`
+(secret `pairdrop-turn`, built by ESO from the shared `password32` generator and
+pushed to aKeyless `/default/pairdrop-turn` as the durable record) advertises
+Google STUN plus that relay
+([ADR-0031](../adr/0031-pairdrop-lan-turn.md)). `WS_FALLBACK` does not help:
+v1.11.3 only builds a `WSPeer` for peers without WebRTC support. Off-LAN pairs
+still fail — the relay is not reachable from the internet.
 
 The route is behind tinyauth (`components/auth`). With the XFF pin below,
 discovery is one global room for every authenticated session, so the auth gate
 is the only boundary between the internet and the browsers.
 
-PairDrop groups peers by the client IP it sees in `X-Forwarded-For`. Envoy sets
-that to each device's LAN IP, so two devices on the same network land in
-different rooms and never see each other. The route pins the header to
+PairDrop groups peers by the client IP it sees in `X-Forwarded-For`. Any address
+it treats as private (`10/8`, `172.16/12`, `192.168/16`) collapses to room
+`127.0.0.1`, but the tunnel address off-LAN clients arrive on does not, so LAN
+and remote browsers ended up in different rooms. The route pins the header to
 `10.42.0.1` for the PairDrop backend only; the ext-auth still sees the real
 client IP.
 
