@@ -24,7 +24,7 @@ spec:
           app:
             image:
               repository: ghcr.io/tscibilia/paseo
-              tag: 0.20.3@sha256:24c07bf860fafc2db2defd5434baf3fdedaba0f57c27a5d0f5a552d6a31acab3
+              tag: 0.20.3@sha256:8645ba64a70f45fb63411d3410a28a60d24b62f2d4c03313784eeb4bb45762be
             envFrom:
               - secretRef:
                   name: "{{ .Release.Name }}-secret"
@@ -35,9 +35,6 @@ spec:
               PASEO_WEB_UI_ENABLED: "true"
               PASEO_RELAY_ENABLED: "true"
               PASEO_LOG_FILE_LEVEL: info
-              # The start wrapper runs jq from /workspace, where no repo pins it; without
-              # the fallback the PVC shim errors and the container exits before boot.
-              MISE_NOT_FOUND_SYSTEM_FALLBACK: "true"
               KUBECONFIG: /etc/paseo/kubeconfig
               TALOSCONFIG: /etc/paseo/talosconfig
               GIT_CONFIG_GLOBAL: /etc/paseo/gitconfig
