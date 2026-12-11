@@ -9,6 +9,8 @@
 
 set -o pipefail
 
+export PATH=/usr/local/bin:/opt/bun/bin:/usr/bin:/bin
+
 manifest=/etc/paseo/plugins.json
 [ -n "$PASEO_PLUGINS_MANIFEST" ] && manifest=$PASEO_PLUGINS_MANIFEST
 daemon=http://127.0.0.1:6767
@@ -20,9 +22,6 @@ dry_run=0
 paseo_home=$HOME/.paseo
 [ -n "$PASEO_HOME" ] && paseo_home=$PASEO_HOME
 sources=$paseo_home/plugins/sources.json
-
-# Resolve jq from the image; the PVC's mise shim has no version in /workspace.
-jq() { /usr/bin/jq "$@"; }
 
 log() { printf '[paseo-plugins] %s\n' "$*"; }
 

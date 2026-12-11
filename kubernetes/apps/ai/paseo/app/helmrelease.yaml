@@ -53,8 +53,7 @@ spec:
                 exec:
                   command:
                     - /bin/bash
-                    - -c
-                    - "setsid /bin/bash /etc/paseo/paseo-plugins.sh >/proc/1/fd/1 2>&1 </dev/null &"
+                    - /etc/paseo/paseo-poststart.sh
             probes:
               startup:
                 enabled: true
