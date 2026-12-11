@@ -38,6 +38,8 @@ Clusters ([ADR-0004](../adr/0004-cloudnativepg-for-postgresql.md), [ADR-0028](..
 litellm. `pg-litellm` (2 instances) isolates the litellm database and model
 sessions.
 
+Both clusters set `ssl_groups` to `X25519MLKEM768:X25519:prime256v1`; PostgreSQL 18's default is classical-only. This is a `sighup` parameter, so CloudNativePG reloads it in place without restarting the pods. ([ADR-0030](../adr/0030-post-quantum-tls.md))
+
 The operator, barman-cloud plugin, and the catalogs live in `cnpg-system`.
 
 The PostgreSQL major version is not recorded here — it is whatever `imageName`

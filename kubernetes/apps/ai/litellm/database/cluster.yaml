@@ -25,6 +25,7 @@ spec:
     parameters:
       max_connections: "100"
       shared_buffers: 256MB
+      ssl_groups: "X25519MLKEM768:X25519:prime256v1"
     pg_hba:
       - host all all 10.42.0.0/16 scram-sha-256
   resources:

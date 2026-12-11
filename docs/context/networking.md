@@ -19,6 +19,10 @@
 
 Domain variable: `${SECRET_DOMAIN}` (from `cluster-secrets` Secret).
 
+## TLS and post-quantum key exchange
+
+Both gateways terminate TLS 1.3 only. The shared `envoy` ClientTrafficPolicy pins `ecdhCurves` to `X25519MLKEM768`, then `X25519`, then `P-256`, so compliant clients negotiate hybrid post-quantum key exchange and TLS 1.2 clients are refused. Envoy 1.39 needs the explicit list; 1.40 includes the hybrid group in its defaults. Certificates are ECDSA P-384. The VPS `caddy-l4` image already negotiates the hybrid group for its own vhosts, and SNI-passthrough traffic terminates at Envoy. ([ADR-0030](../adr/0030-post-quantum-tls.md))
+
 ## HTTPRoute Pattern
 
 Routes are **inline in the HelmRelease** `values.route` block — no separate HTTPRoute manifest. Exceptions: charts that can't template routes (`cilium`'s hubble-ui, `flux-webhook`, `kopiur`, `grafana-operator`) and routes needing path-level auth (e.g., `prometheus-remote-write`) use a standalone `httproute*.yaml` file. ([ADR-0002](../adr/0002-flux-repository-conventions.md))
