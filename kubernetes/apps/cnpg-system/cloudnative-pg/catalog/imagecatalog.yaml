@@ -14,7 +14,7 @@ spec:
         - name: timescaledb
           image:
             # renovate: datasource=docker depName=ghcr.io/tscibilia/timescaledb-18
-            reference: ghcr.io/tscibilia/timescaledb-18:2.32.2@sha256:a3cd750ba433d53fad24a5b1c4a0b8c988f32dd415290310df5cc3a21606ddb6
+            reference: ghcr.io/tscibilia/timescaledb-18:2.32.3@sha256:82b7f5f9733dcd182feadee0ec3612754986df1a9b18d79b871f4ffc37fe1991
         - name: vchord
           image:
             # renovate: datasource=docker depName=ghcr.io/home-operations/vchord
