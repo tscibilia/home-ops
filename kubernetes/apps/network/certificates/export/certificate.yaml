@@ -9,6 +9,9 @@ spec:
   issuerRef:
     name: letsencrypt-production
     kind: ClusterIssuer
+  privateKey:
+    algorithm: ECDSA
+    size: 384
   commonName: "${SECRET_DOMAIN}"
   dnsNames: ["${SECRET_DOMAIN}", "*.${SECRET_DOMAIN}", "*.s3.${SECRET_DOMAIN}"]
 ---
@@ -22,5 +25,8 @@ spec:
   issuerRef:
     name: letsencrypt-production
     kind: ClusterIssuer
+  privateKey:
+    algorithm: ECDSA
+    size: 384
   commonName: "${CEAPP_DOMAIN}"
   dnsNames: ["${CEAPP_DOMAIN}", "*.${CEAPP_DOMAIN}"]
