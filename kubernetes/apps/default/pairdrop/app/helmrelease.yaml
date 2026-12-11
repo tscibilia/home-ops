@@ -89,11 +89,10 @@ spec:
               - --realm=${GATUS_SUBDOMAIN}.${SECRET_DOMAIN}
               - --user=$(TURN_USER):$(TURN_PASSWORD)
               - --no-tls
-              - --no-cli
               - --no-multicast-peers
-              - --denied-peer-ip=0.0.0.0/8
-              - --denied-peer-ip=127.0.0.0/8
-              - --denied-peer-ip=169.254.0.0/16
+              - --denied-peer-ip=0.0.0.0-0.255.255.255
+              - --denied-peer-ip=127.0.0.0-127.255.255.255
+              - --denied-peer-ip=169.254.0.0-169.254.255.255
               - --prometheus
             env:
               TURN_PASSWORD:
