@@ -1,5 +1,7 @@
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+# Cross-Kustomization dependsOn target for rook-ceph-cluster; flate changed-only
+# diffs need this file in the diff too: redirect.github.com/home-operations/flate/issues/1794
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
