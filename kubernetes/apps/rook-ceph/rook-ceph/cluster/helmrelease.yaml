@@ -94,7 +94,10 @@ spec:
             keyRotationPolicy: KeyGeneration
             keyGeneration: 2
           csi:
-            keyType: aes # aes256k needs kernel 7.0+; nodes are on 6.18
+            keyRotationPolicy: KeyGeneration
+            keyGeneration: 2
+            keepPriorKeyCountMax: 1
+            keyType: aes256k # Talos >= 1.14.1 backports kernel 7.0's aes256k support
       storage:
         config:
           osdsPerDevice: "1"

@@ -3,7 +3,7 @@
 ## ⚠️ Gotchas & Interactions
 
 - **CNPG endpoints are named after the cluster, not the app:** the `host` key is `{cluster}-rw.${CNPG_NAMESPACE}.svc.cluster.local` — `pg-main-rw.cnpg-system` or `pg-litellm-rw.ai`, shared by every app on that cluster. Use the `host` key from `${APP}-pguser-secret` rather than composing a name. Never point an app at `-ro`; that is the read replica.
-- **Ceph mutes four `AUTH_INSECURE_*` warnings on purpose:** Ceph Tentacle (v20) flags the older `aes` cephx cipher. Daemon keys (mon/mgr/osd) are rotated to `aes256k` via `security.cephx.daemon`, but CSI keys are pinned to `aes` because `aes256k` needs a host kernel of 7.0+ and the Talos nodes are below that. The remaining warnings cannot clear, so they are muted declaratively in `cephClusterSpec.healthCheck.muteHealthWarning`. Unmute — and drop `security.cephx.csi.keyType` — once the nodes reach kernel 7.0+.
+- **Ceph mutes four `AUTH_INSECURE_*` warnings on purpose:** Ceph Tentacle (v20) flags the older `aes` cephx cipher. Daemon keys (mon/mgr/osd) are rotated to `aes256k` via `security.cephx.daemon`, and CSI keys rotate to `aes256k` too — Talos ≥ 1.14.1 backports kernel 7.0 support, so the 6.18-talos nodes qualify. Existing PVC mounts keep their old `aes` key until a node re-drains; revert path is setting `keyType: aes` again, which rotates back. The warnings stay muted until a follow-up sets `keepPriorKeyCountMax: 0`, restricts `allowedCiphers` to `[aes256k]`, and then unmutes `healthCheck.muteHealthWarning`.
 - **openebs-hostpath is node-local:** Data is tied to the node. A pod rescheduling to a different node loses access to its PVC.
 
 ## Storage Classes
