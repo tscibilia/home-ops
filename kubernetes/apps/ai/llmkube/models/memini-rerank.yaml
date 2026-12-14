@@ -63,8 +63,8 @@ spec:
     cpu: 100m
     memory: 6Gi
   extraArgs:
-    # Qwen3-Reranker needs rank pooling; --reranking + --pooling rank exposes
-    # the Cohere-style /v1/rerank endpoint memini calls.
+    # --reranking sets --embedding + rank pooling; handle_rerank_impl gates on
+    # both, and rank pooling makes /v1/embeddings 400 by design (b13209+).
     - --reranking
     - --pooling
     - rank
