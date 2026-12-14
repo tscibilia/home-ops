@@ -16,6 +16,8 @@ spec:
     apiKey:
       existingSecret: ${APP}-secret
       existingSecretKey: RECYCLARR_API_KEY
+    auth:
+      disabled: true
     configs:
       existingConfigMap: ${APP}-configmap
     deploymentAnnotations:
@@ -23,9 +25,13 @@ spec:
     envFrom:
       - secretRef:
           name: ${APP}-secret
-    image:
-      repository: ghcr.io/recyclarr/recyclarr
-      tag: 9.1.0@sha256:65ddc1e37d3c85c19ac2fc0aacffe02595c805264014754060c418c1bf431691
+    httpRoute:
+      enabled: true
+      hostnames:
+        - recyclarr.${SECRET_DOMAIN}
+      parentRefs:
+        - name: envoy-internal
+          namespace: network
     persistence:
       state:
         existingClaim: *app
