@@ -16,8 +16,6 @@ spec:
     apiKey:
       existingSecret: ${APP}-secret
       existingSecretKey: RECYCLARR_API_KEY
-    auth:
-      disabled: true
     configs:
       existingConfigMap: ${APP}-configmap
     deploymentAnnotations:
@@ -25,13 +23,6 @@ spec:
     envFrom:
       - secretRef:
           name: ${APP}-secret
-    httpRoute:
-      enabled: true
-      hostnames:
-        - recyclarr.${SECRET_DOMAIN}
-      parentRefs:
-        - name: envoy-internal
-          namespace: network
     persistence:
       state:
         existingClaim: *app
