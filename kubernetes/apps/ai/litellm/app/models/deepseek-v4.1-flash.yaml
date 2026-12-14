@@ -8,7 +8,7 @@ spec:
   # Sparse MoE model: activates 8B/in and 16B/out from a 552B parameter backbone.
   modelName: *name
   params:
-    model: openai/deepseek/deepseek-v4.1-flash-1017
+    model: openai/deepseek/deepseek-v4.1-flash-1214
     apiBase: https://openrouter.ai/api/v1
     apiKeyRef:
       name: litellm-secret
@@ -16,13 +16,13 @@ spec:
     additional:
       extra_body:
         provider:
-          # deepinfra ($0.098/in $0.294/out) stays primary; fallbacks wafer/us $0.036/$0.50,
-          # relace $0.12/$0.50, river $0.0864/$0.3456. max_price filters on prompt AND completion.
-          order: ["deepinfra", "wafer/us", "relace", "river"]
+          # ZDR only, cheapest by output: relace/fp4 $0.10/$0.40, inferact $0.018/$0.45,
+          # relace/prime $0.02/$0.50, tenstorrent/fp8 $0.10/$0.40 (degraded). max_price caps both.
+          order: ["relace/fp4", "inferact-vllm", "relace/prime", "tenstorrent/fp8"]
           allow_fallbacks: true
           zdr: true
           max_price:
-            prompt: 0.14
+            prompt: 0.20
             completion: 0.50
   info:
     mode: chat
@@ -34,7 +34,7 @@ spec:
     supportsVision: true
     extra:
       supports_reasoning: true
-      # deepinfra via OpenRouter on -1017: $0.098 in / $0.294 out / $0.00294 cached read
-      input_cost_per_token: 0.0000000980
-      cache_read_input_token_cost: 0.00000000294
-      output_cost_per_token: 0.0000002940
+      # relace/fp4 via OpenRouter on -1214: $0.10 in / $0.40 out / $0.002 cached read
+      input_cost_per_token: 0.0000001
+      cache_read_input_token_cost: 0.000000002
+      output_cost_per_token: 0.0000004
