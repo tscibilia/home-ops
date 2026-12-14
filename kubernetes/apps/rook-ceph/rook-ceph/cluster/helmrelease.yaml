@@ -39,8 +39,8 @@ spec:
         ssl: false
         prometheusEndpoint: http://prometheus-operated.observability.svc.cluster.local:9090
       healthCheck:
-        # CSI keys are pinned to aes below, so these four can never clear on their
-        # own. Unmute once nodes reach kernel 7.0+ and CSI moves to aes256k.
+        # AUTH_INSECURE_* stay muted until allowedCiphers and keepPriorKeyCountMax
+        # are tightened in a follow-up; CSI keys rotate to aes256k at gen 2.
         muteHealthWarning:
           AUTH_INSECURE_CLIENT_KEY_TYPE: &mute
             policy: mute
