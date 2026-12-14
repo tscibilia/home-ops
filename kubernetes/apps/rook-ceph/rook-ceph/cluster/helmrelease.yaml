@@ -24,6 +24,8 @@ spec:
           bdev_enable_discard: "true" # quote
           bdev_async_discard_threads: "1" # quote
           osd_class_update_on_start: "false" # quote
+        mon:
+          mon_cluster_log_level: info
       cleanupPolicy:
         wipeDevicesFromOtherClusters: true
       crashCollector:
@@ -84,7 +86,7 @@ spec:
             memory: 2Gi
         osd:
           limits:
-            memory: 8Gi
+            memory: 8Gi # Required for bootstrap
       security:
         cephx:
           # One-shot rotation: bump keyGeneration again to rotate a second time.
