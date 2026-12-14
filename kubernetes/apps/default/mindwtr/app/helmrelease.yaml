@@ -103,7 +103,7 @@ spec:
           app:
             image:
               repository: ghcr.io/dongdongbh/mindwtr-mcp
-              tag: 1.1.15@sha256:6d5f5904bfc9c8e965464b94dd39666e9262f828c858706b830e17fd1269a5e8
+              tag: 1.1.16@sha256:52b014794814b8fe8877c2e5c799b593a53aae1556a6b91be74d1f49b0389485
             args:
               - "--http"
               - "--http-host"
