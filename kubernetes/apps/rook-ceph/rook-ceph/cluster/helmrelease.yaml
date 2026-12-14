@@ -24,6 +24,8 @@ spec:
           bdev_enable_discard: "true" # quote
           bdev_async_discard_threads: "1" # quote
           osd_class_update_on_start: "false" # quote
+        mon:
+          mon_cluster_log_level: info
       cleanupPolicy:
         wipeDevicesFromOtherClusters: true
       crashCollector:
@@ -37,8 +39,8 @@ spec:
         ssl: false
         prometheusEndpoint: http://prometheus-operated.observability.svc.cluster.local:9090
       healthCheck:
-        # CSI keys are pinned to aes below, so these four can never clear on their
-        # own. Unmute once nodes reach kernel 7.0+ and CSI moves to aes256k.
+        # AUTH_INSECURE_* stay muted until allowedCiphers and keepPriorKeyCountMax
+        # are tightened in a follow-up; CSI keys rotate to aes256k at gen 2.
         muteHealthWarning:
           AUTH_INSECURE_CLIENT_KEY_TYPE: &mute
             policy: mute
@@ -84,7 +86,7 @@ spec:
             memory: 2Gi
         osd:
           limits:
-            memory: 8Gi
+            memory: 8Gi # Required for bootstrap
       security:
         cephx:
           # One-shot rotation: bump keyGeneration again to rotate a second time.
@@ -92,7 +94,10 @@ spec:
             keyRotationPolicy: KeyGeneration
             keyGeneration: 2
           csi:
-            keyType: aes # aes256k needs kernel 7.0+; nodes are on 6.18
+            keyRotationPolicy: KeyGeneration
+            keyGeneration: 2
+            keepPriorKeyCountMax: 1
+            keyType: aes256k # Talos >= 1.14.1 backports kernel 7.0's aes256k support
       storage:
         config:
           osdsPerDevice: "1"
