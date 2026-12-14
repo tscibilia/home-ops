@@ -63,8 +63,8 @@ spec:
     cpu: 100m
     memory: 6Gi
   extraArgs:
-    # Rerank needs both flags: --embedding enables the rerank handler; rank
-    # pooling then makes /v1/embeddings 400 by design (llama.cpp b13209+).
+    # --reranking sets --embedding + rank pooling; handle_rerank_impl gates on
+    # both, and rank pooling makes /v1/embeddings 400 by design (b13209+).
     - --reranking
     - --pooling
     - rank
