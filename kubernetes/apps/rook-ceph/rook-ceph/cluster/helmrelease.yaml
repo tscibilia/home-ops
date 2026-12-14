@@ -39,15 +39,6 @@ spec:
         ssl: false
         prometheusEndpoint: http://prometheus-operated.observability.svc.cluster.local:9090
       healthCheck:
-        # AUTH_INSECURE_* stay muted until allowedCiphers and keepPriorKeyCountMax
-        # are tightened in a follow-up; CSI keys rotate to aes256k at gen 2.
-        muteHealthWarning:
-          AUTH_INSECURE_CLIENT_KEY_TYPE: &mute
-            policy: mute
-          AUTH_INSECURE_KEYS_ALLOWED: *mute
-          AUTH_INSECURE_KEYS_CREATABLE: *mute
-          # Surfaces transiently for 2-3h after daemon keys rotate.
-          AUTH_INSECURE_ROTATING_SERVICE_KEY_TYPE: *mute
         daemonHealth:
           mon:
             disabled: false
@@ -89,6 +80,7 @@ spec:
             memory: 8Gi # Required for bootstrap
       security:
         cephx:
+          allowedCiphers: [aes256k]
           # One-shot rotation: bump keyGeneration again to rotate a second time.
           daemon:
             keyRotationPolicy: KeyGeneration
@@ -96,8 +88,12 @@ spec:
           csi:
             keyRotationPolicy: KeyGeneration
             keyGeneration: 2
-            keepPriorKeyCountMax: 1
+            keepPriorKeyCountMax: 0
             keyType: aes256k # Talos >= 1.14.1 backports kernel 7.0's aes256k support
+          rbdMirrorPeer:
+            keyRotationPolicy: KeyGeneration
+            keyGeneration: 2
+            keyType: aes256k
       storage:
         config:
           osdsPerDevice: "1"
