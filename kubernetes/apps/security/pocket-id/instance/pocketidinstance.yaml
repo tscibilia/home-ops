@@ -55,6 +55,10 @@ spec:
       - name: envoy-external
         namespace: network
   persistence:
+    cache:
+      enabled: true
+      size: 1Gi
+      storageClass: ceph-ssd
     enabled: true
     existingClaim: *app
     path: /app/data
