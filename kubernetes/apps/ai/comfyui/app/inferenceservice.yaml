@@ -11,7 +11,7 @@ metadata:
 spec:
   modelRef: *app
   runtime: generic
-  image: docker.io/yanwk/comfyui-boot:cu130-slim-v2@sha256:83b1a591d87a209efd6cbcfd031b2b49305ef05dc507220c3c7093b5323448b5
+  image: docker.io/yanwk/comfyui-boot:cu130-slim-v2@sha256:5c48d4e1cfc24b691d0287fdbfff2bb1e651ad57b7ad25998b1fb23e39eb0673
   # replicas is deliberately unset: ModelPool/ai3090-slot owns it; declaring it
   # here would make Flux revert the pool hourly.
   skipModelInit: true
