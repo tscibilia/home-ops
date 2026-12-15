@@ -126,6 +126,7 @@ Full list by namespace. The source of truth is `kubernetes/apps/`; the list belo
 - autobrr _(torrent automation)_ [kopiur, oidc]
 - bazarr _(subtitles)_ [kopiur, auth, zeroscaler]
 - bookorbit [kopiur, cnpg, zeroscaler, oidc]
+- byparr _(Cloudflare challenge solver)_
 - cleanrr
 - flaresolverr _(solves cloudflare captcha)_
 - hometube _(yt-dlp UI)_ [kopiur, auth, zeroscaler]

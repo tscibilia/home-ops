@@ -1,0 +1,26 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: &app byparr
+spec:
+  dependsOn:
+    - name: multus-networks
+      namespace: network
+    - name: secret-stores
+      namespace: external-secrets
+  interval: 1h
+  path: ./kubernetes/apps/media/byparr/app
+  postBuild:
+    substitute:
+      APP: *app
+      GATUS_PATH: /health
+    substituteFrom:
+      - kind: Secret
+        name: cluster-secrets
+  prune: true
+  sourceRef:
+    kind: ExternalArtifact
+    name: byparr
+  targetNamespace: media
