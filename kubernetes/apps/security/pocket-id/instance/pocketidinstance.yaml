@@ -5,7 +5,7 @@ kind: PocketIDInstance
 metadata:
   name: &app pocketid
 spec:
-  image: ghcr.io/pocket-id/pocket-id:v2.19.3-distroless@sha256:6a0045a89b80fa6624c091786e7be132a4dde880ca64727a6b019c056b091982
+  image: ghcr.io/pocket-id/pocket-id:v3.1.0@sha256:89d9e93bd17d938421e803efa8b36053586718e261dcb4417be010abb823d958
   deploymentType: Deployment
   timezone: "${TIMEZONE}"
   appUrl: "https://${GATUS_SUBDOMAIN}.${SECRET_DOMAIN}"
@@ -24,7 +24,6 @@ spec:
     port: 2525
     from: "pocket-id@mail.${SECRET_DOMAIN}"
   geoip:
-    dbPath: "/app/data/GeoLite2-City.mmdb"
     maxmindLicenseKey:
       valueFrom:
         secretKeyRef:
@@ -33,15 +32,13 @@ spec:
   ui:
     appName: "Pocket ID"
     sessionDuration: 43200
+  uiConfigDisabled: true # keep settings GitOps-owned; operator 1.x requires this explicitly
   userManagement:
     emailsVerified: false
     allowOwnAccountEdit: true
     allowUserSignups: "disabled"
   emailNotifications:
-    loginNotification: false # notify on login from new device
-    oneTimeAccessAsAdmin: true
-    apiKeyExpiration: true # notify when API keys are about to expire
-    verification: true # email verification on signup/change
+    verificationMode: optional
   logging:
     level: "info"
   metrics:
