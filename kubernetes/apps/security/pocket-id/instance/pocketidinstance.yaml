@@ -38,7 +38,7 @@ spec:
     allowOwnAccountEdit: true
     allowUserSignups: "disabled"
   emailNotifications:
-    verificationMode: optional
+    verificationMode: required # enforce verification on signup/change
   logging:
     level: "info"
   metrics:
