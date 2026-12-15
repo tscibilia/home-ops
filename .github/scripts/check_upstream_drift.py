@@ -68,9 +68,6 @@ SOURCE = {
 # image (no tag): why its age alone is accepted
 # Only the "image built N days ago" row is excused; new releases, archives, and misses report.
 QUIET = {
-    # Upstream FlareSolverr/FlareSolverr#1300 (DrissionPage shadow-root fix) is
-    # unmerged; no release after v3.5.2 carries it, so this fork is the only fixed image.
-    "mirror.gcr.io/alexfozor/flaresolverr": "2026-12-03: PR #1300 still unmerged; no release includes the shadow-root fix (tracked in #5278)",
     "ghcr.io/jsclayton/prometheus-plex-exporter": "2026-12-03: upstream stopped publishing images in 2024; main/latest still resolve to the pinned digest",
     "ghcr.io/onedr0p/exportarr": "2026-12-03: v2.3.0 is the latest tag",
     "ghcr.io/opspotes/jellyseerr-exporter": "2026-12-03: v1.4.0 is the latest tag; upstream untouched since 2025-02",
