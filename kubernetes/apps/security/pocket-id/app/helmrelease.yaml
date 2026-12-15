@@ -10,11 +10,9 @@ spec:
     spec:
       url: oci://ghcr.io/aclerici38/charts/pocket-id-operator
       ref:
-        tag: 0.16.3
+        tag: 1.1.0
   interval: 1h
   values:
-    instance:
-      enabled: false
     operator:
       # homarr dashboard-icons only publishes -light variants for ~1/6 of icons; a 404
       # dark logo makes Pocket-ID reject the whole client update (422 logo_download_failed)
