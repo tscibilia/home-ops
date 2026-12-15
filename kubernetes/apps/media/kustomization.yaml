@@ -13,7 +13,6 @@ resources:
   - ./bookorbit/ks.yaml
   - ./byparr/ks.yaml
   - ./cleanrr/ks.yaml
-  - ./flaresolverr/ks.yaml
   - ./hometube/ks.yaml
   - ./imagemaid/ks.yaml
   - ./kometa/ks.yaml
