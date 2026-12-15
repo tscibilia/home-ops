@@ -12,6 +12,8 @@ spec:
     # Fixed redirect URI required by the official iOS app; do not change.
     - "bookorbit://oauth2-callback"
   launchUrl: "https://${GATUS_SUBDOMAIN}.${SECRET_DOMAIN}/"
+  logo:
+    logoUrl: "https://cdn.jsdelivr.net/gh/selfhst/icons@main/webp/bookorbit.webp"
   # BookOrbit's login flow uses PKCE (code_verifier is generated in-browser).
   pkceEnabled: true
   allowedUserGroups:
