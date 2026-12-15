@@ -25,26 +25,23 @@ spec:
                 enabled: true
                 custom: true
                 spec: &probeSpec
-                  httpGet:
-                    path: ${GATUS_PATH}
+                  tcpSocket:
                     port: &port 8191
-                  periodSeconds: 60
-                  timeoutSeconds: 15
+                  periodSeconds: 30
               readiness: *probes
               startup:
                 <<: *probes
                 spec:
                   <<: *probeSpec
-                  failureThreshold: 5
                   initialDelaySeconds: 20
-                  periodSeconds: 200
-                  timeoutSeconds: 180
+                  failureThreshold: 30
+                  periodSeconds: 10
             resources:
               requests:
-                cpu: 20m
-                memory: 128Mi
+                cpu: 200m
+                memory: 512Mi
               limits:
-                memory: 1Gi
+                memory: 2Gi
             securityContext:
               # /cache holds the baked-in browser and refreshed GeoIP DB; rootfs must stay writable.
               allowPrivilegeEscalation: false
