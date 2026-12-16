@@ -10,6 +10,8 @@ spec:
     # AUTH_BASE_PATH + /callback/<provider id>, per apps/server/src/auth/oidc.ts.
     - "https://kept.${SECRET_DOMAIN}/api/v1/auth/callback/oidc"
   launchUrl: "https://kept.${SECRET_DOMAIN}/"
+  logo:
+    logoUrl: "https://cdn.jsdelivr.net/gh/selfhst/icons@main/webp/kept-inventory.webp"
   # Kept's OIDC flow sends a code_challenge (pkce: true in oidc.ts).
   pkceEnabled: true
   allowedUserGroups:
