@@ -77,6 +77,8 @@ spec:
         worker:
           # The 4096 default ran out mid-reasoning: "did not call confidence (stop max_tokens)".
           confidenceMaxOutputTokens: 16384
+          # The 2m default splits 60s to the flex tier before falling back.
+          confidenceTimeout: 4m
     envFrom:
       - secretRef:
           name: kritika-secret
