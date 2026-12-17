@@ -45,7 +45,7 @@ spec:
   runtime: llamacpp
   # b12973 is the first build after Qwen4 support merged:
   # https://redirect.github.com/ggml-org/llama.cpp/pull/33626
-  image: ghcr.io/ggml-org/llama.cpp:server-cuda-b13360@sha256:758a96907834290d4768c2c283c425d6b36d0c919bce526929bb458e3bfe2293
+  image: ghcr.io/ggml-org/llama.cpp:server-cuda-b13409@sha256:bd2da299042a1d169a7ca237a2a87b99473ee18829c44900518c62cdcde19772
   rolloutPolicy:
     waitForIdle: true
     idleTimeoutSeconds: 3600
