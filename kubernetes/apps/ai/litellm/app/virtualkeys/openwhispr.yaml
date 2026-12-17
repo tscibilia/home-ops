@@ -3,24 +3,21 @@
 apiVersion: litellm.home-operations.com/v1alpha1
 kind: LiteLLMVirtualKey
 metadata:
-  name: natively
+  name: openwhispr
 spec:
   proxyRef: litellm
-  keyAlias: natively
-  secretName: litellm-key-natively
+  keyAlias: openwhispr
+  secretName: litellm-key-openwhispr
   secretKey: api-key
   models:
-    - inkling-2-mini
-    - inkling-2-small
-    - inkling-2-small-flex
     - qwen-local
-    - qwen-local-fast
+    - inkling-2-small-flex
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/external-secrets.io/pushsecret_v1alpha1.json
 apiVersion: external-secrets.io/v1alpha1
 kind: PushSecret
 metadata:
-  name: litellm-key-natively
+  name: litellm-key-openwhispr
 spec:
   refreshInterval: 1h
   updatePolicy: Replace
@@ -29,10 +26,10 @@ spec:
       name: akeyless-secret-store
   selector:
     secret:
-      name: litellm-key-natively
+      name: litellm-key-openwhispr
   data:
     - match:
         secretKey: api-key
         remoteRef:
           remoteKey: /ai/litellm
-          property: LITELLM_NATIVELY_AGENTKEY
+          property: LITELLM_OPENWHISPR_AGENTKEY
