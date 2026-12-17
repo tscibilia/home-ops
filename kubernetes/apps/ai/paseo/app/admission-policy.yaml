@@ -1,0 +1,35 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/admissionregistration.k8s.io/validatingadmissionpolicy_v1.json
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: paseo-kopiur-guard
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: ["kopiur.home-operations.com"]
+        apiVersions: ["v1alpha1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["snapshots", "restores"]
+  matchConditions:
+    - name: paseo-service-account
+      expression: request.userInfo.username == 'system:serviceaccount:ai:paseo'
+  validations:
+    # Mover overrides can request a privileged securityContext in opted-in namespaces.
+    - expression: "!has(object.spec.mover)"
+      message: "paseo may not override the kopiur mover."
+    # streamExec execs an arbitrary argv in a selected Pod, exposing its env and mounted Secrets.
+    - expression: "!(has(object.spec.target) && has(object.spec.target.streamExec))"
+      message: "paseo may not create streamExec restores."
+    - expression: "!has(object.spec.credentialProjection)"
+      message: "paseo may not project repository credentials."
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/admissionregistration.k8s.io/validatingadmissionpolicybinding_v1.json
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: paseo-kopiur-guard
+spec:
+  policyName: paseo-kopiur-guard
+  validationActions: ["Deny"]
