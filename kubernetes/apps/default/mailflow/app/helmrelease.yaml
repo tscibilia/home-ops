@@ -26,7 +26,8 @@ spec:
             env:
               NODE_ENV: production
               PORT: &apiPort 3000
-              # MailFlow omits X-Mailer; SMTP_X_MAILER sets it if the relay requires one.
+              # Some relays drop mail lacking X-Mailer; the value is sent verbatim.
+              SMTP_X_MAILER: MailFlow
             envFrom:
               - secretRef:
                   name: "{{ .Release.Name }}-secret"
