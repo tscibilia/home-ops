@@ -22,7 +22,7 @@ spec:
     # streamExec execs an arbitrary argv in a selected Pod, exposing its env and mounted Secrets.
     - expression: "!(has(object.spec.target) && has(object.spec.target.streamExec))"
       message: "paseo may not create streamExec restores."
-    - expression: "!(has(object.spec.credentialProjection) && has(object.spec.credentialProjection.enabled) && object.spec.credentialProjection.enabled)"
+    - expression: "!has(object.spec.credentialProjection)"
       message: "paseo may not project repository credentials."
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/admissionregistration.k8s.io/validatingadmissionpolicybinding_v1.json
