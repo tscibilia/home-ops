@@ -1,0 +1,77 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
+name: Mindwtr Issue Capture
+
+on:
+  issues:
+    types: [opened, edited]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mindwtr-issue-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  capture:
+    name: Capture issue to Mindwtr
+    if: github.event.action == 'opened' || github.event.changes.title != null
+    runs-on: ${{ github.event.repository.name }}-runner
+    permissions:
+      id-token: write # GitHub OIDC token, consumed by the aKeyless jwt auth method
+    steps:
+      - name: Load Mindwtr token
+        id: secrets
+        uses: akeyless-community/akeyless-github-action@a24ec175da29f6d0b6856c4bb4190d819973ece6 # v1.3.2
+        with:
+          access-id: ${{ vars.AKEYLESS_ACCESS_ID }}
+          access-type: jwt
+          static-secrets: |
+            - name: "/default/mindwtr"
+              output-name: "MINDWTR_TOKEN"
+              key: "MINDWTR_CLOUD_AUTH_TOKENS"
+
+      - name: Upsert task in the home-ops project
+        env:
+          MINDWTR_URL: http://mindwtr-cloud.default.svc.cluster.local:8787
+          MINDWTR_TOKEN: ${{ steps.secrets.outputs.MINDWTR_TOKEN }}
+          PROJECT_TITLE: home-ops
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_URL: ${{ github.event.issue.html_url }}
+        run: |
+          set -euo pipefail
+          if [ -z "${MINDWTR_TOKEN:-}" ]; then
+            echo "MINDWTR_TOKEN is empty; aKeyless fetch failed" >&2
+            exit 1
+          fi
+
+          auth="Authorization: Bearer $MINDWTR_TOKEN"
+          marker="home-ops#$ISSUE_NUMBER"
+          title="$marker - $ISSUE_TITLE"
+          title="${title:0:500}"
+
+          task_id="$(curl -fsS -H "$auth" --get "$MINDWTR_URL/v1/tasks" \
+            --data-urlencode "query=$marker" --data-urlencode "all=1" \
+            | MARKER="$marker" yq -r '[.tasks[] | select(.title | startswith(strenv(MARKER) + " - "))][0].id // ""')"
+
+          if [ -n "$task_id" ]; then
+            TITLE="$title" yq -n -o=json '.title = strenv(TITLE)' \
+              | curl -fsS -H "$auth" -H 'Content-Type: application/json' -X PATCH "$MINDWTR_URL/v1/tasks/$task_id" --data-binary @- \
+              | yq -r '.task.id'
+            exit 0
+          fi
+
+          project_id="$(curl -fsS -H "$auth" "$MINDWTR_URL/v1/projects" \
+            | PROJECT_TITLE="$PROJECT_TITLE" yq -r '[.projects[] | select(.title == strenv(PROJECT_TITLE) and .deletedAt == null)][0].id // ""')"
+          if [ -z "$project_id" ]; then
+            project_id="$(PROJECT_TITLE="$PROJECT_TITLE" yq -n -o=json '.title = strenv(PROJECT_TITLE)' \
+              | curl -fsS -H "$auth" -H 'Content-Type: application/json' -X POST "$MINDWTR_URL/v1/projects" --data-binary @- \
+              | yq -r '.project.id')"
+          fi
+
+          TITLE="$title" DESC="$ISSUE_URL" PID="$project_id" \
+            yq -n -o=json '.title = strenv(TITLE) | .props.description = strenv(DESC) | .props.projectId = strenv(PID)' \
+            | curl -fsS -H "$auth" -H 'Content-Type: application/json' -X POST "$MINDWTR_URL/v1/tasks" --data-binary @- \
+            | yq -r '.task.id'
