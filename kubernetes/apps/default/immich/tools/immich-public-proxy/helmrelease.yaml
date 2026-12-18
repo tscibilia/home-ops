@@ -25,6 +25,8 @@ spec:
             env:
               PUBLIC_BASE_URL: "https://${GATUS_SUBDOMAIN}.${SECRET_DOMAIN}"
               IMMICH_URL: http://immich-app.default.svc.cluster.local:2283
+              # Envoy recovers the real client IP from towonel's PROXY v2 header; IPP must trust one proxy hop.
+              CONFIG: '{"ipp":{"trustProxy":1}}'
               IPP_PORT: &port 80
             probes:
               liveness: &probes
