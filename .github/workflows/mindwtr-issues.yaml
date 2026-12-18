@@ -36,11 +36,10 @@ jobs:
               output-name: "MINDWTR_TOKEN"
               key: "MINDWTR_MCP_CLOUD_TOKEN"
 
-      - name: Upsert task in the home-ops project
+      - name: Capture issue in Mindwtr
         env:
           MINDWTR_URL: http://mindwtr-cloud.default.svc.cluster.local:8787
           MINDWTR_TOKEN: ${{ steps.secrets.outputs.MINDWTR_TOKEN }}
-          PROJECT_TITLE: home-ops
           ISSUE_NUMBER: ${{ github.event.issue.number }}
           ISSUE_TITLE: ${{ github.event.issue.title }}
           ISSUE_URL: ${{ github.event.issue.html_url }}
@@ -77,27 +76,7 @@ jobs:
             exit 0
           fi
 
-          project_id="$(curl "${curl_opts[@]}" -H "$auth" "$MINDWTR_URL/v1/projects" \
-            | PROJECT_TITLE="$PROJECT_TITLE" yq -r '
-              [.projects[] | select(.title == strenv(PROJECT_TITLE) and .deletedAt == null)]
-              | sort_by(.createdAt // "", .id // "") | .[0].id // ""')"
-          if [ -z "$project_id" ]; then
-            created_id="$(PROJECT_TITLE="$PROJECT_TITLE" yq -n -o=json '.title = strenv(PROJECT_TITLE)' \
-              | curl "${curl_opts[@]}" -H "$auth" -H 'Content-Type: application/json' -X POST "$MINDWTR_URL/v1/projects" --data-binary @- \
-              | yq -r '.project.id')"
-            # A concurrent run may create the same project; re-list and pick the
-            # canonical (oldest) one so tasks never split across duplicates.
-            project_id="$(curl "${curl_opts[@]}" -H "$auth" "$MINDWTR_URL/v1/projects" \
-              | PROJECT_TITLE="$PROJECT_TITLE" yq -r '
-                [.projects[] | select(.title == strenv(PROJECT_TITLE) and .deletedAt == null)]
-                | sort_by(.createdAt // "", .id // "") | .[0].id // ""')"
-            if [ -n "$project_id" ] && [ "$project_id" != "$created_id" ]; then
-              echo "::warning::Using existing project $project_id instead of concurrently created $created_id"
-            fi
-            project_id="${project_id:-$created_id}"
-          fi
-
-          TITLE="$title" DESC="$ISSUE_URL" PID="$project_id" \
-            yq -n -o=json '.title = strenv(TITLE) | .props.description = strenv(DESC) | .props.projectId = strenv(PID)' \
+          TITLE="$title" DESC="$ISSUE_URL" \
+            yq -n -o=json '.title = strenv(TITLE) | .props.description = strenv(DESC) | .props.status = "inbox"' \
             | curl "${curl_opts[@]}" -H "$auth" -H 'Content-Type: application/json' -X POST "$MINDWTR_URL/v1/tasks" --data-binary @- \
             | yq -r '.task.id'
