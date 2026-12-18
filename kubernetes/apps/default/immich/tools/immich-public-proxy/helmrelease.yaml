@@ -21,7 +21,7 @@ spec:
           app:
             image:
               repository: ghcr.io/alangrainger/immich-public-proxy
-              tag: 4.2.0@sha256:07aa43bd107a046b35b6c6d2b6918329c2425446068ebda2169ebb8b7e381225
+              tag: 4.3.0@sha256:52c7dbe3e9baeb75f93907a049ad8a8fff434dcde2f6401c6eae884c02798ed0
             env:
               PUBLIC_BASE_URL: "https://${GATUS_SUBDOMAIN}.${SECRET_DOMAIN}"
               IMMICH_URL: http://immich-app.default.svc.cluster.local:2283
