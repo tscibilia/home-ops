@@ -24,6 +24,7 @@ jobs:
     permissions:
       id-token: write # GitHub OIDC token, consumed by the aKeyless jwt auth method
     steps:
+      # MINDWTR_CLOUD_AUTH_TOKENS is the server allowlist, not a token; use the MCP token.
       - name: Load Mindwtr token
         id: secrets
         uses: akeyless-community/akeyless-github-action@a24ec175da29f6d0b6856c4bb4190d819973ece6 # v1.3.2
@@ -33,7 +34,7 @@ jobs:
           static-secrets: |
             - name: "/default/mindwtr"
               output-name: "MINDWTR_TOKEN"
-              key: "MINDWTR_CLOUD_AUTH_TOKENS"
+              key: "MINDWTR_MCP_CLOUD_TOKEN"
 
       - name: Upsert task in the home-ops project
         env:
