@@ -34,6 +34,23 @@ spec:
   shutdown:
     drainTimeout: 180s
   telemetry:
+    # Temporary: listener log captures DOWNSTREAM_TRANSPORT_FAILURE_REASON for TLS failures.
+    accessLog:
+      settings:
+        - type: Route
+          sinks:
+            - type: File
+              file:
+                path: /dev/stdout
+        - type: Listener
+          format:
+            type: Text
+            text: |
+              [%START_TIME%] listener_transport remote=%DOWNSTREAM_REMOTE_ADDRESS% sni=%REQUESTED_SERVER_NAME% reason=%DOWNSTREAM_TRANSPORT_FAILURE_REASON% bytes_rx=%BYTES_RECEIVED% bytes_tx=%BYTES_SENT% duration=%DURATION%
+          sinks:
+            - type: File
+              file:
+                path: /dev/stdout
     metrics:
       prometheus:
         compression:
