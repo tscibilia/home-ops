@@ -21,7 +21,7 @@ spec:
           app:
             image:
               repository: docker.io/library/influxdb
-              tag: 2.10.3@sha256:93e3e123c9253a72b57fa67f9bef24ed2705969fee860bbd72623f8750cc87df
+              tag: 2.10.3@sha256:a8033aa034c284e1957f99fe08d980786f7683ff161f4789aff190f5ea987c3b
             env:
               DOCKER_INFLUXDB_INIT_MODE: setup
               DOCKER_INFLUXDB_INIT_USERNAME: admin
