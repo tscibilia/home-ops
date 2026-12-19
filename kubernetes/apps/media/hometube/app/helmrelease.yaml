@@ -21,7 +21,7 @@ spec:
           app:
             image:
               repository: ghcr.io/egalitarianmonkey/hometube
-              tag: 2.14.1@sha256:a300dc0f4ddb30a20d98521f4dc327cd1e007df7a066d10fdb134465195932f8
+              tag: 2.15.0@sha256:e42e50df3dd277f237d14c1077aa1c1529febfbc8582515aac9f1738c160250d
             env:
               TMP_DOWNLOAD_FOLDER: /app/media/downloads/incomplete
               VIDEOS_FOLDER: /app/media/youtube
