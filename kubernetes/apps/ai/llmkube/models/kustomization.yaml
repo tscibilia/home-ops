@@ -3,8 +3,8 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
-  - ./llama-qwen.yaml
-  - ./qwen4-model-cache.yaml
+  - ./llama-glimmer.yaml
+  - ./muse-glimmer-model-cache.yaml
   - ./memini-embed.yaml
   - ./memini-rerank.yaml
   - ./servicemonitor.yaml

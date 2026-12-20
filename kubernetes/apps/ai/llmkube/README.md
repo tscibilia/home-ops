@@ -17,7 +17,7 @@ llmkube/
 
 llmkube/models/             # llama.cpp models, reconciled by the `llmkube-models` KS
   servicemonitor.yaml       # one SM scrapes every InferenceService (job = service name)
-  llama-qwen.yaml           # Qwen4-35B-A3B on RTX 3090 (vision via mmproj)
+  llama-glimmer.yaml        # Muse Glimmer 1.5 30B on RTX 3090 (vision via mmproj)
   memini-embed.yaml         # Intel iGPU helper for memini
   memini-rerank.yaml        # Intel iGPU helper for memini
 
@@ -31,7 +31,7 @@ are part of ComfyUI's deployment, not the model pool.
 
 ## The ai3090 GPU slot (`ModelPool`)
 
-`llama-qwen` and `comfyui` cannot co-reside in 24 GB, so `ModelPool/ai3090-slot`
+`llama-glimmer` and `comfyui` cannot co-reside in 24 GB, so `ModelPool/ai3090-slot`
 makes them share one exclusive slot: at most one member is Ready, and the
 incumbent is drained and unloaded (VRAM freed) before the next member loads.
 Exclusivity comes from the device plugin — **every member must request
@@ -54,7 +54,7 @@ scales a member up when a request names it. So the switch is a chat message:
 | Want      | Do                                                                                 |
 | --------- | ---------------------------------------------------------------------------------- |
 | ComfyUI   | send anything to model `comfyui` (hermes, or a POST to `litellm.${SECRET_DOMAIN}`) |
-| Qwen back | nothing — the next `qwen-local` request drains ComfyUI and reloads it              |
+| Muse back | nothing — the next `qwen-local` request drains ComfyUI and reloads it              |
 
 `defaultRouteStrategy: BackendNameMatch` is what makes naming the model route
 to that backend. ComfyUI's web UI can never trigger this itself: the activator
@@ -123,8 +123,8 @@ spec:
 ```
 
 For a repo source, `spec.files` lists repo-relative artifacts (the first is
-passed to `-m`) and `spec.mmproj` stages the vision projector; `llama-qwen.yaml`
-uses both for the split Qwen4 GGUF.
+passed to `-m`) and `spec.mmproj` stages the vision projector; `llama-glimmer.yaml`
+uses both for the Muse Glimmer 1.5 weights and INT4 vision GGUFs.
 
 On first reconcile the init container downloads into the per-service NVMe
 cache; later restarts reuse it. To re-pull after an upstream change, set
@@ -179,8 +179,7 @@ spec:
 ```
 
 For Ceph PVC sources, remember `--no-mmap` (cold-fault rule). A local
-`openebs-hostpath` cache is the exception: mmap is what lets the Qwen4 engram
-page from NVMe.
+`openebs-hostpath` cache is the exception: default mmap reads it locally.
 
 ## Continuity notes
 
