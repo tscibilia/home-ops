@@ -8,13 +8,11 @@ spec:
   # Fronts ModelPool/ai3090-slot. Nothing else wakes a member: the pool only
   # enforces the invariant, this activator decides who owns the slot.
   backends:
-    - name: llama-qwen
+    - name: llama-local
       tier: local
       inferenceServiceRef:
-        name: llama-qwen
-      # Keeps the published model id as llama.cpp's own --alias, so litellm's
-      # `model:` line and the upstream request both stay unchanged.
-      displayName: Qwen4-35B-A3B
+        name: llama-local
+      # Name is the published id and llama.cpp's --alias; model swaps keep it.
       # Header wait, not generation time — a cold load is bounded separately by the
       # pool's swapBudget; matches litellm's request_timeout (600s).
       timeout: 10m
@@ -27,6 +25,6 @@ spec:
   proxy:
     responseHeaderTimeout: 10m
   # No rules needed: naming a backend routes to it, everything else lands on
-  # llama-qwen. Classification and complexity routing do not apply to one GPU.
+  # llama-local. Classification and complexity routing do not apply to one GPU.
   defaultRouteStrategy: BackendNameMatch
-  defaultRoute: llama-qwen
+  defaultRoute: llama-local

@@ -16,7 +16,7 @@ spec:
   swapBudget: 1800s
   members:
     - inferenceServiceRef:
-        name: llama-qwen
+        name: llama-local
     - inferenceServiceRef:
         name: comfyui
-  default: llama-qwen
+  default: llama-local

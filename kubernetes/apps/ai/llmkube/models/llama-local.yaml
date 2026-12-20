@@ -3,23 +3,20 @@
 apiVersion: inference.llmkube.dev/v1alpha1
 kind: Model
 metadata:
-  name: llama-qwen
+  name: llama-local
 spec:
-  # Qwen4-35B-A3B: 35B total / 3B active, 20B n-gram engram, 1M native context.
-  # 32 GB on disk; the engram half stays in the mmap and is read from NVMe.
-  source: hf://unsloth/Qwen4-35B-A3B-GGUF
-  # https://github.com/noonghunna/club-3090/blob/master/models/qwen4-35b-a3b/llama-cpp/compose/dual/unsloth-ud-q4km/base.yml#L1-L164
+  # Muse Glimmer 1.5 30B dense vision model, 1M native context; UD-Q4_K_XL is
+  # converted from Meta's INT4 QAT checkpoint (15.69 GB).
+  source: hf://unsloth/Muse-Glimmer-1.5-30B-GGUF
   files:
-    - UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf
-    - UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf
-  mmproj: mmproj-BF16.gguf
+    - Muse-Glimmer-1.5-30B-UD-Q4_K_XL.gguf
+  mmproj: mmproj-Muse-Glimmer-1.5-30B-Q4_K_M.gguf
   format: gguf
-  quantization: UD-IQ4_XS
-  # A dedicated claim: hostpath cannot expand, and the operator's per-service
-  # 20 GiB claim cannot hold the 32 GB file set.
+  quantization: UD-Q4_K_XL
+  # A dedicated claim: hostpath cannot expand; 15.69 GB weights + 1.66 GB mmproj.
   modelCache:
-    claimName: qwen4-model-cache
-  # Stage before the pool claims the GPU; a cold 32 GB download would outlast
+    claimName: muse-glimmer-model-cache
+  # Stage before the pool claims the GPU; a cold 17 GB download would outlast
   # the router's 10m response-header timeout.
   prefetch: true
   prefetchNodeSelector:
@@ -39,12 +36,11 @@ spec:
 apiVersion: inference.llmkube.dev/v1alpha1
 kind: InferenceService
 metadata:
-  name: llama-qwen
+  name: llama-local
 spec:
-  modelRef: llama-qwen
+  modelRef: llama-local
   runtime: llamacpp
-  # b12973 is the first build after Qwen4 support merged:
-  # https://redirect.github.com/ggml-org/llama.cpp/pull/33626
+  # b13537 includes Muse Glimmer 1.5 vision/video support (PR 35153).
   image: ghcr.io/ggml-org/llama.cpp:server-cuda-b13537@sha256:d940224284b7cff401b03b7b66e322ab76afbccfb09107d1a13f8e256ddface3
   rolloutPolicy:
     waitForIdle: true
@@ -62,6 +58,7 @@ spec:
   env:
     - name: NVIDIA_DRIVER_CAPABILITIES
       value: compute,utility
+  # 512K of Muse's 1M native context; matches LiteLLM's limits and 24 GB VRAM.
   contextSize: 524288
   batchSize: 2048
   uBatchSize: 512
@@ -70,16 +67,6 @@ spec:
   cacheTypeV: q4_0
   jinja: true
   parallelSlots: 1
-  # Qwen4 thinking caps: 131072 reasoning, 49152 answer within the 512K context.
-  reasoningBudget: 131072
-  reasoningBudgetMessage: "Stop reasoning and produce the implementation, tool call, or final answer."
-  # Experts in host RAM; the cache keeps the hot ones on the 3090 (2x decode).
-  moeCPUOffload: true
-  tensorOverrides:
-    - per_layer_token_embd=CPU
-  speculativeDecoding:
-    type: draft-mtp
-    nDraftMax: 1
   resources:
     gpu: 1
     cpu: 100m
@@ -88,41 +75,30 @@ spec:
     port: 8080
     type: ClusterIP
   extraArgs:
-    # Keep the model resident: a sleeping server reloads 32 GB from NVMe.
+    # Keep the model resident: a sleeping server reloads 16 GB from NVMe.
     - --sleep-idle-seconds
     - "-1"
     - --alias
-    - Qwen4-35B-A3B
+    - llama-local
     - --cont-batching
-    # Engram is read from the NVMe-backed cache on demand, not loaded into RAM.
-    - --load-mode
-    - mmap
-    - --lazy-mode
-    - on
-    # 10 GiB cache: 13 GiB OOMs at load, the vision projector no longer fits.
-    - --moe-cache-mib
-    - "10240"
     - --cache-prompt
-    # Host RAM for saved prompt states; the 32 GB mmap is reclaimable page cache.
+    # Host RAM for saved prompt states; the 16 GB mmap is reclaimable page cache.
     - --cache-ram
     - "2048"
     - --kv-unified
     - --reasoning-effort
     - high
-    # Qwen4 model card thinking row, plus Unsloth's anti-loop min_p/presence.
-    # Non-thinking is sent per-request by the caller.
+    - --image-max-tokens
+    - "4096"
+    # Meta's recommended row; min-p is explicit because llama.cpp defaults 0.05.
     - --temp
     - "1.0"
     - --top-k
-    - "20"
+    - "64"
     - --top-p
     - "0.95"
     - --min-p
-    - "0.01"
-    - --presence-penalty
-    - "1.5"
-    - --repeat-penalty
-    - "1.0"
+    - "0.0"
   probeOverrides:
     startup:
       httpGet:

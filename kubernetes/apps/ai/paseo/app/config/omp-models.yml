@@ -46,15 +46,12 @@ providers:
         name: Memini Rerank
       qwen-image-3:
         name: Qwen Image 3
-      # Qwen4 only accepts low/high/xhigh (plus off via the fast model);
-      # without this OMP advertises minimal/medium and the UI sends them.
+      # Muse's template accepts low/medium/high/xhigh; default high matches server.
       qwen-local:
-        name: Qwen4 35B-A3B
-        tokenizer: qwen3
+        name: Muse Glimmer 1.5 30B
         thinking:
           mode: effort
-          efforts: [low, high, xhigh]
+          efforts: [low, medium, high, xhigh]
           defaultLevel: high
       qwen-local-fast:
-        name: Qwen4 35B-A3B (fast)
-        tokenizer: qwen3
+        name: Muse Glimmer 1.5 30B (fast)

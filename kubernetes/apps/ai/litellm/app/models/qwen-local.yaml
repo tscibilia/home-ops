@@ -5,12 +5,12 @@ kind: LiteLLMModel
 metadata:
   name: &name qwen-local
 spec:
-  # Qwen4-35B-A3B: 35B/3B-active MoE, vision, 1M native context, engram on NVMe.
+  # Muse Glimmer 1.5 30B: dense vision model, 1M native context, UD-Q4_K_XL.
   modelName: *name
   params:
-    model: openai/Qwen4-35B-A3B
-    # Router, not the service: naming the model is what wakes it when comfyui
-    # holds the slot. The backend's displayName keeps `model` unchanged.
+    model: openai/llama-local
+    # Router, not the service: naming the model wakes it when comfyui holds
+    # the slot. The router publishes this backend name; --alias matches it.
     apiBase: http://ai3090-router-router-proxy.ai.svc.cluster.local:8080/v1
     apiKeyRef:
       name: litellm-secret
@@ -25,21 +25,19 @@ spec:
           reasoning_effort: high
         temperature: 1.0
         top_p: 0.95
-        top_k: 20
-        min_p: 0.01
-        presence_penalty: 1.5
-        repetition_penalty: 1.0
+        top_k: 64
+        min_p: 0.0
   info:
     mode: chat
     maxTokens: 180224
-    maxInputTokens: 344064 # 524288 context minus 131072 reasoning and 49152 answer
+    maxInputTokens: 344064 # 524288 context minus 180224 output headroom
     maxOutputTokens: 180224
     supportsFunctionCalling: true
     supportsVision: true
     extra:
-      # Qwen4's template rejects minimal/medium; LiteLLM rounds an undeclared
-      # request up to the nearest declared level, so Kite's Medium sends high.
-      reasoning_effort_levels: [low, high, xhigh]
+      # Muse's template accepts low/medium/high/xhigh; declare all so Kite and
+      # OMP send values the backend accepts.
+      reasoning_effort_levels: [low, medium, high, xhigh]
       supports_reasoning: true
       input_cost_per_token: 0.0000000120
       cache_creation_input_token_cost: 0.0000000120
