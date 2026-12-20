@@ -8,9 +8,9 @@ spec:
   # Muse Glimmer 1.5 30B: dense vision model, 1M native context, UD-Q4_K_XL.
   modelName: *name
   params:
-    model: openai/Muse-Glimmer-1.5-30B
-    # Router, not the service: naming the model is what wakes it when comfyui
-    # holds the slot. The backend's displayName keeps `model` unchanged.
+    model: openai/llama-local
+    # Router, not the service: naming the model wakes it when comfyui holds
+    # the slot. The router publishes this backend name; --alias matches it.
     apiBase: http://ai3090-router-router-proxy.ai.svc.cluster.local:8080/v1
     apiKeyRef:
       name: litellm-secret
@@ -30,7 +30,7 @@ spec:
   info:
     mode: chat
     maxTokens: 180224
-    maxInputTokens: 344064 # 524288 context minus 131072 reasoning and 49152 answer
+    maxInputTokens: 344064 # 524288 context minus 180224 output headroom
     maxOutputTokens: 180224
     supportsFunctionCalling: true
     supportsVision: true

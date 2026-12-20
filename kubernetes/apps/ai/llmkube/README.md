@@ -17,7 +17,7 @@ llmkube/
 
 llmkube/models/             # llama.cpp models, reconciled by the `llmkube-models` KS
   servicemonitor.yaml       # one SM scrapes every InferenceService (job = service name)
-  llama-glimmer.yaml        # Muse Glimmer 1.5 30B on RTX 3090 (vision via mmproj)
+  llama-local.yaml          # Muse Glimmer 1.5 30B on RTX 3090 (vision via mmproj)
   memini-embed.yaml         # Intel iGPU helper for memini
   memini-rerank.yaml        # Intel iGPU helper for memini
 
@@ -31,7 +31,7 @@ are part of ComfyUI's deployment, not the model pool.
 
 ## The ai3090 GPU slot (`ModelPool`)
 
-`llama-glimmer` and `comfyui` cannot co-reside in 24 GB, so `ModelPool/ai3090-slot`
+`llama-local` and `comfyui` cannot co-reside in 24 GB, so `ModelPool/ai3090-slot`
 makes them share one exclusive slot: at most one member is Ready, and the
 incumbent is drained and unloaded (VRAM freed) before the next member loads.
 Exclusivity comes from the device plugin — **every member must request
@@ -123,7 +123,7 @@ spec:
 ```
 
 For a repo source, `spec.files` lists repo-relative artifacts (the first is
-passed to `-m`) and `spec.mmproj` stages the vision projector; `llama-glimmer.yaml`
+passed to `-m`) and `spec.mmproj` stages the vision projector; `llama-local.yaml`
 uses both for the Muse Glimmer 1.5 weights and INT4 vision GGUFs.
 
 On first reconcile the init container downloads into the per-service NVMe
@@ -183,6 +183,9 @@ For Ceph PVC sources, remember `--no-mmap` (cold-fault rule). A local
 
 ## Continuity notes
 
+- The local backend is named `llama-local`, with the same llama.cpp `--alias` and
+  router published id; model swaps edit `llama-local.yaml`, not the routing ids.
+  The LiteLLM model ids `qwen-local` and `qwen-local-fast` are kept stable too.
 - Name each `InferenceService` after its **consumer** (e.g. `memini-embed` for
   memini, etc). The `service` label on `llamacpp:*` metrics is the pod's
   `inference.llmkube.dev/service`, relabeled on by the PodMonitor, so renaming

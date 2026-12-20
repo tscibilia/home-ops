@@ -16,7 +16,7 @@ spec:
   swapBudget: 1800s
   members:
     - inferenceServiceRef:
-        name: llama-glimmer
+        name: llama-local
     - inferenceServiceRef:
         name: comfyui
-  default: llama-glimmer
+  default: llama-local

@@ -5,13 +5,13 @@ kind: LiteLLMModel
 metadata:
   name: &name qwen-local-fast
 spec:
-  # Same llama-glimmer as qwen-local; Muse has no thinking-off, so lowest effort.
+  # Same llama-local backend as qwen-local; Muse has no thinking-off, so lowest effort.
   # Muse has one sampler row, so the fast variant uses the same recommended row.
   modelName: *name
   params:
-    model: openai/Muse-Glimmer-1.5-30B
-    # Router, not the service: naming the model is what wakes it when comfyui
-    # holds the slot. The backend's displayName keeps `model` unchanged.
+    model: openai/llama-local
+    # Router, not the service: naming the model wakes it when comfyui holds
+    # the slot. The router publishes this backend name; --alias matches it.
     apiBase: http://ai3090-router-router-proxy.ai.svc.cluster.local:8080/v1
     apiKeyRef:
       name: litellm-secret

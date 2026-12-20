@@ -3,7 +3,7 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
-  - ./llama-glimmer.yaml
+  - ./llama-local.yaml
   - ./muse-glimmer-model-cache.yaml
   - ./memini-embed.yaml
   - ./memini-rerank.yaml
