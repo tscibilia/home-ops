@@ -21,7 +21,7 @@ spec:
           app:
             image:
               repository: ghcr.io/kite-org/kite
-              tag: v0.21.0@sha256:706d958e21c1e606bb58e751d560c55e4efb3d6f6e9dcaf0340377fb979a16db
+              tag: v0.22.0@sha256:8f56396b7bac50a6f7842fe87fd0c180f23034d742e5d964c9045bcf8477634b
             env:
               HOST: https://${GATUS_SUBDOMAIN}.${SECRET_DOMAIN}
               ENABLE_ANALYTICS: true
