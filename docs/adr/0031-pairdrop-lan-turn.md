@@ -83,9 +83,10 @@ that window miss `net1`, and restarting the container does not recreate the
 sandbox. PairDrop's Kustomization depends on `multus-networks`, and the
 `pairdrop-coturn-netcheck` CronJob waits for the Multus pod on the coturn node
 to be Ready, then deletes the coturn pod when its `network-status` lacks the
-current pod IP or `network/lan`. The Deployment's `Recreate` strategy then
-starts a fresh pod that reattaches `net1`. The netcheck uses a dedicated
-ServiceAccount with a cluster-wide read-only Role for pods (to check Multus
-readiness) and a Role limited to get/list/delete pods in `default`; it is scoped
-by label selector to coturn only. Other Multus workloads still race the same
-boot window and need their own check if they bind their secondary address.
+current pod IP or the `network/lan` (`192.168.5.240`) attachment. The
+Deployment's `Recreate` strategy then starts a fresh pod that reattaches `net1`.
+The netcheck uses a dedicated ServiceAccount with a Role in `network` for
+get/list pods (to check Multus readiness) and a Role in `default` for
+get/list/delete pods; it is scoped by label selector to coturn only. Other
+Multus workloads still race the same boot window and need their own check if
+they bind their secondary address.

@@ -59,8 +59,8 @@ Google STUN plus that relay
 ([ADR-0031](../adr/0031-pairdrop-lan-turn.md)). PairDrop depends on
 `multus-networks`, and a `pairdrop-coturn-netcheck` CronJob waits for Multus
 readiness on the node before deleting the coturn pod when its Multus
-`network-status` lacks the current pod IP or `network/lan` attachment, so the
-next pod reattaches `net1` after the node-boot race.
+`network-status` lacks the current pod IP or the `network/lan` (`192.168.5.240`)
+attachment, so the next pod reattaches `net1` after the node-boot race.
 `WS_FALLBACK` does not help: v1.11.3 only builds a `WSPeer` for peers without
 WebRTC support; two real browsers always get an `RTCPeer`, and a failed ICE
 connection is only logged. Off-LAN pairs still fail — the relay is not

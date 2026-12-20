@@ -9,6 +9,7 @@ spec:
   failedJobsHistoryLimit: 1
   jobTemplate:
     spec:
+      activeDeadlineSeconds: 120
       backoffLimit: 0
       template:
         spec:
@@ -26,7 +27,8 @@ spec:
                     status=$(kubectl -n default get pod "$pod" \
                       -o jsonpath='{.metadata.annotations.k8s\.v1\.cni\.cncf\.io/network-status}')
                     if printf '%s' "$status" | grep -Fq "\"$ip\"" &&
-                       printf '%s' "$status" | grep -Fq '"network/lan"'; then
+                       printf '%s' "$status" | grep -Fq '"network/lan"' &&
+                       printf '%s' "$status" | grep -Fq '"192.168.5.240"'; then
                       continue
                     fi
                     node=$(kubectl -n default get pod "$pod" -o jsonpath='{.spec.nodeName}')
@@ -38,7 +40,7 @@ spec:
                       continue
                     fi
                     sleep 2
-                    echo "deleting $pod: Multus network-status is missing pod IP $ip or network/lan"
+                    echo "deleting $pod: Multus network-status is missing pod IP $ip, network/lan, or 192.168.5.240"
                     kubectl -n default delete pod "$pod" --ignore-not-found --wait=false
                   done
               command: ["/bin/sh", "-ec"]
