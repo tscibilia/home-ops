@@ -2,6 +2,7 @@
 
 **Status:** accepted
 **Date:** 2026-12-11
+**Amended:** 2026-12-19 (Multus boot race: ordered dependency and coturn netcheck)
 **Supersedes:** [ADR-0024](0024-pairdrop-stun-only.md)
 **Known issue:** #5485
 
@@ -68,3 +69,23 @@ phone (iOS Safari, `192.168.1.164`) and workstation (Firefox 162,
 - coturn exposes Prometheus metrics on `:9641`; relayed bytes there are how the
   fix is verified, since a working transfer is otherwise indistinguishable from
   a direct one.
+
+## Amendment (2026-12-19)
+
+Keep the Multus `lan` attachment and `192.168.5.240` address; do not replace
+them with host networking or a Cilium LoadBalancer. Cilium Services forward only
+declared ports, so the UDP `10000-10099` relay range still needs the direct LAN
+address.
+
+On a node reboot, kubelet can create pod sandboxes after Cilium writes its CNI
+config but before the Multus DaemonSet writes `00-multus.conf`. Pods created in
+that window miss `net1`, and restarting the container does not recreate the
+sandbox. PairDrop's Kustomization depends on `multus-networks`, and the
+`pairdrop-coturn-netcheck` CronJob waits for the Multus pod on the coturn node
+to be Ready, then deletes the coturn pod when its `network-status` lacks the
+current pod IP or `network/lan`. The Deployment's `Recreate` strategy then
+starts a fresh pod that reattaches `net1`. The netcheck uses a dedicated
+ServiceAccount with a cluster-wide read-only Role for pods (to check Multus
+readiness) and a Role limited to get/list/delete pods in `default`; it is scoped
+by label selector to coturn only. Other Multus workloads still race the same
+boot window and need their own check if they bind their secondary address.
