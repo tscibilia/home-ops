@@ -10,7 +10,7 @@ spec:
     spec:
       url: oci://ghcr.io/aclerici38/charts/pocket-id-operator
       ref:
-        tag: 1.1.0
+        tag: 1.2.0
   interval: 1h
   values:
     operator:
