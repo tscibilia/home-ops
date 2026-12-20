@@ -8,6 +8,8 @@ spec:
   components:
     - ../../../../components/auth
   dependsOn:
+    - name: multus-networks
+      namespace: network
     - name: secret-stores
       namespace: external-secrets
   interval: 1h

@@ -56,9 +56,15 @@ needs an outbound allocation and no client setting matters. `RTC_CONFIG`
 (secret `pairdrop-turn`, built by ESO from the shared `password32` generator and
 pushed to aKeyless `/default/pairdrop-turn` as the durable record) advertises
 Google STUN plus that relay
-([ADR-0031](../adr/0031-pairdrop-lan-turn.md)). `WS_FALLBACK` does not help:
-v1.11.3 only builds a `WSPeer` for peers without WebRTC support. Off-LAN pairs
-still fail — the relay is not reachable from the internet.
+([ADR-0031](../adr/0031-pairdrop-lan-turn.md)). PairDrop depends on
+`multus-networks`, and a `pairdrop-coturn-netcheck` CronJob waits for Multus
+readiness on the node before deleting the coturn pod when its Multus
+`network-status` lacks the current pod IP or the `network/lan` (`192.168.5.240`)
+attachment, so the next pod reattaches `net1` after the node-boot race.
+`WS_FALLBACK` does not help: v1.11.3 only builds a `WSPeer` for peers without
+WebRTC support; two real browsers always get an `RTCPeer`, and a failed ICE
+connection is only logged. Off-LAN pairs still fail — the relay is not
+reachable from the internet.
 
 The route is behind tinyauth (`components/auth`). With the XFF pin below,
 discovery is one global room for every authenticated session, so the auth gate
