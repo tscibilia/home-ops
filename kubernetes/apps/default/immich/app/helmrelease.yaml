@@ -23,7 +23,7 @@ spec:
           app:
             image:
               repository: ghcr.io/immich-app/immich-server
-              tag: &tag v3.4.3
+              tag: &tag v4.0.1
             env:
               IMMICH_LOG_LEVEL: log
               IMMICH_ENV: production
@@ -205,10 +205,18 @@ spec:
             app:
               - path: /config
       cache:
-        type: emptyDir
+        size: 20Gi
+        accessMode: ReadWriteOnce
+        storageClass: ceph-ssd
         advancedMounts:
           machine-learning:
             immich-ml:
+              - path: /cache
+      server-cache:
+        type: emptyDir
+        advancedMounts:
+          server:
+            app:
               - path: /cache
       tmp:
         type: emptyDir
