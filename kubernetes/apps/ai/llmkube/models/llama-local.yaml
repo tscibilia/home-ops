@@ -40,7 +40,6 @@ metadata:
 spec:
   modelRef: llama-local
   runtime: llamacpp
-  # b13559 includes Muse Glimmer 1.5 vision/video support (PR 35153).
   image: ghcr.io/ggml-org/llama.cpp:server-cuda-b13559@sha256:8ea427ae20c168110d9c6cbbcb0bc9f0d4578ca9223d402906aa1910103e69e5
   rolloutPolicy:
     waitForIdle: true
