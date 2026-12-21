@@ -32,7 +32,9 @@ spec:
         - name: FORGEJO__DATABASE__PASSWD
           valueFrom:
             secretKeyRef:
-              name: "{{ .Release.Name }}-pguser-secret"
+              # Chart passes additionalConfigFromEnvs through untemplated;
+              # the release name must be literal here.
+              name: forgejo-pguser-secret
               key: password
       admin:
         email: ""
