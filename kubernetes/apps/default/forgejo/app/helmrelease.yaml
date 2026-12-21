@@ -87,9 +87,9 @@ spec:
           LOGIN_REMEMBER_DAYS: 14
           REVERSE_PROXY_TRUSTED_PROXIES: 10.42.0.0/16
         server:
-          DOMAIN: git.${SECRET_DOMAIN}
-          ROOT_URL: https://git.${SECRET_DOMAIN}
-          SSH_DOMAIN: ssh.git.${SECRET_DOMAIN}
+          DOMAIN: ${GATUS_SUBDOMAIN}.${SECRET_DOMAIN}
+          ROOT_URL: https://${GATUS_SUBDOMAIN}.${SECRET_DOMAIN}
+          SSH_DOMAIN: ssh.${GATUS_SUBDOMAIN}.${SECRET_DOMAIN}
           SSH_LISTEN_PORT: 2222
           SSH_PORT: 22
         service:
@@ -109,6 +109,8 @@ spec:
         webhook:
           ALLOWED_HOST_LIST: "*.${SECRET_DOMAIN}"
       oauth:
+        # Forgejo compares the groups claim value (spec.name), not the
+        # PocketID UserGroup CR name (metadata.name).
         - name: PocketID
           adminGroup: ID-Admin
           autoDiscoverUrl: https://id.${SECRET_DOMAIN}/.well-known/openid-configuration
@@ -117,10 +119,13 @@ spec:
           provider: openidConnect
       podAnnotations:
         reloader.stakater.com/auto: "true"
+      readinessProbe:
+        httpGet:
+          path: ${GATUS_PATH}
     httpRoute:
       enabled: true
       hostnames:
-        - git.${SECRET_DOMAIN}
+        - ${GATUS_SUBDOMAIN}.${SECRET_DOMAIN}
       parentRefs:
         - name: envoy-internal
           namespace: network
@@ -146,7 +151,7 @@ spec:
     service:
       ssh:
         annotations:
-          external-dns.kubernetes.io/hostname: ssh.git.${SECRET_DOMAIN}
+          external-dns.kubernetes.io/hostname: ssh.${GATUS_SUBDOMAIN}.${SECRET_DOMAIN}
           lbipam.cilium.io/ips: 192.168.42.102
         type: LoadBalancer
     test:

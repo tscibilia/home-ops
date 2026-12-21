@@ -7,8 +7,8 @@ metadata:
 spec:
   name: Forgejo
   callbackUrls:
-    - "https://git.${SECRET_DOMAIN}/user/oauth2/PocketID/callback"
-  launchUrl: "https://git.${SECRET_DOMAIN}/"
+    - "https://${GATUS_SUBDOMAIN}.${SECRET_DOMAIN}/user/oauth2/PocketID/callback"
+  launchUrl: "https://${GATUS_SUBDOMAIN}.${SECRET_DOMAIN}/"
   pkceEnabled: true
   allowedUserGroups:
     - name: id-admin
