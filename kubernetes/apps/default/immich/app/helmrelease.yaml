@@ -205,10 +205,18 @@ spec:
             app:
               - path: /config
       cache:
-        type: emptyDir
+        size: 20Gi
+        accessMode: ReadWriteOnce
+        storageClass: ceph-ssd
         advancedMounts:
           machine-learning:
             immich-ml:
+              - path: /cache
+      server-cache:
+        type: emptyDir
+        advancedMounts:
+          server:
+            app:
               - path: /cache
       tmp:
         type: emptyDir
