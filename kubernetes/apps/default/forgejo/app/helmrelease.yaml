@@ -40,7 +40,7 @@ spec:
         email: ""
         existingSecret: forgejo-secret
         passwordMode: keepUpdated
-        username: admin
+        username: sysadmin
       config:
         APP_NAME: Forgejo
         cache:
