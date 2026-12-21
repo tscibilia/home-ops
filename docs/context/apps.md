@@ -53,6 +53,7 @@ Full list by namespace. The source of truth is `kubernetes/apps/`; the list belo
 - cetranscript _(CE Transcript — custom app)_ [cnpg]
 - chaski _(Radarr/Sonarr webhook → Pushover relay)_
 - filebrowser _(NFS file share/drive UI)_ [kopiur, oidc]
+- forgejo [kopiur, cnpg, oidc]
 - homebox _(inventory)_ [kopiur, cnpg, oidc]
 - homepage _(dashboard)_ [oidc]
 - immich _(photos)_ [gpu, cnpg, oidc]

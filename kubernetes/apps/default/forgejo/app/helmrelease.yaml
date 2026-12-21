@@ -1,0 +1,158 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app forgejo
+spec:
+  chart:
+    kind: OCIRepository
+    spec:
+      url: oci://code.forgejo.org/forgejo-helm/forgejo
+      ref:
+        tag: 17.3.5
+  interval: 1h
+  values:
+    containerSecurityContext:
+      allowPrivilegeEscalation: false
+      capabilities:
+        add: ["SYS_CHROOT"]
+        drop: ["ALL"]
+      readOnlyRootFilesystem: true
+      runAsGroup: 1000
+      runAsNonRoot: true
+      runAsUser: 1000
+    deployment:
+      annotations:
+        reloader.stakater.com/auto: "true"
+    gitea:
+      additionalConfigFromEnvs:
+        # Chart renders gitea.config.database verbatim into app.ini; the
+        # password is injected as an env var and mapped by environment-to-ini.
+        - name: FORGEJO__DATABASE__PASSWD
+          valueFrom:
+            secretKeyRef:
+              name: "{{ .Release.Name }}-pguser-secret"
+              key: password
+      admin:
+        email: ""
+        existingSecret: forgejo-secret
+        passwordMode: keepUpdated
+        username: admin
+      config:
+        APP_NAME: Forgejo
+        cache:
+          ADAPTER: redis
+          ENABLED: true
+          HOST: redis://dragonfly-cluster.dragonfly-system.svc.cluster.local:6379/1?pool_size=100&idle_timeout=180s
+        database:
+          DB_TYPE: postgres
+          HOST: pg-main-rw.cnpg-system.svc.cluster.local:5432
+          NAME: forgejo
+          SSL_MODE: require
+          USER: forgejo
+        indexer:
+          ISSUE_INDEXER_TYPE: bleve
+          REPO_INDEXER_ENABLED: true
+        lfs:
+          PATH: /data/git/lfs
+        mailer:
+          ENABLED: true
+          FROM: "Forgejo <git@${SECRET_DOMAIN}>"
+          PROTOCOL: smtp
+          SMTP_ADDR: smtp-relay.default.svc.cluster.local
+          SMTP_PORT: 2525
+        oauth2_client:
+          ACCOUNT_LINKING: auto
+          ENABLE_AUTO_REGISTRATION: true
+          OPENID_CONNECT_SCOPES: openid email profile groups
+          UPDATE_AVATAR: true
+          USERNAME: preferred_username
+        openid:
+          ENABLE_OPENID_SIGNIN: false
+          ENABLE_OPENID_SIGNUP: true
+          UPDATE_AVATAR: true
+        queue:
+          CONN_STR: redis://dragonfly-cluster.dragonfly-system.svc.cluster.local:6379/1?pool_size=100&idle_timeout=180s
+          TYPE: redis
+        repository:
+          DEFAULT_BRANCH: main
+          DEFAULT_PRIVATE: true
+          DEFAULT_REPO_UNITS: repo.code,repo.releases,repo.issues,repo.pulls,repo.actions
+          DISABLED_REPO_UNITS: repo.ext_wiki,repo.ext_issues
+          ROOT: /data/git/repositories
+        repository.pull-request:
+          DEFAULT_MERGE_STYLE: squash
+        security:
+          LOGIN_REMEMBER_DAYS: 14
+          REVERSE_PROXY_TRUSTED_PROXIES: 10.42.0.0/16
+        server:
+          DOMAIN: git.${SECRET_DOMAIN}
+          ROOT_URL: https://git.${SECRET_DOMAIN}
+          SSH_DOMAIN: ssh.git.${SECRET_DOMAIN}
+          SSH_LISTEN_PORT: 2222
+          SSH_PORT: 22
+        service:
+          ALLOW_ONLY_EXTERNAL_REGISTRATION: true
+          DEFAULT_ENABLE_TIMETRACKING: false
+          DEFAULT_KEEP_EMAIL_PRIVATE: true
+          DISABLE_REGISTRATION: false
+          ENABLE_INTERNAL_SIGNIN: false
+          ENABLE_PASSWORD_SIGNIN_FORM: false
+          SHOW_REGISTRATION_BUTTON: false
+        session:
+          PROVIDER: redis
+          PROVIDER_CONFIG: redis://dragonfly-cluster.dragonfly-system.svc.cluster.local:6379/1?pool_size=100&idle_timeout=180s
+          SESSION_LIFE_TIME: "1209600"
+        ui:
+          SHOW_USER_EMAIL: false
+        webhook:
+          ALLOWED_HOST_LIST: "*.${SECRET_DOMAIN}"
+      oauth:
+        - name: PocketID
+          adminGroup: ID-Admin
+          autoDiscoverUrl: https://id.${SECRET_DOMAIN}/.well-known/openid-configuration
+          existingSecret: forgejo-oidc-secret
+          groupClaimName: groups
+          provider: openidConnect
+      podAnnotations:
+        reloader.stakater.com/auto: "true"
+    httpRoute:
+      enabled: true
+      hostnames:
+        - git.${SECRET_DOMAIN}
+      parentRefs:
+        - name: envoy-internal
+          namespace: network
+    image:
+      rootless: true
+    initContainers:
+      resources:
+        limits:
+          memory: 512Mi
+        requests:
+          cpu: 20m
+          memory: 128Mi
+    persistence:
+      claimName: *app
+      create: false
+      enabled: true
+    resources:
+      limits:
+        memory: 512Mi
+      requests:
+        cpu: 20m
+        memory: 128Mi
+    service:
+      ssh:
+        annotations:
+          external-dns.kubernetes.io/hostname: ssh.git.${SECRET_DOMAIN}
+          lbipam.cilium.io/ips: 192.168.42.102
+        type: LoadBalancer
+    test:
+      enabled: false
+  valuesFrom:
+    - targetPath: gitea.admin.email
+      kind: Secret
+      name: forgejo-secret
+      valuesKey: email

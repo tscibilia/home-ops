@@ -12,6 +12,7 @@ resources:
   - ./cetranscript/ks.yaml
   - ./chaski/ks.yaml
   - ./filebrowser/ks.yaml
+  - ./forgejo/ks.yaml
   - ./homebox/ks.yaml
   - ./homepage/ks.yaml
   - ./immich/ks.yaml
