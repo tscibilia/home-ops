@@ -32,7 +32,9 @@ spec:
         - name: FORGEJO__DATABASE__PASSWD
           valueFrom:
             secretKeyRef:
-              name: "{{ .Release.Name }}-pguser-secret"
+              # Flux postBuild substitutes ${APP} before Helm renders, so the
+              # chart sees the literal name despite passing this through.
+              name: ${APP}-pguser-secret
               key: password
       admin:
         email: ""
