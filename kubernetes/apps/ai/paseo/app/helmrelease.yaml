@@ -142,6 +142,7 @@ spec:
                   path: signing_key
           - secret:
               name: "{{ .Release.Name }}-forgejo-secret"
+              optional: true
               items:
                 - key: FORGEJO_SSH_PRIVATE
                   path: forgejo_ssh_key
