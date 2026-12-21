@@ -36,6 +36,8 @@ spec:
               SIGNUPS_ALLOWED: "false"
               INVITATIONS_ALLOWED: "true"
               INVITATION_ORG_NAME: "Bitwarden"
+              # Preserve pre-1.38 behavior; allow Reset Password without Single Org policy
+              ENFORCE_SINGLE_ORG_WITH_RESET_PW_POLICY: "false"
               ENABLE_WEBSOCKET: "true"
               PUSH_ENABLED: "true"
               DOMAIN: "https://pw.${SECRET_DOMAIN}"
