@@ -57,7 +57,7 @@ spec:
         image:
           registry: ghcr.io
           repository: deckhouse/prompp
-          tag: 0.8.20
+          tag: 0.8.21
         securityContext:
           runAsNonRoot: true
           runAsUser: 64535
