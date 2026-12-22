@@ -152,11 +152,22 @@
       group: { commitMessageTopic: "{{{groupName}}} group" },
     },
     {
+      // Match the factory deps: separateMinorPatch prefixes patch branches
+      // `patch-`, which is what split the mise dep into its own branch.
+      description: "Separate patch from minor for the mise talos pin, like the factory deps",
+      matchManagers: ["mise"],
+      matchDatasources: ["github-tags"],
+      matchPackageNames: ["siderolabs/talos"],
+      separateMinorPatch: true,
+    },
+    {
+      // 3 = all three pins (installer, TalosUpgrade, mise). Hold until all
+      // three appear, so one pin never moves without the others.
       description: "Talos Group",
       groupName: "talos",
       matchPackageNames: ["siderolabs/talos"],
       group: { commitMessageTopic: "{{{groupName}}} group" },
-      minimumGroupSize: 2,
+      minimumGroupSize: 3,
     },
     {
       description: "Toolhive Group",
