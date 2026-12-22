@@ -3,7 +3,7 @@
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
-  name: &app immich-public-proxy
+  name: &app immich-frame
 spec:
   chart:
     kind: OCIRepository
@@ -20,14 +20,8 @@ spec:
         containers:
           app:
             image:
-              repository: ghcr.io/alangrainger/immich-public-proxy
-              tag: 4.3.1@sha256:65b6fdf780179b69cd0147dd195974bf6715914ac8518fe5b848293be31026da
-            env:
-              PUBLIC_BASE_URL: "https://${GATUS_SUBDOMAIN}.${SECRET_DOMAIN}"
-              IMMICH_URL: http://immich-app.default.svc.cluster.local:2283
-              # Envoy recovers the real client IP from towonel's PROXY v2 header; IPP must trust one proxy hop.
-              CONFIG: '{"ipp":{"trustProxy":1}}'
-              IPP_PORT: &port 80
+              repository: ghcr.io/immichframe/immichframe
+              tag: v1.0.40.0@sha256:907902c8be42629ea71b13e5f5b7996d83f2420270e2c404ebf282d2fd00c39a
             probes:
               liveness: &probes
                 enabled: true
@@ -35,31 +29,35 @@ spec:
                 spec: &probeSpec
                   httpGet:
                     path: ${GATUS_PATH}
-                    port: *port
-                  initialDelaySeconds: 30
-                  periodSeconds: 30
-                  timeoutSeconds: 5
-                  failureThreshold: 5
+                    port: &port 8080
+                  initialDelaySeconds: 0
+                  periodSeconds: 10
+                  timeoutSeconds: 1
+                  failureThreshold: 3
               readiness:
                 <<: *probes
                 spec:
                   <<: *probeSpec
                   periodSeconds: 10
               startup:
-                enabled: false
+                <<: *probes
+                spec:
+                  <<: *probeSpec
+                  failureThreshold: 30
+                  periodSeconds: 10
             resources:
               requests:
                 cpu: 10m
                 memory: 128Mi
               limits:
-                memory: 256Mi
+                memory: 512Mi
             securityContext:
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: true
               capabilities: { drop: ["ALL"] }
     defaultPodOptions:
-      automountServiceAccountToken: true
       securityContext:
+        runAsNonRoot: true
         runAsUser: 1000
         runAsGroup: 1000
         fsGroup: 1000
@@ -82,5 +80,14 @@ spec:
               - identifier: app
                 port: *port
     persistence:
+      config:
+        existingClaim: *app
+        globalMounts:
+          - path: /app/Config
+            subPath: config
+          - path: /home/ubuntu/.aspnet
+            subPath: aspnet
       tmp:
         type: emptyDir
+        globalMounts:
+          - path: /tmp

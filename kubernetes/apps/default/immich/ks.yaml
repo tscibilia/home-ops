@@ -97,17 +97,48 @@ spec:
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: &app immich-public-proxy
+  name: &app immich-proxy
 spec:
   dependsOn:
     - name: immich
   interval: 1h
-  path: ./kubernetes/apps/default/immich/tools
+  path: ./kubernetes/apps/default/immich/immich-proxy
   postBuild:
     substitute:
       APP: *app
       GATUS_SUBDOMAIN: photos
       GATUS_PATH: /share/healthcheck
+    substituteFrom:
+      - kind: Secret
+        name: cluster-secrets
+  prune: true
+  sourceRef:
+    kind: ExternalArtifact
+    name: immich
+  targetNamespace: default
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: &app immich-frame
+spec:
+  components:
+    - ../../../../components/kopiur/backup
+  dependsOn:
+    - name: immich
+    - name: secret-stores
+      namespace: external-secrets
+    - name: kopiur
+      namespace: kopiur-system
+  interval: 1h
+  path: ./kubernetes/apps/default/immich/immich-frame
+  postBuild:
+    substitute:
+      APP: *app
+      GATUS_SUBDOMAIN: frame
+      GATUS_PATH: /
+      KOPIUR_CAPACITY: 1Gi
     substituteFrom:
       - kind: Secret
         name: cluster-secrets
