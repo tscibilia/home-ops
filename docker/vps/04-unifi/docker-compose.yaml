@@ -24,7 +24,7 @@ services:
       start_period: 30s
 
   unifi-network-application:
-    image: ghcr.io/linuxserver/unifi-network-application:10.6.109@sha256:6894641535ce0f052802fa9090789601148f1854fc9a147d88fd7018960f1fc2
+    image: ghcr.io/linuxserver/unifi-network-application:10.6.109@sha256:21db65868209269be91392b8a7267a4d868c8dbfac7e46cb64f1a02afdddb385
     container_name: unifi-network-application
     restart: unless-stopped
     depends_on:
