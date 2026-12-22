@@ -117,7 +117,8 @@ spec:
                   periodSeconds: 10
             resources:
               requests: *resReq
-              limits: *resLim
+              limits:
+                memory: 4Gi
               claims:
                 - name: gpu
             securityContext: *secCont
