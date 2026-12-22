@@ -26,7 +26,7 @@ spec:
               - --uri=tcp://0.0.0.0:10300
               - --language=en
               - --data-dir=/data
-              # base-int8 auto guess mangles numbers and timer words on Dots; VAD filter drops empty-utterance hallucinations.
+              # base-int8 auto guess mangles numbers/timers; VAD drops hallucinations.
               - --model=small-int8
               - --vad-filter
             securityContext:
