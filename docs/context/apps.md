@@ -56,7 +56,7 @@ Full list by namespace. The source of truth is `kubernetes/apps/`; the list belo
 - forgejo [kopiur, cnpg, oidc]
 - homebox _(inventory)_ [kopiur, cnpg, oidc]
 - homepage _(dashboard)_ [oidc]
-- immich _(photos)_ [gpu, cnpg, oidc]
+- immich _(photos)_ [gpu, kopiur, cnpg, oidc]
 - kept _(household inventory)_ [kopiur, cnpg, oidc]
 - mailflow _(mail account syncer)_ [cnpg, oidc]
 - mealie _(recipes)_ [kopiur, cnpg, oidc]
