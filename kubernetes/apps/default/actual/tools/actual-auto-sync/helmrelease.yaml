@@ -21,7 +21,7 @@ spec:
           app:
             image:
               repository: docker.io/seriouslag/actual-auto-sync
-              tag: v26.12.0.3@sha256:1fe8e4d007fa946900416f4a3c2bbb2f729700c2a01113c94aac2994bef40278
+              tag: v26.12.0.4@sha256:9132315d03a3e677cccd7d5ad77ce1835d5fde8dd173f5e7c9db156fba121416
             env:
               ACTUAL_SERVER_URL: "http://actual.default.svc.cluster.local:5006"
               CRON_SCHEDULE: "0 7 * * *"
