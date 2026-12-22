@@ -26,6 +26,9 @@ spec:
               - --uri=tcp://0.0.0.0:10300
               - --language=en
               - --data-dir=/data
+              # base-int8 auto guess mangles numbers/timers; VAD drops hallucinations.
+              - --model=small-int8
+              - --vad-filter
             securityContext:
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: true
