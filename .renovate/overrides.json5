@@ -140,6 +140,14 @@
       minimumReleaseAge: "28 days",
     },
     {
+      // v1.11.5 crashes on start: ua-parser-js 2 has no default export (PairDrop#559).
+      // Pin to last working release until upstream ships a fixed release.
+      description: "Hold PairDrop at v1.11.3 (v1.11.5 broken, PairDrop#559)",
+      matchDatasources: ["docker"],
+      matchPackageNames: ["ghcr.io/schlagmichdoch/pairdrop"],
+      allowedVersions: "/^1\\.11\\.3$/",
+    },
+    {
       // Keep last: it must win over the broad patch/digest auto-merge rule in autoMerge.json5.
       description: "Hold Paseo plugin pins for review",
       matchPackageNames: ["RoundRedDot/better-paseo", "paseo-plugin-secure-input"],
