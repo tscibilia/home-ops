@@ -68,8 +68,10 @@ reachable from the internet.
 
 Netcheck runs every minute with bounded `--request-timeout=15s` on its
 `kubectl` calls (a stalled API must fail the run, not hit
-`activeDeadlineSeconds`), and `failedJobsHistoryLimit: 0` so a one-off failure is
-not pinned in `kubectl get jobs` forever. Its failure signal is instead
+`activeDeadlineSeconds`) and an explicit kubeconfig written from the projected
+ServiceAccount token/CA (in-cluster detection fell back to `localhost:8080` in
+the pod), and `failedJobsHistoryLimit: 0` so a one-off failure is not pinned in
+`kubectl get jobs` forever. Its failure signal is instead
 `PairdropCoturnNetcheckNotSuccessful`, alerting when
 `kube_cronjob_status_last_successful_time` is over 5 minutes old.
 
