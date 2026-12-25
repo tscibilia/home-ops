@@ -14,10 +14,10 @@ spec:
         - alert: PairdropCoturnNetcheckNotSuccessful
           annotations:
             summary: "pairdrop-coturn-netcheck has not succeeded recently"
+            description: |
+              pairdrop-coturn-netcheck last succeeded over 5 minutes ago. A
+              coturn pod missing its Multus net1 attachment is not repaired.
           expr: time() - kube_cronjob_status_last_successful_time{cronjob="pairdrop-coturn-netcheck", namespace="default"} > 300
           for: 2m
           labels:
             severity: warning
-            description: |
-              pairdrop-coturn-netcheck last succeeded over 5 minutes ago. A
-              coturn pod missing its Multus net1 attachment is not repaired.
