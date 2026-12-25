@@ -66,6 +66,13 @@ WebRTC support; two real browsers always get an `RTCPeer`, and a failed ICE
 connection is only logged. Off-LAN pairs still fail — the relay is not
 reachable from the internet.
 
+Netcheck runs every minute with bounded `--request-timeout=15s` on its
+`kubectl` calls (a stalled API must fail the run, not hit
+`activeDeadlineSeconds`), and `failedJobsHistoryLimit: 0` so a one-off failure is
+not pinned in `kubectl get jobs` forever. Its failure signal is instead
+`PairdropCoturnNetcheckNotSuccessful`, alerting when
+`kube_cronjob_status_last_successful_time` is over 5 minutes old.
+
 The route is behind tinyauth (`components/auth`). With the XFF pin below,
 discovery is one global room for every authenticated session, so the auth gate
 is the only boundary between the internet and the browsers.

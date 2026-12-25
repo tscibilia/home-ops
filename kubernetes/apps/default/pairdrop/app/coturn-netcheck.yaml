@@ -6,7 +6,8 @@ metadata:
   name: pairdrop-coturn-netcheck
 spec:
   concurrencyPolicy: Forbid
-  failedJobsHistoryLimit: 1
+  # 0: staleness is alerted on last_successful_time instead of a pinned Failed Job.
+  failedJobsHistoryLimit: 0
   jobTemplate:
     spec:
       activeDeadlineSeconds: 120
@@ -19,20 +20,20 @@ spec:
               image: mirror.gcr.io/alpine/k8s:1.38.0@sha256:458c9a0c7d1d2b41405b932f03a55d0564b303d29ef65b6e7fbfdd0c989b47a9
               args:
                 - |
-                  for pod in $(kubectl -n default get pods \
+                  for pod in $(kubectl --request-timeout=15s -n default get pods \
                     -l app.kubernetes.io/name=pairdrop,app.kubernetes.io/controller=coturn \
                     -o jsonpath='{range .items[*]}{.metadata.name}{"\n"}{end}'); do
-                    ip=$(kubectl -n default get pod "$pod" -o jsonpath='{.status.podIP}')
+                    ip=$(kubectl --request-timeout=15s -n default get pod "$pod" -o jsonpath='{.status.podIP}')
                     [ -n "$ip" ] || continue
-                    status=$(kubectl -n default get pod "$pod" \
+                    status=$(kubectl --request-timeout=15s -n default get pod "$pod" \
                       -o jsonpath='{.metadata.annotations.k8s\.v1\.cni\.cncf\.io/network-status}')
                     if printf '%s' "$status" | grep -Fq "\"$ip\"" &&
                        printf '%s' "$status" | grep -Fq '"network/lan"' &&
                        printf '%s' "$status" | grep -Fq '"192.168.5.240"'; then
                       continue
                     fi
-                    node=$(kubectl -n default get pod "$pod" -o jsonpath='{.spec.nodeName}')
-                    ready=$(kubectl -n network get pods -l app.kubernetes.io/name=multus \
+                    node=$(kubectl --request-timeout=15s -n default get pod "$pod" -o jsonpath='{.spec.nodeName}')
+                    ready=$(kubectl --request-timeout=15s -n network get pods -l app.kubernetes.io/name=multus \
                       --field-selector spec.nodeName="$node" \
                       -o jsonpath='{range .items[*]}{.status.containerStatuses[0].ready}{"\n"}{end}')
                     if ! printf '%s\n' "$ready" | grep -Fxq true; then
@@ -41,7 +42,7 @@ spec:
                     fi
                     sleep 2
                     echo "deleting $pod: Multus network-status is missing pod IP $ip, network/lan, or 192.168.5.240"
-                    kubectl -n default delete pod "$pod" --ignore-not-found --wait=false
+                    kubectl --request-timeout=15s -n default delete pod "$pod" --ignore-not-found --wait=false
                   done
               command: ["/bin/sh", "-ec"]
               env:
