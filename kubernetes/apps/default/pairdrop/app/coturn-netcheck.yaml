@@ -20,6 +20,31 @@ spec:
               image: mirror.gcr.io/alpine/k8s:1.38.0@sha256:458c9a0c7d1d2b41405b932f03a55d0564b303d29ef65b6e7fbfdd0c989b47a9
               args:
                 - |
+                  # Explicit kubeconfig from the projected SA credentials:
+                  # kubectl's in-cluster detection falls back to localhost:8080 in this pod.
+                  sa=/var/run/secrets/kubernetes.io/serviceaccount
+                  mkdir -p /tmp/.kube
+                  cat > /tmp/.kube/config <<EOF
+                  apiVersion: v1
+                  kind: Config
+                  clusters:
+                  - cluster:
+                      certificate-authority-data: $(base64 "$sa/ca.crt" | tr -d '\n')
+                      server: https://kubernetes.default.svc:443
+                    name: in-cluster
+                  contexts:
+                  - context:
+                      cluster: in-cluster
+                      namespace: default
+                      user: netcheck
+                    name: netcheck
+                  current-context: netcheck
+                  users:
+                  - name: netcheck
+                    user:
+                      tokenFile: $sa/token
+                  EOF
+                  export KUBECONFIG=/tmp/.kube/config
                   pods=$(kubectl --request-timeout=15s -n default get pods \
                     -l app.kubernetes.io/name=pairdrop,app.kubernetes.io/controller=coturn \
                     -o jsonpath='{range .items[*]}{.metadata.name}{"\n"}{end}') || exit 1
