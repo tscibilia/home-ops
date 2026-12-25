@@ -20,9 +20,10 @@ spec:
               image: mirror.gcr.io/alpine/k8s:1.38.0@sha256:458c9a0c7d1d2b41405b932f03a55d0564b303d29ef65b6e7fbfdd0c989b47a9
               args:
                 - |
-                  for pod in $(kubectl --request-timeout=15s -n default get pods \
+                  pods=$(kubectl --request-timeout=15s -n default get pods \
                     -l app.kubernetes.io/name=pairdrop,app.kubernetes.io/controller=coturn \
-                    -o jsonpath='{range .items[*]}{.metadata.name}{"\n"}{end}'); do
+                    -o jsonpath='{range .items[*]}{.metadata.name}{"\n"}{end}') || exit 1
+                  for pod in $pods; do
                     ip=$(kubectl --request-timeout=15s -n default get pod "$pod" -o jsonpath='{.status.podIP}')
                     [ -n "$ip" ] || continue
                     status=$(kubectl --request-timeout=15s -n default get pod "$pod" \
