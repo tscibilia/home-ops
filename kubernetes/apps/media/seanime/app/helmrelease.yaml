@@ -21,7 +21,7 @@ spec:
           app:
             image:
               repository: ghcr.io/ju1-js/seanime
-              tag: v3.10.5-hwaccel@sha256:d6ae1a10cfff3dc3e7af362e79c13d03bd3f09d90a461b5c806f22b2c276b091
+              tag: v3.10.6-hwaccel@sha256:11f8fe9ea52921aa20b4ab56890e217a2f740c0629fb67cb9cdbf5d6fe66e4ab
             command:
               - /bin/sh
               - -c
