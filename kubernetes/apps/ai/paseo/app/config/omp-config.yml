@@ -68,3 +68,8 @@ cycleOrder:
 hideThinkingBlock: true
 update:
   auto: false
+# 19.8.12 flipped this default to aside, 19.8.13 reverted it; pin the steer behaviour.
+steeringTarget: steer
+tools:
+  # Pin off: litellm models use native tool calls; text calls stay refused, no consent state.
+  textToolCalls: false
