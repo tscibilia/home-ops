@@ -63,8 +63,8 @@ My Kubernetes cluster is a hyper-converged cluster deployed with [Talos](https:/
 - [external-dns](https://github.com/kubernetes-sigs/external-dns): Automatically syncs DNS records to my DNS provider.
 - [external-secrets](https://github.com/external-secrets/external-secrets): Managed Kubernetes secrets using [aKeyless](https://docs.akeyless.io/docs/kubernetes-plugins).
 - [generic-device-plugin](https://github.com/squat/generic-device-plugin): Allocates linux devices to pods (squat.ai/tun).
+- [gpu-operator](https://github.com/NVIDIA/gpu-operator): Provides nvidia.com/gpu resource and the container toolkit to pods.
 - [kopiur](https://github.com/home-operations/kopiur): Backup and recovery of persistent volume claims.
-- [nvidia-device-plugin](https://github.com/NVIDIA/k8s-device-plugin): Provides nvidia.com/gpu resource to pods.
 - [openebs](https://github.com/openebs/openebs): CNI for ephemeral local storage.
 - [rook](https://github.com/rook/rook): Distributed block storage for peristent storage.
 - [spegel](https://github.com/spegel-org/spegel): Stateless cluster local OCI registry mirror.
