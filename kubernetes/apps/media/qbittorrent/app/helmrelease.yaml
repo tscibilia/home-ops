@@ -34,9 +34,10 @@ spec:
               liveness: &probes
                 enabled: true
                 custom: true
-                spec: &probeSpec
+                spec:
+                  &probeSpec # /api/v2/app/version needs auth unless the probe source IP is whitelisted.
                   httpGet:
-                    path: /api/v2/app/version
+                    path: /
                     port: *port
                   periodSeconds: 30
                   timeoutSeconds: 5

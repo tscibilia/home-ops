@@ -13,11 +13,11 @@ resources:
   - ./csi-driver-nfs/ks.yaml
   - ./descheduler/ks.yaml
   - ./generic-device-plugin/ks.yaml
+  - ./gpu-operator/ks.yaml
   - ./gvisor/ks.yaml
   - ./intel-gpu-resource-driver/ks.yaml
   - ./k8tz/ks.yaml
   - ./metrics-server/ks.yaml
-  - ./nvidia-device-plugin/ks.yaml
   - ./reloader/ks.yaml
   - ./snapshot-controller/ks.yaml
   - ./spegel/ks.yaml

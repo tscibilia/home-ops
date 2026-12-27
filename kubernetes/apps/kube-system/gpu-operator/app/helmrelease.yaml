@@ -1,0 +1,47 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app gpu-operator
+spec:
+  chart:
+    kind: OCIRepository
+    spec:
+      url: oci://nvcr.io/nvidia/cloud-native-charts/gpu-operator
+      ref:
+        tag: v26.7.3
+  interval: 1h
+  values:
+    # Talos 1.15's nvidia extension no longer ships the container toolkit; the
+    # operator installs it under /var/lib/nvidia and injects GPUs via CDI + NRI.
+    # operator.runtimeClass stays nvidia (CRD default); setRuntimeClassName no-ops
+    # when cdi.nriPluginEnabled is set, so no operand gets a runtimeClassName.
+    cdi:
+      nriPluginEnabled: true
+    devicePlugin:
+      config:
+        create: true
+        name: device-plugin-config
+        default: default
+        data:
+          default: |-
+            version: v1
+            flags:
+              migStrategy: none
+    dcgmExporter:
+      enabled: false
+      serviceMonitor:
+        # The chart default {} merges to null against the live ClusterPolicy and fails SSA.
+        additionalLabels: null
+    driver:
+      enabled: false
+    hostPaths:
+      driverInstallDir: /usr/local
+    toolkit:
+      enabled: true
+      env:
+        # Whole-GPU management CDI for nvidia-gpu-exporter in observability.
+        - name: NRI_MANAGEMENT_CDI_DEVICE_NAMESPACES
+          value: observability
+      installDir: /var/lib/nvidia
