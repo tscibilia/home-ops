@@ -74,11 +74,16 @@ To trigger a Talos upgrade:
 
 ## Gotchas
 
-- `machine.ca` and `cluster.ca` merge as a cert+key **unit**: a patch supplying only `key` blanks
-  `crt`. This is why `controlplane.yaml.j2` repeats the `crt` references alongside the keys.
-- Rendering a worker before `workers.yaml.j2` and `nodes/workers/` exist fails loudly. Adding the
-  first worker means creating `workers.yaml.j2` (with `machine: { type: worker }` and a `ca` block
-  carrying `crt` only) plus `nodes/workers/<node>.yaml.j2`.
+- `machine.ca` merges as a cert+key **unit**: a patch supplying only `key` blanks `crt`. This is why
+  `controlplane.yaml.j2` repeats the `crt` reference alongside the key.
+- aKeyless CA values are base64 PEM. The 1.15 documents (`EtcdCAConfig`, `KubeAPIServerCAConfig`,
+  `KubeAggregatorCAConfig`, `KubeServiceAccountConfig`) take PEM, so their `ak://` values carry a
+  `!!binary` tag that decodes them; the legacy `ca.crt` fields took base64 directly.
+- Registry mirrors are `RegistryMirrorConfig` documents in `cluster.yaml.j2`, not files under
+  `/etc/cri/conf.d/hosts`: Talos deletes directories there that it did not create, so spegel's
+  `containerdMirrorAdd` stays `false` and spegel writes no mirror configuration.
+- `workers.yaml.j2` sets `machine.features.trustdCheckExtKeyUsage: true`. Apply the worker patch
+  only after every control plane node runs Talos 1.15+; older trustd certs fail the worker's refresh.
 
 ### Talos v1.13.7 Upgrade Blocked — Schematic Hash Mismatch
 
