@@ -15,4 +15,9 @@
   ],
   // Arm GitHub's native auto-merge instead of Renovate merging as the bot.
   platformAutomerge: true,
+  // gitIgnoredAuthors replaces the shared preset's entry, so keep sticky-gecko[bot] here too.
+  gitIgnoredAuthors: [
+    "203671426+sticky-gecko[bot]@users.noreply.github.com",
+    "358550823+obi-pod-kenobi@users.noreply.github.com",
+  ],
 }
