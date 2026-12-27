@@ -22,7 +22,7 @@ Domain variable: `${SECRET_DOMAIN}` (from `cluster-secrets` Secret).
 
 ## TLS and post-quantum key exchange
 
-Both gateways terminate TLS 1.3 only. The shared `envoy` ClientTrafficPolicy pins `ecdhCurves` to `X25519MLKEM768`, then `X25519`, then `P-256`, so compliant clients negotiate hybrid post-quantum key exchange and TLS 1.2 clients are refused. Envoy 1.39 needs the explicit list; 1.40 includes the hybrid group in its defaults. Certificates are ECDSA P-384. The VPS `caddy-l4` image already negotiates the hybrid group for its own vhosts, and SNI-passthrough traffic terminates at Envoy. ([ADR-0030](../adr/0030-post-quantum-tls.md))
+Both gateways accept TLS 1.2 and above, with TLS 1.3 preferred. The shared `envoy` ClientTrafficPolicy pins `ecdhCurves` to `X25519MLKEM768`, then `X25519`, then `P-256`, so TLS 1.3 clients negotiate hybrid post-quantum key exchange; TLS 1.2 clients fall back to `X25519`/`P-256`. Envoy 1.39 needs the explicit list; 1.40 includes the hybrid group in its defaults. Certificates are ECDSA P-384. The VPS `caddy-l4` image already negotiates the hybrid group for its own vhosts, and SNI-passthrough traffic terminates at Envoy. ([ADR-0030](../adr/0030-post-quantum-tls.md), floor lowered in [ADR-0032](../adr/0032-lower-envoy-tls-floor.md))
 
 ## HTTPRoute Pattern
 

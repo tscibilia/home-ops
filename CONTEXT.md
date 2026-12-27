@@ -102,6 +102,7 @@ Read the ADRs touching the area you're about to work in. Don't re-litigate a rec
 | [0029](docs/adr/0029-kritika-replaces-konflate-and-pr-reviewer.md)   | kritika replaces konflate and pr-reviewer                   | 2026-12-06 | accepted · auto-approval on trial              |
 | [0030](docs/adr/0030-post-quantum-tls.md)                            | Prefer post-quantum key exchange on TLS and Postgres        | 2026-12-11 | accepted                                       |
 | [0031](docs/adr/0031-pairdrop-lan-turn.md)                           | PairDrop relays LAN transfers through a LAN-only coturn     | 2026-12-11 | accepted · supersedes 0024                     |
+| [0032](docs/adr/0032-lower-envoy-tls-floor.md)                       | Envoy accepts TLS 1.2; TLS 1.3 preferred                    | 2026-12-27 | accepted · lowers 0030 Envoy floor             |
 
 **0005, 0006, 0007 and 0009 are reconstructed** — written after the fact from the commits that removed them, not from contemporaneous notes. Each says so. Trust their consequences more than their rationale.
 
