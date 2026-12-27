@@ -114,11 +114,11 @@ Full list by namespace. The source of truth is `kubernetes/apps/`; the list belo
 - csi-driver-nfs
 - descheduler _(k8s eviction rules)_
 - generic-device-plugin _(TUN/DRI device exposure DaemonSet)_
+- gpu-operator
 - gvisor
 - intel-gpu-resource-driver
 - k8tz _(timezone injection admission controller)_
 - metrics-server
-- nvidia-device-plugin
 - reloader
 - snapshot-controller
 - spegel _(OCI mirror)_
@@ -162,6 +162,7 @@ Full list by namespace. The source of truth is `kubernetes/apps/`; the list belo
 
 - exporters/blackbox-exporter
 - exporters/nut-exporter
+- exporters/nvidia-gpu-exporter
 - exporters/plex-exporter
 - exporters/prowlarr-exporter
 - exporters/qbittorrent-exporter

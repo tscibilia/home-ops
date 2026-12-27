@@ -1,18 +1,19 @@
+---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: &app nvidia-device-plugin
+  name: &app gpu-operator
 spec:
   healthChecks:
     - apiVersion: helm.toolkit.fluxcd.io/v2
       kind: HelmRelease
-      name: nvidia-device-plugin
+      name: gpu-operator
       namespace: kube-system
   interval: 1h
-  path: ./kubernetes/apps/kube-system/nvidia-device-plugin/app
+  path: ./kubernetes/apps/kube-system/gpu-operator/app
   prune: true
   sourceRef:
     kind: ExternalArtifact
-    name: nvidia-device-plugin
+    name: gpu-operator
   targetNamespace: kube-system

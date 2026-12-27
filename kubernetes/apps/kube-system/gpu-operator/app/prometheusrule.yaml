@@ -1,0 +1,57 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/monitoring.coreos.com/prometheusrule_v1.json
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  labels:
+    prometheus: k8s
+    role: alert-rules
+  name: gpu-rules
+spec:
+  groups:
+    - name: nvidia-gpu-exporter
+      rules:
+        - alert: HighGpuUsage
+          # llama-local and comfyui fill the card by design while resident.
+          expr: |-
+            avg_over_time(nvidia_smi_utilization_gpu_ratio[15m]) > 0.85
+            unless on () (
+              sum(kube_deployment_status_replicas{namespace="ai", deployment=~"llama-local|comfyui"}) > 0
+            )
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: >-
+              High GPU usage on {{ $labels.instance }} for 15 minutes
+            description: >-
+              GPU {{ $labels.uuid }} on {{ $labels.instance }} has passed 85% for over 15 minutes
+        - alert: NvidiaVramLow
+          # Our GPU is exclusive: free VRAM below 512 MiB matters only with no model resident.
+          expr: |-
+            max by (instance) (nvidia_smi_memory_total_bytes - nvidia_smi_memory_used_bytes) / 1048576 < 512
+            unless on () (
+              sum(kube_deployment_status_replicas{namespace="ai", deployment=~"llama-local|comfyui"}) > 0
+            )
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: >-
+              The GPU on {{ $labels.instance }} has {{ $value }} MiB of VRAM free
+            description: >-
+              Free VRAM on {{ $labels.instance }} has been under 512 MiB for 10 minutes
+              with no llama-local or comfyui replica running.
+    - name: device-plugin
+      rules:
+        - alert: DevicePluginDeviceUnhealthy
+          # Kubernetes 1.38 alpha kubelet metric; a stopped plugin's series vanishes after 5m.
+          expr: kubelet_device_plugin_devices{health_state="unhealthy"} > 0
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: >-
+              {{ $value }} {{ $labels.resource_name }} device(s) on {{ $labels.instance }} are unhealthy
+            description: >-
+              No new pod can claim the device. Check the device plugin's log and the node's kernel log.

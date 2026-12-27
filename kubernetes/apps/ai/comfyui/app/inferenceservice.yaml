@@ -19,7 +19,6 @@ spec:
   rolloutPolicy:
     waitForIdle: true
     idleTimeoutSeconds: 3600
-  runtimeClassName: nvidia
   nodeSelector:
     feature.node.kubernetes.io/pci-10de.present: "true"
   tolerations:

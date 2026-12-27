@@ -1,0 +1,32 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app nvidia-gpu-exporter
+spec:
+  chart:
+    kind: OCIRepository
+    spec:
+      url: oci://ghcr.io/utkuozdemir/charts/nvidia-gpu-exporter
+      ref:
+        tag: 3.2.0
+  interval: 1h
+  values:
+    # Requests no nvidia.com/gpu: the NRI plugin injects the whole GPU via this annotation.
+    nodeSelector:
+      nvidia.com/gpu.present: "true"
+    podAnnotations:
+      nvidia.cdi.k8s.io/pod: management.nvidia.com/gpu=all
+    resources:
+      requests:
+        cpu: 10m
+        memory: 32Mi
+      limits:
+        memory: 128Mi
+    serviceMonitor:
+      enabled: true
+    tolerations:
+      - key: nvidia.com/gpu
+        operator: Exists
+        effect: NoSchedule

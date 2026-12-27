@@ -10,6 +10,8 @@
 - **Talos has no SSH:** use `talosctl`; edit templates in `kubernetes/talos/`, then `just talos apply-node <node>`.
 - **Worker Talos patch is sequenced after control planes:** `workers.yaml.j2` sets `trustdCheckExtKeyUsage: true` (Talos 1.15 trustd certs). Apply it to a worker only after all control planes run 1.15+; older trustd fails the worker's certificate refresh.
 - **Host logs ship from the node, not the pod network:** `talos-logs-relay` listens on `127.0.0.1:6050` in the host network namespace; `machine.logging.destinations` and `KmsgLogConfig` send there, and the pod stamps each line with its own `spec.nodeName`. Query them in VictoriaLogs; the alert fires on the relay's chunk backlog, not on errors, because Fluent Bit does not count delivery failures as errors.
+- **Kubelet probes arrive from the node's Ceph address:** host routes to pod veths have no preferred source, so HTTP probes come from `192.168.43.x`. Apps that gate auth on source IP and NetworkPolicies that deny ingress must allow `192.168.43.0/24` (and `192.168.5.0/24`) or probes return 403 / time out.
+- **GPU runtime comes from the GPU Operator:** Talos 1.15's `nvidia-container-toolkit-production` extension no longer ships the container toolkit, so there is no `nvidia` containerd runtime handler. `gpu-operator` in `kube-system` (driver disabled, toolkit at `/var/lib/nvidia`, CDI + NRI enabled) supplies the device plugin and injection; workloads must not set `runtimeClassName: nvidia`.
 
 ## All Nodes (base config)
 
@@ -38,7 +40,6 @@
 
 ```yaml
 defaultPodOptions:
-    runtimeClassName: nvidia
     nodeSelector:
         feature.node.kubernetes.io/pci-10de.present: "true"
     tolerations:

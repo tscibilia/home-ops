@@ -12,3 +12,4 @@ resources:
   - ./sonarr-exporter/ks.yaml
   - ./talos-logs-relay/ks.yaml
   - ./nut-exporter/ks.yaml
+  - ./nvidia-gpu-exporter/ks.yaml
