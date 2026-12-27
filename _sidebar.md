@@ -43,6 +43,7 @@
     - [kritika replaces konflate and the pr-reviewer action](/docs/adr/0029-kritika-replaces-konflate-and-pr-reviewer.md)
     - [Prefer post-quantum key exchange on TLS terminators and Postgres](/docs/adr/0030-post-quantum-tls.md)
     - [PairDrop relays LAN transfers through a LAN-only coturn](/docs/adr/0031-pairdrop-lan-turn.md)
+    - [Envoy accepts TLS 1.2; TLS 1.3 preferred](/docs/adr/0032-lower-envoy-tls-floor.md)
 
 - **For agents**
     - [Domain Docs](/docs/agents/domain.md)
