@@ -9,9 +9,8 @@ spec:
   callbackUrls:
     - "https://${GATUS_SUBDOMAIN}.${SECRET_DOMAIN}/api/auth/oidc/callback"
   launchUrl: "https://${GATUS_SUBDOMAIN}.${SECRET_DOMAIN}/"
-  # FBQ v2.0.0-preview has no PKCE support — backend/http/oidc.go calls
-  # oauth2Config.Exchange() with no AuthCodeOption, so no code_challenge is sent
-  pkceEnabled: false
+  # FBQ v2.2.2-beta sends S256 PKCE (verifier in signed pending-login cookie)
+  pkceEnabled: true
   allowedUserGroups:
     - name: id-admin
       namespace: security
