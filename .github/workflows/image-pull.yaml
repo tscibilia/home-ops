@@ -52,7 +52,7 @@ jobs:
           version: 2026.12.16 # pinned deliberately; 'latest' can 404 before assets publish
           cache: false
           tool_versions: |
-            github:home-operations/flate 0.8.1
+            github:home-operations/flate 0.8.3
 
       - name: Extract Images
         id: extract

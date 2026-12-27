@@ -18,7 +18,6 @@
 - [ ] ⚠️ **opencode:** v1 ignores `disable-model-invocation`, (see issue [#621](https://redirect.github.com/mattpocock/skills/issues/621)) - **wrapped as commands; drop them once v2 reads `metadata.opencode/autoinvoke`**
 - [ ] ⚠️ **bookorbit:** no audiobook creation for read-aloud sync, must use kokoro in realtime or explore [epub2tts-kokoro](https://github.com/aedocw/epub2tts-kokoro) to generate audiobooks
 - [ ] ⚠️ **bookorbit:** write-to-file issues on smb/nfs share see [bookorbit/bookorbit#1914](https://redirect.github.com/bookorbit/bookorbit/issues/1914)
-- [ ] ⚠️ **flate** track upstream issue [home-operations/flate#1770](https://redirect.github.com/home-operations/flate/issues/1770)
 
 ## ⛔ Blocked
 
@@ -30,6 +29,7 @@
 
 `Descending order, newest on top`
 
+- ✅ flate #1770 (self-synced FluxInstance diff never converges) — fixed in flate v0.8.3 ([home-operations/flate#1841](https://redirect.github.com/home-operations/flate/issues/1841)) **2026-12-27**
 - ✅ Replace Jellyfin with Tofa **2026-12-05** (see issue [#5270](https://github.com/tscibilia/home-ops/issues/5270))
 - ✅ memini pi plugin on omp 19.2+ (pi-memini 0.7.42 drops the upstream `pi-tui` import; omp 19.4.2 verified) **2026-12-04**
 - ✅ add-app drift gate in `just docs test` **2026-11-30** (see issue [#5088](https://redirect.github.com/tscibilia/home-ops/issues/5088))
