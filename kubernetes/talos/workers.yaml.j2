@@ -3,6 +3,16 @@ machine:
   type: worker
   ca:
     crt: ak://talos-m70q/MACHINE_CA_CRT
+  features:
+    # Apply only after every control plane node runs Talos 1.15+; trustd issues
+    # certs with the new extended key usage, and older trustd fails the refresh.
+    trustdCheckExtKeyUsage: true
+---
+# Workers trust the cluster CA via acceptedCAs; !!binary decodes the base64 PEM from aKeyless.
+apiVersion: v1alpha1
+kind: KubeAPIServerCAConfig
+acceptedCAs:
+  - !!binary ak://talos-m70q/CLUSTER_CA_CRT
 ---
 # removes the default Flannel CNI document; $patch: delete is only valid in a patch layer
 apiVersion: v1alpha1

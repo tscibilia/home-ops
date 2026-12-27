@@ -13,6 +13,9 @@ spec:
         tag: 0.8.3
   interval: 1h
   values:
+    service:
+      registry:
+        nodePort: 30020
     serviceMonitor:
       enabled: true
     resources:
@@ -21,7 +24,7 @@ spec:
       limits:
         memory: 128Mi
     spegel:
-      appendMirrors: true
+      containerdMirrorAdd: false
       containerdSock: /run/containerd/containerd.sock
       containerdRegistryConfigPath: /etc/cri/conf.d/hosts
       debugWebEnabled: true
