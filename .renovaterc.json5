@@ -15,4 +15,6 @@
   ],
   // Arm GitHub's native auto-merge instead of Renovate merging as the bot.
   platformAutomerge: true,
+  // Agent (obi-pod-kenobi) pushes fixes onto Renovate PRs; don't treat those as human edits.
+  gitIgnoredAuthors: ["358550823+obi-pod-kenobi@users.noreply.github.com"],
 }
