@@ -70,7 +70,7 @@ Full list by namespace. The source of truth is `kubernetes/apps/`; the list belo
 - smtp-relay
 - spoolman _(filament tracker)_ [kopiur, auth]
 - thelounge _(IRC)_ [kopiur]
-- vaultwarden _(Bitwarden)_ [kopiur]
+- vaultwarden _(Bitwarden)_ [kopiur, oidc]
 
 ## dragonfly-system
 

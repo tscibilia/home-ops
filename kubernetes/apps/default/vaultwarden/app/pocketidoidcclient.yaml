@@ -1,0 +1,26 @@
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/pocketid.internal/pocketidoidcclient_v1alpha1.json
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: vaultwarden
+spec:
+  name: Vaultwarden
+  # Vaultwarden builds the callback from DOMAIN; see the OIDC wiki page.
+  callbackUrls:
+    - "https://${GATUS_SUBDOMAIN}.${SECRET_DOMAIN}/identity/connect/oidc-signin"
+  launchUrl: "https://${GATUS_SUBDOMAIN}.${SECRET_DOMAIN}/"
+  pkceEnabled: true
+  allowedUserGroups:
+    - name: id-admin
+      namespace: security
+    - name: id-home
+      namespace: security
+    - name: id-family
+      namespace: security
+  secret:
+    enabled: true
+    name: vaultwarden-oidc-secret
+    keys:
+      clientID: SSO_CLIENT_ID
+      clientSecret: SSO_CLIENT_SECRET
+      issuerUrl: SSO_AUTHORITY
