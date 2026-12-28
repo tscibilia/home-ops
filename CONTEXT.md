@@ -69,40 +69,40 @@ For sub-directory specifics not covered above, read that directory's `README.md`
 
 Read the ADRs touching the area you're about to work in. Don't re-litigate a recorded decision; if you think one is wrong, supersede it.
 
-| #                                                                    | Decision                                                    | Date       | Status                                         |
-| -------------------------------------------------------------------- | ----------------------------------------------------------- | ---------- | ---------------------------------------------- |
-| [0001](docs/adr/0001-follow-onedr0p-cluster-template.md)             | Follow onedr0p's cluster-template and his home-ops patterns | 2025-03-24 | accepted · living table                        |
-| [0002](docs/adr/0002-flux-repository-conventions.md)                 | Flux repository conventions                                 | —          | accepted · living table                        |
-| [0003](docs/adr/0003-external-secrets-akeyless-over-sops.md)         | External Secrets Operator with aKeyless, replacing SOPS     | 2025-04-06 | accepted                                       |
-| [0004](docs/adr/0004-cloudnativepg-for-postgresql.md)                | CloudNativePG for PostgreSQL                                | 2025-04-21 | accepted · topology in 0028 (via 0011)         |
-| [0005](docs/adr/0005-volsync-for-pvc-backup.md)                      | VolSync for PVC backup                                      | 2025-04-23 | superseded by 0013                             |
-| [0006](docs/adr/0006-authentik-for-sso.md)                           | Authentik for SSO                                           | 2025-05-01 | superseded by 0014                             |
-| [0007](docs/adr/0007-keda-for-scale-to-zero.md)                      | KEDA for scale-to-zero                                      | 2025-06-14 | superseded by 0010                             |
-| [0008](docs/adr/0008-envoy-gateway-over-ingress-nginx.md)            | Envoy Gateway over ingress-nginx                            | 2025-10-21 | accepted                                       |
-| [0009](docs/adr/0009-pangolin-for-external-ingress.md)               | Pangolin for external ingress                               | 2026-05-02 | superseded by 0015                             |
-| [0010](docs/adr/0010-zeroscaler-over-keda.md)                        | zeroscaler (native HPA + prometheus-adapter) over KEDA      | 2026-05-17 | accepted                                       |
-| [0011](docs/adr/0011-pgvector-cluster-split.md)                      | Separate pgvector cluster for vector workloads              | 2026-05-21 | superseded by 0028                             |
-| [0012](docs/adr/0012-konflate-over-flux-local.md)                    | konflate (flate) over flux-local                            | 2026-06-18 | accepted · amended by 0025, 0029               |
-| [0013](docs/adr/0013-kopiur-over-volsync.md)                         | kopiur over VolSync for PVC backup                          | 2026-07-05 | accepted · partial by 0027                     |
-| [0014](docs/adr/0014-pocket-id-tinyauth-over-authentik.md)           | pocket-id and tinyauth over Authentik                       | 2026-08-05 | accepted                                       |
-| [0015](docs/adr/0015-towonel-over-pangolin.md)                       | towonel over Pangolin for public ingress                    | 2026-08-08 | accepted                                       |
-| [0016](docs/adr/0016-no-http3-on-envoy-gateways.md)                  | No HTTP/3 on the Envoy gateways                             | 2026-08-10 | accepted                                       |
-| [0017](docs/adr/0017-akeyless-github-action-for-ci-secrets.md)       | aKeyless GitHub Action for CI secrets, over GitHub secrets  | 2026-08-13 | accepted                                       |
-| [0018](docs/adr/0018-soul-for-identity-channel-prompts-for-rules.md) | SOUL.md carries identity; channel_prompts carry room rules  | 2026-08-16 | accepted                                       |
-| [0019](docs/adr/0019-agent-opens-prs-cannot-land-them.md)            | The Hermes agent opens pull requests and cannot land them   | 2026-08-16 | accepted                                       |
-| [0020](docs/adr/0020-modelpool-router-for-gpu-swapping.md)           | One GPU slot, swapped on request, arbitrated by LLMKube     | 2026-08-18 | accepted                                       |
-| [0021](docs/adr/0021-paseo-agent-host.md)                            | Paseo runs in-cluster with scoped credentials               | 2026-11-18 | accepted · least-privilege, amended 2026-11-20 |
-| [0022](docs/adr/0022-owner-only-merge-bypass.md)                     | Owner-only merge exemption on `home-ops` main               | 2026-11-19 | accepted                                       |
-| [0023](docs/adr/0023-add-app-is-a-prose-procedure.md)                | add-app is a prose procedure, not a scaffolder              | 2026-11-23 | accepted                                       |
-| [0024](docs/adr/0024-pairdrop-stun-only.md)                          | PairDrop uses STUN only; no TURN relay                      | 2026-12-01 | superseded by 0031                             |
-| [0025](docs/adr/0025-fluxinstance-synced-apps.md)                    | FluxInstance syncs `kubernetes/apps` directly               | 2026-12-02 | accepted                                       |
-| [0026](docs/adr/0026-per-app-external-artifacts.md)                  | Per-app ExternalArtifacts via ArtifactGenerator             | 2026-12-02 | accepted · extends 0025                        |
-| [0027](docs/adr/0027-kopiur-central-execution.md)                    | Central kopiur movers                                       | 2026-12-02 | accepted                                       |
-| [0028](docs/adr/0028-consolidate-cnpg-clusters.md)                   | Consolidate CloudNativePG to two clusters                   | 2026-12-04 | accepted · supersedes 0011                     |
-| [0029](docs/adr/0029-kritika-replaces-konflate-and-pr-reviewer.md)   | kritika replaces konflate and pr-reviewer                   | 2026-12-06 | accepted · auto-approval on trial              |
-| [0030](docs/adr/0030-post-quantum-tls.md)                            | Prefer post-quantum key exchange on TLS and Postgres        | 2026-12-11 | accepted                                       |
-| [0031](docs/adr/0031-pairdrop-lan-turn.md)                           | PairDrop relays LAN transfers through a LAN-only coturn     | 2026-12-11 | accepted · supersedes 0024                     |
-| [0032](docs/adr/0032-lower-envoy-tls-floor.md)                       | Envoy accepts TLS 1.2; TLS 1.3 preferred                    | 2026-12-27 | accepted · lowers 0030 Envoy floor             |
+| #                                                                    | Decision                                                    | Date       | Status                                                  |
+| -------------------------------------------------------------------- | ----------------------------------------------------------- | ---------- | ------------------------------------------------------- |
+| [0001](docs/adr/0001-follow-onedr0p-cluster-template.md)             | Follow onedr0p's cluster-template and his home-ops patterns | 2025-03-24 | accepted · living table                                 |
+| [0002](docs/adr/0002-flux-repository-conventions.md)                 | Flux repository conventions                                 | —          | accepted · living table                                 |
+| [0003](docs/adr/0003-external-secrets-akeyless-over-sops.md)         | External Secrets Operator with aKeyless, replacing SOPS     | 2025-04-06 | accepted                                                |
+| [0004](docs/adr/0004-cloudnativepg-for-postgresql.md)                | CloudNativePG for PostgreSQL                                | 2025-04-21 | accepted · topology in 0028 (via 0011)                  |
+| [0005](docs/adr/0005-volsync-for-pvc-backup.md)                      | VolSync for PVC backup                                      | 2025-04-23 | superseded by 0013                                      |
+| [0006](docs/adr/0006-authentik-for-sso.md)                           | Authentik for SSO                                           | 2025-05-01 | superseded by 0014                                      |
+| [0007](docs/adr/0007-keda-for-scale-to-zero.md)                      | KEDA for scale-to-zero                                      | 2025-06-14 | superseded by 0010                                      |
+| [0008](docs/adr/0008-envoy-gateway-over-ingress-nginx.md)            | Envoy Gateway over ingress-nginx                            | 2025-10-21 | accepted                                                |
+| [0009](docs/adr/0009-pangolin-for-external-ingress.md)               | Pangolin for external ingress                               | 2026-05-02 | superseded by 0015                                      |
+| [0010](docs/adr/0010-zeroscaler-over-keda.md)                        | zeroscaler (native HPA + prometheus-adapter) over KEDA      | 2026-05-17 | accepted                                                |
+| [0011](docs/adr/0011-pgvector-cluster-split.md)                      | Separate pgvector cluster for vector workloads              | 2026-05-21 | superseded by 0028                                      |
+| [0012](docs/adr/0012-konflate-over-flux-local.md)                    | konflate (flate) over flux-local                            | 2026-06-18 | accepted · amended by 0025, 0029                        |
+| [0013](docs/adr/0013-kopiur-over-volsync.md)                         | kopiur over VolSync for PVC backup                          | 2026-07-05 | accepted · partial by 0027                              |
+| [0014](docs/adr/0014-pocket-id-tinyauth-over-authentik.md)           | pocket-id and tinyauth over Authentik                       | 2026-08-05 | accepted                                                |
+| [0015](docs/adr/0015-towonel-over-pangolin.md)                       | towonel over Pangolin for public ingress                    | 2026-08-08 | accepted                                                |
+| [0016](docs/adr/0016-no-http3-on-envoy-gateways.md)                  | No HTTP/3 on the Envoy gateways                             | 2026-08-10 | accepted                                                |
+| [0017](docs/adr/0017-akeyless-github-action-for-ci-secrets.md)       | aKeyless GitHub Action for CI secrets, over GitHub secrets  | 2026-08-13 | accepted                                                |
+| [0018](docs/adr/0018-soul-for-identity-channel-prompts-for-rules.md) | SOUL.md carries identity; channel_prompts carry room rules  | 2026-08-16 | accepted                                                |
+| [0019](docs/adr/0019-agent-opens-prs-cannot-land-them.md)            | The Hermes agent opens pull requests and cannot land them   | 2026-08-16 | accepted                                                |
+| [0020](docs/adr/0020-modelpool-router-for-gpu-swapping.md)           | One GPU slot, swapped on request, arbitrated by LLMKube     | 2026-08-18 | accepted                                                |
+| [0021](docs/adr/0021-paseo-agent-host.md)                            | Paseo runs in-cluster with scoped credentials               | 2026-11-18 | accepted · least-privilege, amended 2026-11-20          |
+| [0022](docs/adr/0022-owner-only-merge-bypass.md)                     | Owner-only merge exemption on `home-ops` main               | 2026-11-19 | accepted                                                |
+| [0023](docs/adr/0023-add-app-is-a-prose-procedure.md)                | add-app is a prose procedure, not a scaffolder              | 2026-11-23 | accepted                                                |
+| [0024](docs/adr/0024-pairdrop-stun-only.md)                          | PairDrop uses STUN only; no TURN relay                      | 2026-12-01 | superseded by 0031                                      |
+| [0025](docs/adr/0025-fluxinstance-synced-apps.md)                    | FluxInstance syncs `kubernetes/apps` directly               | 2026-12-02 | accepted                                                |
+| [0026](docs/adr/0026-per-app-external-artifacts.md)                  | Per-app ExternalArtifacts via ArtifactGenerator             | 2026-12-02 | accepted · extends 0025                                 |
+| [0027](docs/adr/0027-kopiur-central-execution.md)                    | Central kopiur movers                                       | 2026-12-02 | accepted                                                |
+| [0028](docs/adr/0028-consolidate-cnpg-clusters.md)                   | Consolidate CloudNativePG to two clusters                   | 2026-12-04 | accepted · supersedes 0011                              |
+| [0029](docs/adr/0029-kritika-replaces-konflate-and-pr-reviewer.md)   | kritika replaces konflate and pr-reviewer                   | 2026-12-06 | accepted · auto-approval on trial                       |
+| [0030](docs/adr/0030-post-quantum-tls.md)                            | Prefer post-quantum key exchange on TLS and Postgres        | 2026-12-11 | accepted                                                |
+| [0031](docs/adr/0031-pairdrop-lan-turn.md)                           | PairDrop relays LAN transfers through a LAN-only coturn     | 2026-12-11 | accepted · supersedes 0024                              |
+| [0032](docs/adr/0032-lower-envoy-tls-floor.md)                       | Envoy accepts TLS 1.2; TLS 1.3 preferred                    | 2026-12-27 | accepted · lowers 0030 Envoy floor · amended 2026-12-28 |
 
 **0005, 0006, 0007 and 0009 are reconstructed** — written after the fact from the commits that removed them, not from contemporaneous notes. Each says so. Trust their consequences more than their rationale.
 
