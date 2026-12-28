@@ -44,13 +44,17 @@ spec:
               SHOW_PASSWORD_HINT: "true"
               ICON_SERVICE: "duckduckgo"
               TEMPLATES_FOLDER: "data/templates"
-              # SSO disabled: OIDC is not fully configured for this instance
-              SSO_ENABLED: "false"
+              # PocketID OIDC. SSO_ONLY=false keeps email + master password login
+              # alongside PocketID; trusted devices then unlock without it.
+              SSO_ENABLED: "true"
               SSO_ONLY: "false"
               SSO_SCOPES: "email profile offline_access"
+              SSO_TRUSTED_DEVICE_ENCRYPTION: "true"
             envFrom:
               - secretRef:
                   name: "{{ .Release.Name }}-secret"
+              - secretRef:
+                  name: "{{ .Release.Name }}-oidc-secret"
             probes:
               liveness: &probes
                 enabled: true
