@@ -1,33 +1,74 @@
-## Spoolman
+# Spoolman
 
 ---
 
 This is currently running as root, migrate to postgres so typical nonRoot securityContexts can be added
 https://github.com/jfroy/flatops/blob/main/kubernetes/apps/default/spoolman/app/helmrelease.yaml
 
-## `base_url` and QR payloads
+## QR payloads
 
-`base_url` is a Spoolman database setting (default empty), not an environment
-variable: v0.27.1 has no `SPOOLMAN_BASE_URL`. It is set in Settings > General >
-Base URL or via `POST /api/v1/setting/base_url` with a JSON string body, and
-persists in SQLite on the PVC.
+`base_url` is a Spoolman database setting, not an environment variable; set it in
+Settings > General > Base URL (persists in SQLite on the PVC).
 
-A label designer QR element has a **QR code link** setting with three options:
+Label-designer QR elements have three link options: **Default** `WEB+SPOOLMAN:S-<id>`
+(spools) / `F-<id>` (filaments); **URL** `<base_url>/spool/show/<id>`; **Custom URL**
+(user template). HelixScreen and LaneTag accept the spool forms only — `web+spoolman:s-<id>`
+(case-insensitive), `SM:SPOOL=<id>`, or `/spool/show/<id>` / `/spool/<id>` — never filament
+forms. Phone cameras only act on the URL form (opens Safari via tinyauth).
 
-- **Default**: `WEB+SPOOLMAN:S-<id>` for spools, `WEB+SPOOLMAN:F-<id>` for
-  filaments. HelixScreen's scanner reads the spool form (`S-`), not the
-  filament form (`F-`).
-- **URL**: `<base_url>/spool/show/<id>` (or `/filament/show/<id>`), falling back
-  to the page origin when `base_url` is empty. This is a normal web link, so a
-  phone camera opens the page. HelixScreen's scanner matches only the spool
-  form (`/spool/show/<id>` or `/spool/<id>`), not filament URLs.
-- **Custom URL**: a user template, e.g. `<base_url>/spool/show/{id}`.
+## Binding: a scan identifies a spool, never a slot
 
-## HelixScreen
+A 2D scan carries only a spool ID. Spoolman's `Spool` has no extruder, tool, lane or
+printer field (`location` is free text). Which input gets the spool comes from the
+**slot whose menu opened the scan screen** (`Scan QR Code` / `Scan Label` in HelixScreen),
+not from the barcode, physical position, or a tool number
+([Barcode Scanner](https://helixscreen.org/guide/barcode-scanner/)). The scan then
+looks the spool up by ID via Moonraker and binds it to that slot; Spoolman charges
+the active spool. On AD5X IFS, HelixScreen never changes the active spool on its own
+([Filament Tracking & Spoolman](https://helixscreen.org/guide/filament-tracking/)).
 
-HelixScreen's label renderer writes `web+spoolman:s-<id>`. Its scanner accepts
-that payload case-insensitively, `SM:SPOOL=<id>`, and URLs containing
-`/spool/show/<id>` or `/spool/<id>`. Spools are looked up by ID through the
-Moonraker Spoolman connection; HelixScreen does not read Spoolman's `base_url`.
-Scanning only acts while the scan screen is open (Scan QR Code in a filament
-slot's menu, Scan Label in a spool editor, or the external spool's menu).
+## AD5X / Z-Mod
+
+The AD5X is 4 IFS lanes feeding a single toolhead, with no spool-tag reader.
+Z-Mod's Spoolman + AFC path binds spools to IFS slots: enable AFC
+(`SAVE_ZMOD_DATA AFC=1`), add `[spoolman]` to `mod_data/user.moonraker.conf`, then
+assign a spool per slot in Fluidd's AFC card or GuppyScreen. Z-Mod then switches
+the active spool on tool change and tracks usage — but the spool→slot assignment
+itself is still a hand pick (pick spool, or type its ID)
+([Spoolman](https://wiki.zmod.link/Spoolman/)).
+
+## LaneTag: QR/camera first, NFC reader second
+
+[projects.die-hard.net/lanetag#which](https://projects.die-hard.net/lanetag#which)
+maps this rig to **LaneTag for Klipper** in both stages — only the input device
+changes. The HelixScreen built-in camera scan was tried on this AD5X and was
+unreliable (lag, focus), so it is not the camera path.
+
+**First — no reader:** print compact spool QR labels (`WEB+SPOOLMAN:S-<id>`, large;
+each module needs ~2–3 camera pixels) and run `NFC_QR_SCAN` in LaneTag for Klipper.
+It decodes via the printer camera, then prompts: tap a slot, or insert the filament
+into an empty slot (the insert answers the prompt). With Z-Mod AFC on, assignment
+goes through `SET_SPOOL_ID` per lane. Failing frames are kept in
+`/tmp/lanetag_klipper_qr/`; `NFC_DUMP` shows what was decoded. Lay the label flat on
+the bed (camera focus plane), still, well lit.
+
+**Gate:** LaneTag looks spools up through Moonraker's `[spoolman]` — verify the
+printer can reach this cluster's Spoolman over HTTP and sync, from the printer.
+
+**Goal — NFC:** same LaneTag for Klipper + a USB PN532 or ACR122U, plus LaneTag for
+HelixScreen for the touch picker. A scan then looks the spool up by tag UID
+(`card_uids` / tag list) or filament data. LaneTag Station Wi-Fi (one fixed reader
+per slot) is the shelf-reader alternative, not needed here.
+
+## SpoolSense
+
+SpoolSense is NFC-only (ESP32 + PN532/PN5180, optional middleware, iOS NFC app) with
+no QR/camera path and no AD5X entry in its compatibility matrix — not a fit for
+this rig ([What is SpoolSense?](https://spoolsense.org/intro/)).
+
+## Gaps / unverified
+
+- LaneTag is early-release, single-author; AD5X behaviour is tested by its author,
+  not by the Z-Mod/HelixScreen maintainers.
+- Whether Z-Mod AFC slot assignments and HelixScreen slot links share one state on
+  this rig is unverified from docs.
