@@ -93,6 +93,35 @@ spec:
                 - RemovePodsViolatingInterPodAntiAffinity
                 - RemovePodsViolatingNodeAffinity
                 - RemovePodsViolatingNodeTaints
+        # DefaultEvictor nodeFit + PodsWithPVC protection above shield Failed
+        # pods that only fit one node or mount a node-local PVC; this profile
+        # evicts those too, since a Failed pod is already terminated.
+        - name: FailedPodsOnly
+          pluginConfig:
+            - name: DefaultEvictor
+              args:
+                nodeFit: false
+                podProtections:
+                  defaultDisabled:
+                    - FailedBarePods
+                    - PodsWithLocalStorage
+                    - SystemCriticalPods
+            - name: RemoveFailedPods
+              args:
+                reasons:
+                  - ContainerStatusUnknown
+                  - NodeAffinity
+                  - NodeShutdown
+                  - Terminated
+                  - UnexpectedAdmissionError
+                includingInitContainers: true
+                excludeOwnerKinds:
+                  - Job
+                minPodLifetimeSeconds: 1800
+          plugins:
+            deschedule:
+              enabled:
+                - RemoveFailedPods
     service:
       enabled: true
     serviceMonitor:
