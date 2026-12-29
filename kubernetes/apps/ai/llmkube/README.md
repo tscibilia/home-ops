@@ -191,6 +191,7 @@ For Ceph PVC sources, remember `--no-mmap` (cold-fault rule). A local
   `inference.llmkube.dev/service`, relabeled on by the PodMonitor, so renaming
   a service means updating any `service=~`/ `service!~` filters in the dashboards.
   Litellm routes follow `api_base` in the configmap, not the InferenceService name.
+- `llama-local`'s liveness probe execs `nvidia-smi`, not just `/health`: `/health` stays 200 when the GPU is lost, so a dead-GPU server would otherwise serve stale 200s until an external restart.
 - Metrics come from the operator's PodMonitor
   (`prometheus.inferencePodMonitor.enabled: true`), which relabels
   `inference.llmkube.dev/{service,model,runtime}` onto every series. There's no

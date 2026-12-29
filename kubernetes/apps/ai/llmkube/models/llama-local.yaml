@@ -105,10 +105,15 @@ spec:
       periodSeconds: 10
       failureThreshold: 60
     liveness:
-      httpGet:
-        path: /health
-        port: 8080
+      # /health is HTTP-only and stays 200 on GPU failure; nvidia-smi exits
+      # non-zero when the device is lost, so kubelet restarts the container.
+      exec:
+        command:
+          - nvidia-smi
+          - --query-gpu=uuid
+          - --format=csv,noheader
       periodSeconds: 30
+      timeoutSeconds: 10
       failureThreshold: 3
     readiness:
       httpGet:
