@@ -90,8 +90,6 @@ The `gatus-sidecar` runs with `--auto-httproute --enable-httproute --enable-serv
 
 **Exception — apps using the `auth` component:** the tinyauth redirect means the route never returns 200, so monitoring has to move from the route to the service. The annotations are in `components.md` → `auth`.
 
-**Intentionally unmonitored:** `flux-operator` (`flux.${SECRET_DOMAIN}`) and `kopia-ui` (`kopia.${SECRET_DOMAIN}`) have no service-side Gatus swap — the flux-operator chart has no service-annotation value, and `nas-kopia-ui` is created by the kopiur operator outside this repo. Route monitoring is disabled for both; they are monitored only by their pod probes.
-
 ## DNS
 
 - `external-dns` manages Cloudflare DNS records automatically from HTTPRoute annotations.

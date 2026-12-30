@@ -7,8 +7,6 @@ metadata:
 spec:
   components:
     - ../../../../components/auth
-    # Gatus: route monitoring disabled (tinyauth); the chart has no service-side
-    # annotation value, so this route is intentionally unmonitored.
   interval: 1h
   path: ./kubernetes/apps/flux-system/flux-operator/app
   postBuild:
