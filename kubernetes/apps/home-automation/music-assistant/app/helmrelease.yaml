@@ -37,7 +37,7 @@ spec:
                 core = data.setdefault("core", {})
                 seed = {
                     "streams": {"publish_ip": "192.168.107.54"},
-                    "webserver": {"base_url": "https://mass.t0m.co"},
+                    "webserver": {"base_url": "https://${GATUS_SUBDOMAIN}.${SECRET_DOMAIN}"},
                 }
                 for domain, values in seed.items():
                     block = core.setdefault(domain, {})

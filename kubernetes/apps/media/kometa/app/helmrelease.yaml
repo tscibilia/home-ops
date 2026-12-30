@@ -35,7 +35,7 @@ spec:
               - |
                 mkdir -p /config/overlays;
                 mkdir -p /config/assets;
-                rc alias set s3 https://s3.t0m.co --anonymous;
+                rc alias set s3 https://s3.${SECRET_DOMAIN} --anonymous;
                 rc mirror s3/t0m-public/kometa/overlays/ /config/overlays/ --overwrite --remove;
                 rc mirror s3/t0m-public/kometa/assets/ /config/assets/ --overwrite --remove
         containers:
