@@ -84,6 +84,8 @@ Available to all apps via `substituteFrom`. Key vars:
 | `TIMEZONE`           | `/kubernetes/cluster-secrets` |
 | `TAILSCALE_MAGICDNS` | `/network/tailscale/operator` |
 
+Local agent configs (`.omp/mcp.json`, `.opencode/opencode.json`) read `SECRET_DOMAIN` from the environment instead: a fresh checkout needs `SECRET_DOMAIN` set in the gitignored `.secrets.env` (loaded by mise via `.mise.toml`'s `_.file`) or the MCP URLs resolve to a broken host.
+
 ## ExternalSecret Pattern
 
 Standard app secret (for app-specific credentials):
