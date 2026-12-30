@@ -3,7 +3,7 @@
   "mcpServers": {
     "litellm-homelab": {
       "type": "http",
-      "url": "https://litellm.t0m.co/mcp/",
+      "url": "https://litellm.${SECRET_DOMAIN}/mcp/",
       "headers": {
         "Authorization": "Bearer ${LITELLM_API_KEY}",
         "x-mcp-servers": "context7_mcp,searxng_mcp,github_mcp,deepwiki_mcp,talos_mcp,victoria_logs_mcp,sidero_mcp"
@@ -11,7 +11,7 @@
     },
     "memini": {
       "type": "http",
-      "url": "https://memini.t0m.co/mcp",
+      "url": "https://memini.${SECRET_DOMAIN}/mcp",
       "headers": {
         "Authorization": "Bearer ${MEMINI_API_KEY}",
         "X-Memini-Namespace": "tscibilia/home-ops"
