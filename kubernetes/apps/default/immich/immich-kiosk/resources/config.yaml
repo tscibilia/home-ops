@@ -8,8 +8,7 @@ duration: 60
 optimize_images: true
 use_gpu: false
 image_fit: contain
-image_effect: smart-zoom
-image_effect_amount: 250
+image_effect: none
 background_blur: false
 burn_in_interval: 60
 theme: fade
