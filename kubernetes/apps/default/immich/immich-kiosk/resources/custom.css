@@ -1,0 +1,9 @@
+/* No clock position option in v0.48.1 (hardcoded top-left); move to bottom-left. */
+#clock-weather-container {
+    top: unset;
+    bottom: 0;
+}
+
+#weather {
+    display: none;
+}

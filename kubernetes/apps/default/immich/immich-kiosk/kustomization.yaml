@@ -9,6 +9,7 @@ configMapGenerator:
   - name: immich-kiosk-config-tpl
     files:
       - ./resources/config.yaml
+      - ./resources/custom.css
 configurations:
   - ./resources/kustomizeconfig.yaml
 generatorOptions:
