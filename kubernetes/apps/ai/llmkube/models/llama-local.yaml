@@ -40,7 +40,7 @@ metadata:
 spec:
   modelRef: llama-local
   runtime: llamacpp
-  image: ghcr.io/ggml-org/llama.cpp:server-cuda-b13741@sha256:10d74142ccd8580406e68b1da47d449abec619627e80fb1cce10fc75734fdc3a
+  image: ghcr.io/ggml-org/llama.cpp:server-cuda-b13810@sha256:a59de71babca99f2f7c315d003e62ec13eb9627de139196e6837ebafe3c5fa92
   rolloutPolicy:
     waitForIdle: true
     idleTimeoutSeconds: 3600
