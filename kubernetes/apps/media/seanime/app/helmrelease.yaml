@@ -131,6 +131,7 @@ spec:
         ports:
           http:
             port: *port
+    # AniList auth; no OIDC/tinyauth gate.
     route:
       app:
         hostnames: ["${GATUS_SUBDOMAIN}.${SECRET_DOMAIN}"]

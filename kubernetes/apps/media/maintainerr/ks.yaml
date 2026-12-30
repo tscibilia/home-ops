@@ -6,6 +6,7 @@ metadata:
   name: &app maintainerr
 spec:
   components:
+    - ../../../../components/auth
     - ../../../../components/kopiur/backup
   dependsOn:
     - name: secret-stores

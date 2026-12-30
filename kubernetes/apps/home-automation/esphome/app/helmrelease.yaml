@@ -152,6 +152,7 @@ spec:
         ports:
           http:
             port: 12321
+    # Dashboards framed only via HA dashboard (frame-ancestors); devices use the native API.
     route:
       app:
         hostnames: ["{{ .Release.Name }}.${SECRET_DOMAIN}"]
@@ -161,6 +162,12 @@ spec:
         rules:
           - backendRefs:
               - identifier: app
+            filters:
+              - type: ResponseHeaderModifier
+                responseHeaderModifier:
+                  set:
+                    - name: Content-Security-Policy
+                      value: "frame-ancestors https://ha.${SECRET_DOMAIN}"
       *sidecar :
         hostnames: ["{{ .Release.Name }}-code.${SECRET_DOMAIN}"]
         parentRefs:
@@ -169,6 +176,12 @@ spec:
         rules:
           - backendRefs:
               - identifier: *sidecar
+            filters:
+              - type: ResponseHeaderModifier
+                responseHeaderModifier:
+                  set:
+                    - name: Content-Security-Policy
+                      value: "frame-ancestors https://ha.${SECRET_DOMAIN}"
     persistence:
       config:
         existingClaim: esphome

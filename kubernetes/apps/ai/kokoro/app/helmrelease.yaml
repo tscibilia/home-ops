@@ -133,6 +133,7 @@ spec:
             port: *port
           wyoming:
             port: *bridgePort
+    # TTS API only; no web UI to auth.
     route:
       ui:
         enabled: true

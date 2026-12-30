@@ -75,16 +75,14 @@ the pod), and `failedJobsHistoryLimit: 0` so a one-off failure is not pinned in
 `PairdropCoturnNetcheckNotSuccessful`, alerting when
 `kube_cronjob_status_last_successful_time` is over 5 minutes old.
 
-The route is behind tinyauth (`components/auth`). With the XFF pin below,
-discovery is one global room for every authenticated session, so the auth gate
-is the only boundary between the internet and the browsers.
+The route is public, with no auth gate. With the XFF pin below, discovery is
+one global room for every visitor.
 
 PairDrop groups peers by the client IP it sees in `X-Forwarded-For`. Any address
 it treats as private (`10/8`, `172.16/12`, `192.168/16`) collapses to room
 `127.0.0.1`, but the tunnel address off-LAN clients arrive on does not, so LAN
 and remote browsers ended up in different rooms. The route pins the header to
-`10.42.0.1` for the PairDrop backend only; the ext-auth still sees the real
-client IP.
+`10.42.0.1` for the PairDrop backend only.
 
 ## Gatus Health Monitoring
 

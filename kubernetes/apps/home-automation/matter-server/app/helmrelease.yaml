@@ -25,7 +25,7 @@ spec:
             env:
               PORT: &port 5580
               LOG_LEVEL: debug
-              PRODUCTION_MODE: "true" # dashboard behind the envoy route
+              PRODUCTION_MODE: "true" # dashboard behind the envoy route, framed only by HA
               NODE_OPTIONS: --max-old-space-size=384
             args:
               - --storage-path=/data
@@ -88,6 +88,7 @@ spec:
         ports:
           http:
             port: *port
+    # HA backend uses the Service WebSocket; dashboard framed only via HA (frame-ancestors).
     route:
       app:
         hostnames: [*host]
@@ -98,6 +99,12 @@ spec:
           - backendRefs:
               - identifier: app
                 port: *port
+            filters:
+              - type: ResponseHeaderModifier
+                responseHeaderModifier:
+                  set:
+                    - name: Content-Security-Policy
+                      value: "frame-ancestors https://ha.${SECRET_DOMAIN}"
     persistence:
       data:
         existingClaim: *app

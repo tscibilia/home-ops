@@ -124,8 +124,6 @@ spec:
         runAsGroup: 1000
     service:
       app:
-        annotations:
-          gatus.home-operations.com/enabled: "true"
         controller: *app
         ports:
           http:
@@ -140,11 +138,10 @@ spec:
         endpoints:
           - port: metrics
         serviceName: pairdrop-coturn
+    # Public by design: no auth gate.
     route:
       app:
         hostnames: ["${GATUS_SUBDOMAIN}.${SECRET_DOMAIN}"]
-        annotations:
-          gatus.home-operations.com/enabled: "false"
         parentRefs:
           - name: envoy-external
             namespace: network

@@ -61,4 +61,4 @@ TINYAUTH_APPS_<ID>_OAUTH_GROUPS: ID-Admin,ID-Home
 - `TINYAUTH_APPS_<ID>_OAUTH_WHITELIST: /.*/` — per-app user gate; same abstain→deny behavior inside the app ACL. Clears the gate so `OAUTH_GROUPS` decides.
 - `OAUTH_GROUPS` — exact OIDC claim values, any-of. The CR names are lowercase (`id-admin`); the claim values are display names (`ID-Admin`). Available: `ID-Admin`, `ID-Home`, `ID-Family`, `ID-Friends`, `ID-Users`.
 
-PairDrop is the only app open to all five; the rest list `ID-Admin,ID-Home`. The HelmRelease env block is the source of truth.
+Every registered app lists `ID-Admin,ID-Home`. The HelmRelease env block is the source of truth.

@@ -88,6 +88,7 @@ spec:
         ports:
           http:
             port: *port
+    # Native tofa account sign-in; no OIDC/tinyauth gate.
     route:
       app:
         hostnames: ["${GATUS_SUBDOMAIN}.${SECRET_DOMAIN}"]

@@ -24,6 +24,8 @@ kind: Kustomization
 metadata:
   name: kopiur-repository
 spec:
+  components:
+    - ../../../../components/auth
   dependsOn:
     - name: secret-stores
       namespace: external-secrets
@@ -31,6 +33,9 @@ spec:
   interval: 1h
   path: ./kubernetes/apps/kopiur-system/kopiur/repository
   postBuild:
+    substitute:
+      APP: kopiur
+      EXT_AUTH_TARGET: kopia-ui
     substituteFrom:
       - kind: Secret
         name: cluster-secrets

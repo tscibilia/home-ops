@@ -86,6 +86,7 @@ spec:
           api:
             appProtocol: kubernetes.io/ws
             port: *apiPort
+    # Native admin account; framed only via HA dashboard (frame-ancestors).
     route:
       app:
         hostnames: ["${GATUS_SUBDOMAIN}.${SECRET_DOMAIN}"]
@@ -96,6 +97,12 @@ spec:
           - backendRefs:
               - identifier: app
                 port: *apiPort
+            filters:
+              - type: ResponseHeaderModifier
+                responseHeaderModifier:
+                  set:
+                    - name: Content-Security-Policy
+                      value: "frame-ancestors https://ha.${SECRET_DOMAIN}"
     persistence:
       data:
         existingClaim: *app

@@ -62,6 +62,7 @@ spec:
         ports:
           http:
             port: &port 9000
+    # Native auth; no OIDC/tinyauth gate.
     route:
       app:
         hostnames: ["${GATUS_SUBDOMAIN}.${SECRET_DOMAIN}"]

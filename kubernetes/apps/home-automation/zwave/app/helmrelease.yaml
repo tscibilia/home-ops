@@ -63,12 +63,22 @@ spec:
             port: *port
           websocket:
             port: 3000
+    # HA backend uses the WebSocket port on the Service; UI framed only via HA (frame-ancestors).
     route:
       app:
         hostnames: ["{{ .Release.Name }}.${SECRET_DOMAIN}"]
         parentRefs:
           - name: envoy-internal
             namespace: network
+        rules:
+          - backendRefs:
+              - identifier: app
+            filters:
+              - type: ResponseHeaderModifier
+                responseHeaderModifier:
+                  set:
+                    - name: Content-Security-Policy
+                      value: "frame-ancestors https://ha.${SECRET_DOMAIN}"
     persistence:
       config:
         existingClaim: "{{ .Release.Name }}"

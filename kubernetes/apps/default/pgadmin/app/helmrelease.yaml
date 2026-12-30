@@ -82,6 +82,7 @@ spec:
         ports:
           http:
             port: *port
+    # Native pgAdmin login (PGADMIN_DEFAULT_*); no OIDC/tinyauth gate.
     route:
       app:
         hostnames: ["{{ .Release.Name }}.${SECRET_DOMAIN}"]

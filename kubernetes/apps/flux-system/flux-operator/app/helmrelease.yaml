@@ -24,6 +24,8 @@ spec:
             groups: ["flux-admin"]
       httpRoute:
         enabled: true
+        annotations:
+          gatus.home-operations.com/enabled: "false"
         hostnames: ["flux.${SECRET_DOMAIN}"]
         parentRefs:
           - name: envoy-internal
