@@ -1,4 +1,7 @@
-/* No clock position option in v0.48.1 (hardcoded top-left); move to bottom-left. */
+/* v0.48.1 hardcodes the clock top-left; layout-scoped selectors beat upstream's
+   `.layout-splitview #clock-weather-container { bottom: unset }`. */
+.layout-splitview #clock-weather-container,
+.layout-splitview-landscape #clock-weather-container,
 #clock-weather-container {
     top: unset;
     bottom: 0;
@@ -34,7 +37,7 @@
 }
 
 .asset--metadata--icon {
-    order: 2;
+    order: 2 !important;
 }
 
 @media (orientation: portrait) {
