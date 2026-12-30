@@ -4,6 +4,15 @@
     bottom: 0;
 }
 
-#weather {
-    display: none;
+#weather-container {
+    display: none !important;
+}
+
+/* frameless drops the outer border only; remove the mid divider too. */
+.frame--layout-splitview-landscape:nth-child(1) {
+    border-bottom: none;
+}
+
+.frame--layout-splitview-landscape:nth-child(2) {
+    border-top: none;
 }
