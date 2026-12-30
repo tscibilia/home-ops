@@ -121,24 +121,19 @@ spec:
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: &app immich-frame
+  name: &app immich-kiosk
 spec:
-  components:
-    - ../../../../components/kopiur/backup
   dependsOn:
     - name: immich
     - name: secret-stores
       namespace: external-secrets
-    - name: kopiur
-      namespace: kopiur-system
   interval: 1h
-  path: ./kubernetes/apps/default/immich/immich-frame
+  path: ./kubernetes/apps/default/immich/immich-kiosk
   postBuild:
     substitute:
       APP: *app
-      GATUS_SUBDOMAIN: frame
-      GATUS_PATH: /
-      KOPIUR_CAPACITY: 1Gi
+      GATUS_SUBDOMAIN: kiosk
+      GATUS_PATH: /health
     substituteFrom:
       - kind: Secret
         name: cluster-secrets
