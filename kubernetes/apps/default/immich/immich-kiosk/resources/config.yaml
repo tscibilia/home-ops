@@ -16,8 +16,7 @@ theme: fade
 layout: single
 transition: fade
 disable_ui: true
-videos:
-  show: false
+show_videos: false
 live_photos: false
 show_animated_gifs: false
 show_progress_bar: true
@@ -28,5 +27,6 @@ kiosk:
   port: 3000
   behind_proxy: true
   disable_url_queries: false
+  disable_config_endpoint: true
   cache: true
   prefetch: true

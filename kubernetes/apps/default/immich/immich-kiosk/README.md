@@ -1,6 +1,6 @@
 ## Immich Kiosk
 
-One Kiosk instance (`kiosk.t0m.co`) serves every frame; per-frame albums/people
+One Kiosk instance (`kiosk.${SECRET_DOMAIN}`) serves every frame; per-frame albums/people
 are selected by URL, keys stay server-side.
 
 Frame developer-mode/ADB access: see [`../README.md`](../README.md)
@@ -32,6 +32,6 @@ Every request must carry `@username` (`?album=<id>@<user>`,
 ### Frame URLs
 
 ```text
-https://kiosk.t0m.co/?album=<album-uuid>@<immich-username>
-https://kiosk.t0m.co/?person=<person-uuid>@<immich-username>
+https://kiosk.${SECRET_DOMAIN}/?album=<album-uuid>@<immich-username>
+https://kiosk.${SECRET_DOMAIN}/?person=<person-uuid>@<immich-username>
 ```
