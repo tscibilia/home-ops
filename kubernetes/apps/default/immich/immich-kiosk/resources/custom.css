@@ -8,11 +8,38 @@
     display: none !important;
 }
 
-/* frameless drops the outer border only; remove the mid divider too. */
+/* frameless drops the outer border only; remove the mid divider too.
+   splitview stacks left/right, splitview-landscape top/bottom (portrait browser). */
+.frame--layout-splitview:nth-child(1),
 .frame--layout-splitview-landscape:nth-child(1) {
+    border-right: none;
     border-bottom: none;
 }
 
+.frame--layout-splitview:nth-child(2),
 .frame--layout-splitview-landscape:nth-child(2) {
+    border-left: none;
     border-top: none;
+}
+
+/* Upstream right-aligns only the second splitview pane; metadata belongs
+   bottom-right in every pane (single landscape images included). */
+.asset-metadata-container {
+    justify-content: flex-end;
+}
+
+.asset--metadata {
+    align-items: flex-end;
+    text-align: right;
+}
+
+.asset--metadata--icon {
+    order: 2;
+}
+
+@media (orientation: portrait) {
+    .frame--layout-splitview:nth-child(2) .asset--metadata {
+        align-items: flex-end;
+        text-align: right;
+    }
 }

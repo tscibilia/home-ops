@@ -5,6 +5,8 @@ immich_users_api_keys:
 {{ .KIOSK_IMMICH_USERS_API_KEYS }}
 show_user: false
 show_time: true
+time_format: 12
+show_am_pm: true
 show_image_date: true
 show_image_location: true
 duration: 60
@@ -16,7 +18,7 @@ background_blur: true
 frameless: true
 burn_in_interval: 60
 theme: fade
-layout: splitview-landscape
+layout: splitview
 transition: fade
 disable_ui: false
 show_videos: false
