@@ -26,6 +26,8 @@ metadata:
 spec:
   components:
     - ../../../../components/auth
+    # Gatus: route monitoring disabled (tinyauth); nas-kopia-ui is created by the
+    # kopiur operator, so no service-side annotation is available here.
   dependsOn:
     - name: secret-stores
       namespace: external-secrets
