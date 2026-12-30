@@ -86,6 +86,13 @@ spec:
         globalMounts:
           - path: /config
             readOnly: true
+      customcss:
+        type: configMap
+        name: immich-kiosk-config-tpl
+        globalMounts:
+          - path: /custom.css
+            subPath: custom.css
+            readOnly: true
       tmp:
         type: emptyDir
         globalMounts:

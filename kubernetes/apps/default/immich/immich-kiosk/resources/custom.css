@@ -1,0 +1,18 @@
+/* No clock position option in v0.48.1 (hardcoded top-left); move to bottom-left. */
+#clock-weather-container {
+    top: unset;
+    bottom: 0;
+}
+
+#weather-container {
+    display: none !important;
+}
+
+/* frameless drops the outer border only; remove the mid divider too. */
+.frame--layout-splitview-landscape:nth-child(1) {
+    border-bottom: none;
+}
+
+.frame--layout-splitview-landscape:nth-child(2) {
+    border-top: none;
+}
