@@ -3,7 +3,7 @@
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
-  name: &app immich-frame
+  name: &app immich-kiosk
 spec:
   chart:
     kind: OCIRepository
@@ -20,8 +20,8 @@ spec:
         containers:
           app:
             image:
-              repository: ghcr.io/immichframe/immichframe
-              tag: v1.0.41.0@sha256:207b342bdc762358308fa73d0491e9b1c3fcf256d70701c01525f1db04975848
+              repository: ghcr.io/damongolding/immich-kiosk
+              tag: 0.48.1@sha256:1ab6dde5900d73a71e5385f1d9b970d77dd3e96015d0a22ddd078b4b292122a1
             probes:
               liveness: &probes
                 enabled: true
@@ -29,7 +29,7 @@ spec:
                 spec: &probeSpec
                   httpGet:
                     path: ${GATUS_PATH}
-                    port: &port 8080
+                    port: &port 3000
                   initialDelaySeconds: 0
                   periodSeconds: 10
                   timeoutSeconds: 1
@@ -47,7 +47,7 @@ spec:
                   periodSeconds: 10
             resources:
               requests:
-                cpu: 10m
+                cpu: 20m
                 memory: 128Mi
               limits:
                 memory: 512Mi
@@ -81,12 +81,11 @@ spec:
                 port: *port
     persistence:
       config:
-        existingClaim: *app
+        type: secret
+        name: "{{ .Release.Name }}-config-secret"
         globalMounts:
-          - path: /app/Config
-            subPath: config
-          - path: /home/ubuntu/.aspnet
-            subPath: aspnet
+          - path: /config
+            readOnly: true
       tmp:
         type: emptyDir
         globalMounts:

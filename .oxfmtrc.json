@@ -1,3 +1,4 @@
 {
-  "printWidth": 100
+  "printWidth": 100,
+  "ignorePatterns": ["kubernetes/apps/default/immich/immich-kiosk/resources/config.yaml"]
 }

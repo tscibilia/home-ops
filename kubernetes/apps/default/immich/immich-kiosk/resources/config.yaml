@@ -1,0 +1,32 @@
+immich_url: http://immich-app.default.svc.cluster.local:2283
+immich_external_url: "https://photos.{{ .SECRET_DOMAIN }}"
+immich_api_key: "disabled-no-fallback-key"
+immich_users_api_keys:
+{{ .KIOSK_IMMICH_USERS_API_KEYS }}
+show_user: false
+duration: 60
+optimize_images: true
+use_gpu: false
+image_fit: contain
+image_effect: smart-zoom
+image_effect_amount: 250
+background_blur: false
+burn_in_interval: 60
+theme: fade
+layout: single
+transition: fade
+disable_ui: true
+show_videos: false
+live_photos: false
+show_animated_gifs: false
+show_progress_bar: true
+progress_bar_position: bottom
+more_info:
+  display: false
+kiosk:
+  port: 3000
+  behind_proxy: true
+  disable_url_queries: false
+  disable_config_endpoint: true
+  cache: true
+  prefetch: true
