@@ -12,9 +12,9 @@ show_image_location: true
 duration: 60
 optimize_images: true
 use_gpu: false
-image_fit: contain
+image_fit: cover
 image_effect: none
-background_blur: true
+background_blur: false
 frameless: true
 burn_in_interval: 60
 theme: fade
