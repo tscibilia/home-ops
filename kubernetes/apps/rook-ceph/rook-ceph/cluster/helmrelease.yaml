@@ -111,6 +111,7 @@ spec:
           memory: 128Mi
         limits:
           memory: 256Mi
+    # Ceph dashboard native login; no OIDC/tinyauth gate.
     route:
       dashboard:
         host:

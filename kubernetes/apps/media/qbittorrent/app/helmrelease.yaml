@@ -84,16 +84,7 @@ spec:
         ports:
           http:
             port: *port
-    route:
-      app:
-        hostnames: ["{{ .Release.Name }}.${SECRET_DOMAIN}"]
-        parentRefs:
-          - name: envoy-internal
-            namespace: network
-        rules:
-          - backendRefs:
-              - identifier: app
-                port: *port
+    # No HTTPRoute: human access via qui (OIDC); in-cluster API only.
     configMaps:
       config:
         data:

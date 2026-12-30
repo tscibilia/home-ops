@@ -5,9 +5,13 @@ kind: Kustomization
 metadata:
   name: &app flux-operator
 spec:
+  components:
+    - ../../../../components/auth
   interval: 1h
   path: ./kubernetes/apps/flux-system/flux-operator/app
   postBuild:
+    substitute:
+      APP: *app
     substituteFrom:
       - kind: Secret
         name: cluster-secrets

@@ -6,3 +6,4 @@ resources:
   - ./clusterrepository.yaml
   - ./externalsecret.yaml
   - ./httproute.yaml
+  - ./service.yaml

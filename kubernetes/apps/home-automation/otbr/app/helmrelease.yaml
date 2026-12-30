@@ -98,6 +98,7 @@ spec:
         ports:
           http:
             port: *web
+    # HA backend uses REST APIs on the Service; web UIs framed only via HA (frame-ancestors).
     route:
       app:
         hostnames: ["{{ .Release.Name }}.${SECRET_DOMAIN}"]
@@ -108,6 +109,12 @@ spec:
           - backendRefs:
               - identifier: app
                 port: *port
+            filters:
+              - type: ResponseHeaderModifier
+                responseHeaderModifier:
+                  set:
+                    - name: Content-Security-Policy
+                      value: "frame-ancestors https://ha.${SECRET_DOMAIN}"
       web:
         hostnames: ["{{ .Release.Name }}-web.${SECRET_DOMAIN}"]
         parentRefs:
@@ -117,6 +124,12 @@ spec:
           - backendRefs:
               - identifier: web
                 port: *web
+            filters:
+              - type: ResponseHeaderModifier
+                responseHeaderModifier:
+                  set:
+                    - name: Content-Security-Policy
+                      value: "frame-ancestors https://ha.${SECRET_DOMAIN}"
     persistence:
       data:
         existingClaim: *app

@@ -183,6 +183,7 @@ spec:
         ports:
           http:
             port: 12321
+    # Home Assistant native login; no OIDC/tinyauth gate.
     route:
       app:
         annotations:

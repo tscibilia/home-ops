@@ -5,8 +5,6 @@ kind: Kustomization
 metadata:
   name: &app pairdrop
 spec:
-  components:
-    - ../../../../components/auth
   dependsOn:
     - name: multus-networks
       namespace: network

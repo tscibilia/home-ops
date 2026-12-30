@@ -88,6 +88,7 @@ spec:
                 memory: 64Mi
               limits:
                 memory: 256Mi
+    # Native API-key auth (MEMINI_API_KEYS_FILE); no OIDC/tinyauth gate.
     route:
       ui:
         enabled: true

@@ -62,7 +62,7 @@ Full list by namespace. The source of truth is `kubernetes/apps/`; the list belo
 - mealie _(recipes)_ [kopiur, cnpg, oidc]
 - mindwtr [kopiur, auth]
 - obsidian-couchdb _(CouchDB for Obsidian LiveSync)_ [kopiur]
-- pairdrop _(airdrop alternative)_ [auth]
+- pairdrop _(airdrop alternative)_
 - pgadmin _(PostgreSQL web UI)_ [kopiur]
 - radicale _(CalDAV/CardDAV)_ [kopiur]
 - rustfs _(S3-compatible object store)_ [kopiur, oidc]
@@ -83,7 +83,7 @@ Full list by namespace. The source of truth is `kubernetes/apps/`; the list belo
 
 ## flux-system
 
-- flux-operator
+- flux-operator [auth]
 
 ## home-automation
 
@@ -101,7 +101,7 @@ Full list by namespace. The source of truth is `kubernetes/apps/`; the list belo
 ## kopiur-system
 
 - b2-sync _(kopia sync-to rclone CronJob to B2)_
-- kopiur _(PVC backup/restore operator)_
+- kopiur _(PVC backup/restore operator)_ [auth]
 
 ## kritika-system
 
@@ -133,7 +133,7 @@ Full list by namespace. The source of truth is `kubernetes/apps/`; the list belo
 - hometube _(yt-dlp UI)_ [kopiur, auth, zeroscaler]
 - imagemaid _(Plex image cleanup)_
 - kometa _(Plex metadata)_ [kopiur]
-- maintainerr _(media deletion rules)_ [kopiur]
+- maintainerr _(media deletion rules)_ [kopiur, auth]
 - plex [gpu, kopiur, zeroscaler]
 - prowlarr _(indexer manager)_ [kopiur, auth]
 - qbittorrent [kopiur, zeroscaler]
@@ -178,7 +178,7 @@ Full list by namespace. The source of truth is `kubernetes/apps/`; the list belo
 - kromgo
 - kube-prometheus-stack
 - prometheus-adapter _(external-metrics API for HPA)_
-- scrutiny _(SMART disk monitoring)_ [kopiur]
+- scrutiny _(SMART disk monitoring)_ [kopiur, auth]
 - silence-operator
 - termix _(remote SSH and RDP console)_ [kopiur, oidc]
 - unpoller _(UniFi metrics)_

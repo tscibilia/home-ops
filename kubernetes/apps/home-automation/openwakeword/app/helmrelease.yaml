@@ -84,16 +84,7 @@ spec:
           wyoming:
             protocol: TCP
             port: *port
-    route:
-      app:
-        hostnames: ["{{ .Release.Name }}.${SECRET_DOMAIN}"]
-        parentRefs:
-          - name: envoy-internal
-            namespace: network
-        rules:
-          - backendRefs:
-              - identifier: app
-                port: *port
+    # No HTTPRoute: HA dials the Wyoming port on the Service; not a web UI.
     persistence:
       config:
         type: configMap

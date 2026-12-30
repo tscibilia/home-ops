@@ -72,6 +72,7 @@ spec:
         ports:
           http:
             port: *port
+    # Media-server (Plex) OAuth sign-in; no OIDC/tinyauth gate.
     route:
       app:
         annotations:

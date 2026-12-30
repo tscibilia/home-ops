@@ -102,6 +102,7 @@ spec:
         ports:
           http:
             port: *port
+    # Daemon password auth; no OIDC/tinyauth gate.
     route:
       app:
         hostnames: ["{{ .Release.Name }}.${SECRET_DOMAIN}"]

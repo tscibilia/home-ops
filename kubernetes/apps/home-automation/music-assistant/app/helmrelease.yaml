@@ -125,6 +125,7 @@ spec:
             port: *port
           stream:
             port: 8097
+    # Native auth; framed only via HA dashboard (frame-ancestors).
     route:
       app:
         annotations:
@@ -138,6 +139,12 @@ spec:
           - backendRefs:
               - identifier: app
                 port: *port
+            filters:
+              - type: ResponseHeaderModifier
+                responseHeaderModifier:
+                  set:
+                    - name: Content-Security-Policy
+                      value: "frame-ancestors https://ha.${SECRET_DOMAIN}"
     persistence:
       data:
         existingClaim: *app

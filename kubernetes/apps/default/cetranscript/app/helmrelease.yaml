@@ -155,6 +155,7 @@ spec:
         ports:
           http:
             port: &webPort 8080
+    # Native Better Auth (BETTER_AUTH_SECRET); no OIDC/tinyauth gate.
     route:
       web:
         annotations:

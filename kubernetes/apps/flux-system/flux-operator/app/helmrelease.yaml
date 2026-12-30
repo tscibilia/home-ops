@@ -15,6 +15,12 @@ spec:
   values:
     serviceMonitor:
       create: true
+    # Chart has no service-annotation value; this also annotates the
+    # Deployment, which Gatus ignores (it only discovers Services).
+    commonAnnotations:
+      gatus.home-operations.com/enabled: "true"
+      gatus.home-operations.com/endpoint: |
+        group: "services"
     web:
       config:
         authentication:
@@ -24,6 +30,8 @@ spec:
             groups: ["flux-admin"]
       httpRoute:
         enabled: true
+        annotations:
+          gatus.home-operations.com/enabled: "false"
         hostnames: ["flux.${SECRET_DOMAIN}"]
         parentRefs:
           - name: envoy-internal

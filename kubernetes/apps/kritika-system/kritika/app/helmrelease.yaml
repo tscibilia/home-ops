@@ -101,6 +101,7 @@ spec:
               # flate renders the flux-operator CRDs at ~4.7Gi peak; 2Gi OOMKilled PR #5448.
               memory: 6Gi
           runtimeClassName: gvisor
+    # Native admin password (auth.admin); no OIDC/tinyauth gate.
     httpRoute:
       enabled: true
       annotations:

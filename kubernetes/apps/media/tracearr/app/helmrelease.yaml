@@ -78,6 +78,7 @@ spec:
         ports:
           http:
             port: *port
+    # Plex/tofa media-server sign-in; no OIDC/tinyauth gate.
     route:
       app:
         hostnames: ["{{ .Release.Name }}.${SECRET_DOMAIN}"]

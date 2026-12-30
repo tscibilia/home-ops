@@ -68,6 +68,7 @@ spec:
         ports:
           http:
             port: &port 5232
+    # Native Radicale user auth (users secret); no OIDC/tinyauth gate.
     route:
       app:
         annotations:
