@@ -16,7 +16,7 @@ TALOS_DIR = "{{config_root}}/kubernetes/talos"
 postinstall = "lefthook install"
 
 [tools]
-arbitre = "3.2.0"
+arbitre = "3.3.0"
 gum = "2.0.2"
 helm = "4.3.3"
 just = "1.60.0"
