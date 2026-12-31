@@ -7,5 +7,5 @@ metadata:
   annotations:
     kustomize.toolkit.fluxcd.io/prune: disabled
     # Movers run here (ClusterRepository execution.mode: Central); root-requiring apps
-    # (echomuse, matter-server, otbr) are refused without this grant.
+    # (matter-server, otbr) are refused without this grant.
     kopiur.home-operations.com/privileged-movers: "true"
