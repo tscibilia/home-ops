@@ -31,7 +31,7 @@
   "mcp": {
     "litellm-homelab": {
       "type": "remote",
-      "url": "https://litellm.t0m.co/mcp/",
+      "url": "https://litellm.{env:SECRET_DOMAIN}/mcp/",
       "enabled": true,
       "headers": {
         "Authorization": "Bearer {env:LITELLM_API_KEY}",
@@ -40,7 +40,7 @@
     },
     "memini": {
       "type": "remote",
-      "url": "https://memini.t0m.co/mcp",
+      "url": "https://memini.{env:SECRET_DOMAIN}/mcp",
       "enabled": true,
       "headers": {
         "Authorization": "Bearer {env:MEMINI_API_KEY}",
@@ -53,7 +53,7 @@
       "package": "@eleboucher/opencode-memini-v2",
       "options": {
         "namespace": "tscibilia/home-ops",
-        "base_url": "https://memini.t0m.co/",
+        "base_url": "https://memini.{env:SECRET_DOMAIN}/",
         "recall_budget_ms": 8000
       }
     }

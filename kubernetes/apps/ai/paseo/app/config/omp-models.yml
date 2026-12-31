@@ -1,6 +1,6 @@
 providers:
   litellm:
-    baseUrl: https://litellm.t0m.co/v1
+    baseUrl: https://litellm.${SECRET_DOMAIN}/v1
     api: openai-completions
     apiKey: LITELLM_API_KEY
     # Limits, costs, vision/reasoning/tool capabilities come from the proxy's

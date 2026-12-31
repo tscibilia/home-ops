@@ -1,7 +1,8 @@
 # Pangolin to towonel Migration Guide
 
 Migration reference from Pangolin (Traefik + WireGuard) to towonel (SNI
-passthrough over iroh QUIC) for public ingress.
+passthrough over iroh QUIC) for public ingress. Examples use `<SECRET_DOMAIN>`
+for the cluster domain.
 
 ## Status
 
@@ -91,7 +92,7 @@ as long as they had existed.
 The replacement was better than the original plan:
 
 ```bash
-curl --resolve echo.t0m.co:443:<vps-ip> https://echo.t0m.co
+curl --resolve echo.<SECRET_DOMAIN>:443:<vps-ip> https://echo.<SECRET_DOMAIN>
 ```
 
 This forces the connection to the towonel edge while presenting real SNI. It
@@ -391,7 +392,7 @@ correct — the proxy was breaking it. **Since v2.11.0 Caddy overwrites `Host`
 with the upstream address whenever the upstream is `https://`**, to align it
 with the TLS ServerName; the client's value survives only in `X-Forwarded-Host`.
 The controller serves a self-signed cert, so the upstream must be `https://`,
-and UniFi was comparing the browser's `Origin: https://unf.t0m.co` against
+and UniFi was comparing the browser's `Origin: https://unf.<SECRET_DOMAIN>` against
 `unifi-network-application:8443`.
 
 ```caddy
@@ -408,8 +409,8 @@ _upstream_ address — if that is accepted while the real public origin is
 refused, `Host` is being rewritten:
 
 ```sh
-curl -sk -o /dev/null -w '%{http_code}\n' -X POST https://unf.t0m.co/api/login \
-  -H 'Content-Type: application/json' -H 'Origin: https://unf.t0m.co' \
+curl -sk -o /dev/null -w '%{http_code}\n' -X POST https://unf.<SECRET_DOMAIN>/api/login \
+  -H 'Content-Type: application/json' -H 'Origin: https://unf.<SECRET_DOMAIN>' \
   -d '{"username":"x","password":"x"}'
 # 400 = Origin accepted and login processed;  403 = Host mismatch
 ```
@@ -423,7 +424,7 @@ a `200` login, which is far harder to trace.
 The port is irrelevant to this bug — `header_up Host` keeps `Origin` matching on
 whichever port the client used, which is why the vhost can safely serve both
 `:443` and `:4443` (see the next section). A `super_identity.hostname` of
-`unf.t0m.co` without a port does **not** need to match the published port; that
+`unf.<SECRET_DOMAIN>` without a port does **not** need to match the published port; that
 was a wrong turn during diagnosis, and moving the vhost between ports fixed
 nothing on its own.
 
@@ -439,7 +440,7 @@ screen spins forever — and sends nothing further, so the server log looks idle
 rather than broken.
 
 ```sh
-curl -sk -o /dev/null -w '%{http_code}\n' https://unf.t0m.co/proxy/network/status
+curl -sk -o /dev/null -w '%{http_code}\n' https://unf.<SECRET_DOMAIN>/proxy/network/status
 # 404 = standalone Network Application;  200 = real UniFi OS console
 ```
 
@@ -513,7 +514,7 @@ curl --resolve <host>:443:<vps-ip> https://<host>/
 ```
 
 A correct result shows the origin's certificate — `issuer=Let's Encrypt`,
-`subject=CN = t0m.co` — which is how you confirm passthrough is genuine rather
+`subject=CN = <SECRET_DOMAIN>` — which is how you confirm passthrough is genuine rather
 than re-terminated at the edge.
 
 ## References
