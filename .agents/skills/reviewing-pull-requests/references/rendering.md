@@ -41,7 +41,7 @@ repository's values. A failed input the change does not touch, or a source
 flate failed to fetch, says nothing about the change.
 
 A render that succeeds is an offline approximation of what the cluster
-applies: Secrets are left out, patches Flux applies from a parent
+applies: Secrets and CRDs are left out, patches Flux applies from a parent
 Kustomization are missing, and templates that branch on Kubernetes
 capabilities see flate's bundled version, not the cluster's. Within that,
 take the label values, resource names and ports the search for
