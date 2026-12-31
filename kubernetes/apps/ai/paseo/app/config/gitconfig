@@ -10,5 +10,7 @@
 	helper = !gh auth git-credential
 [init]
 	defaultBranch = main
+[includeIf "gitdir:~/workspace/home/"]
+	path = /etc/paseo/gitconfig-forgejo
 [safe]
 	directory = *

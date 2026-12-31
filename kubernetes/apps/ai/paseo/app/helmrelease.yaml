@@ -36,10 +36,6 @@ spec:
               KUBECONFIG: /etc/paseo/kubeconfig
               TALOSCONFIG: /etc/paseo/talosconfig
               GIT_CONFIG_GLOBAL: /etc/paseo/gitconfig
-              GIT_AUTHOR_NAME: &gitUser obi-pod-kenobi
-              GIT_AUTHOR_EMAIL: &gitEmail 358550823+obi-pod-kenobi@users.noreply.github.com
-              GIT_COMMITTER_NAME: *gitUser
-              GIT_COMMITTER_EMAIL: *gitEmail
               MEMINI_BASE_URL: http://memini.ai.svc.cluster.local:8080
               LITELLM_API_KEY:
                 valueFrom:
