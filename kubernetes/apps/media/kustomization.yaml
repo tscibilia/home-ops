@@ -28,3 +28,4 @@ resources:
   - ./sonarr/ks.yaml
   - ./tofa/ks.yaml
   - ./tracearr/ks.yaml
+  - ./trailarr/ks.yaml
