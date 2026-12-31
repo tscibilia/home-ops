@@ -1,0 +1,2 @@
+[user]
+	email = obi-pod-kenobi@${SECRET_DOMAIN}
