@@ -145,6 +145,7 @@ Full list by namespace. The source of truth is `kubernetes/apps/`; the list belo
 - sonarr [kopiur, auth, zeroscaler]
 - tofa _(media server)_ [gpu, kopiur, cnpg]
 - tracearr _(Plex/Jellyfin tracker)_ [cnpg]
+- trailarr [kopiur, auth]
 
 ## network
 
