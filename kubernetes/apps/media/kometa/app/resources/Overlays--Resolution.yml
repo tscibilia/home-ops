@@ -59,7 +59,7 @@ overlays:
         weight: 150
         opt1: 4k
         opt2: dv
-    plex_search:
+    library_search:
       all:
         resolution.regex: "(?i)2160|4k"
     filters:
@@ -70,7 +70,7 @@ overlays:
         weight: 140
         opt1: 4k
         opt2: hdr
-    plex_search:
+    library_search:
       all:
         resolution.regex: "(?i)2160|4k"
         hdr: true
@@ -79,7 +79,7 @@ overlays:
       - name: Resolution
         weight: 130
         opt1: 4k
-    plex_search:
+    library_search:
       any:
         resolution.regex: "(?i)2160|4k"
   1080P-DV:
@@ -88,7 +88,7 @@ overlays:
         weight: 120
         opt1: 1080p
         opt2: dv
-    plex_search:
+    library_search:
       all:
         resolution.regex: "(?i)1080|2k"
     filters:
@@ -99,7 +99,7 @@ overlays:
         weight: 110
         opt1: 1080p
         opt2: hdr
-    plex_search:
+    library_search:
       all:
         resolution.regex: "(?i)1080|2k"
         hdr: true
@@ -108,7 +108,7 @@ overlays:
       - name: Resolution
         weight: 100
         opt1: 1080p
-    plex_search:
+    library_search:
       any:
         resolution.regex: "(?i)1080|2k"
   720P-DV:
@@ -117,7 +117,7 @@ overlays:
         weight: 90
         opt1: 720p
         opt2: dv
-    plex_search:
+    library_search:
       all:
         resolution.regex: "(?i)720|hd"
     filters:
@@ -128,7 +128,7 @@ overlays:
         weight: 80
         opt1: 720p
         opt2: hdr
-    plex_search:
+    library_search:
       all:
         resolution.regex: "(?i)720|hd"
         hdr: true
@@ -137,7 +137,7 @@ overlays:
       - name: Resolution
         weight: 70
         opt1: 720p
-    plex_search:
+    library_search:
       any:
         resolution.regex: "(?i)720|hd"
   576P-DV:
@@ -146,7 +146,7 @@ overlays:
         weight: 60
         opt1: 576p
         opt2: dv
-    plex_search:
+    library_search:
       all:
         resolution.regex: "(?i)576"
     filters:
@@ -157,7 +157,7 @@ overlays:
         weight: 50
         opt1: 576p
         opt2: hdr
-    plex_search:
+    library_search:
       all:
         resolution.regex: "(?i)576"
         hdr: true
@@ -166,7 +166,7 @@ overlays:
       - name: Resolution
         weight: 40
         opt1: 576p
-    plex_search:
+    library_search:
       any:
         resolution.regex: "(?i)576"
   480P-DV:
@@ -175,7 +175,7 @@ overlays:
         weight: 30
         opt1: 480p
         opt2: dv
-    plex_search:
+    library_search:
       all:
         resolution.regex: "(?i)480|sd"
     filters:
@@ -186,7 +186,7 @@ overlays:
         weight: 20
         opt1: 480p
         opt2: hdr
-    plex_search:
+    library_search:
       all:
         resolution.regex: "(?i)480|sd"
         hdr: true
@@ -195,7 +195,7 @@ overlays:
       - name: Resolution
         weight: 10
         opt1: 480p
-    plex_search:
+    library_search:
       any:
         resolution.regex: "(?i)480|sd"
   DV:
@@ -203,7 +203,7 @@ overlays:
       - name: Resolution
         weight: 5
         opt1: dv
-    plex_all: true
+    library_all: true
     filters:
       has_dolby_vision: true
   HDR:
@@ -211,6 +211,6 @@ overlays:
       - name: Resolution
         weight: 1
         opt1: hdr
-    plex_search:
+    library_search:
       all:
         hdr: true

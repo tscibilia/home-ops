@@ -14,10 +14,10 @@ templates:
             value: <<key>>
     ignore_blank_results: true
     allowed_library_types: show
-    plex_search:
+    library_search:
       any:
         episode_air_date: <<last>>
-    plex_all: <<all>>
+    library_all: <<all>>
     filters:
       tmdb_status: <<tmdb>>
     default:

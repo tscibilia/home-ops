@@ -32,7 +32,7 @@ overlays:
       - name: SpecialRelease
         weight: 90
         slug: directorscut
-    plex_all: true
+    library_all: true
     filters:
       filepath.regex: '(?<=[0-9]{4}[)}>\]]\s)\bDirector|Directors\b'
   Extended-Edition:
@@ -40,7 +40,7 @@ overlays:
       - name: SpecialRelease
         weight: 80
         slug: extended
-    plex_all: true
+    library_all: true
     filters:
       filepath.regex: '(?<=[0-9]{4}[)}>\]]\s)\bExtended\b'
   Uncut-Edition:
@@ -48,7 +48,7 @@ overlays:
       - name: SpecialRelease
         weight: 70
         slug: uncut
-    plex_all: true
+    library_all: true
     filters:
       filepath.regex: '(?<=[0-9]{4}[)}>\]]\s)\bUncut\b'
   Unrated-Edition:
@@ -56,7 +56,7 @@ overlays:
       - name: SpecialRelease
         weight: 60
         slug: unrated
-    plex_all: true
+    library_all: true
     filters:
       filepath.regex: '(?<=[0-9]{4}[)}>\]]\s)\bUnrated\b'
   Special-Edition:
@@ -64,7 +64,7 @@ overlays:
       - name: SpecialRelease
         weight: 50
         slug: special
-    plex_all: true
+    library_all: true
     filters:
       filepath.regex: '(?<=[0-9]{4}[)}>\]]\s)\bSpecial\b'
   IMAX-E:
@@ -72,7 +72,7 @@ overlays:
       - name: SpecialRelease
         weight: 40
         slug: enhanced
-    plex_all: true
+    library_all: true
     filters:
       filepath.regex: '(?i)\bIMAX Enhanced\b|^(?=.*(DSNP|Disney\+|CORE(?=[ ._-]web[ ._-]?(dl|rip)\b)|\bBC(?=[ ._-]web[ ._-]?(dl|rip)\b)|IMAX[- .]Enhanced)\b)(?=.*\b(IMAX|IMAX[- .]Enhanced)\b).*'
   IMAX:
@@ -80,7 +80,7 @@ overlays:
       - name: SpecialRelease
         weight: 30
         slug: imax
-    plex_all: true
+    library_all: true
     filters:
       filepath.regex: '(?i)\bIMAX\b'
   Criterion:
@@ -88,7 +88,7 @@ overlays:
       - name: SpecialRelease
         weight: 20
         slug: criterion
-    plex_all: true
+    library_all: true
     filters:
       filepath.regex:
         - "(?i)Criterion"
@@ -98,7 +98,7 @@ overlays:
       - name: SpecialRelease
         weight: 15
         slug: finalcut
-    plex_all: true
+    library_all: true
     filters:
       filepath.regex: '(?<=[0-9]{4}[)}>\]]\s)\bFinal Cut\b'
   Remastered:
@@ -106,6 +106,6 @@ overlays:
       - name: SpecialRelease
         weight: 10
         slug: remastered
-    plex_all: true
+    library_all: true
     filters:
       filepath.regex: '(?<=[0-9]{4}[)}>\]]\s)\bRemaster\b'
