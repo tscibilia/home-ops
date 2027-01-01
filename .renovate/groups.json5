@@ -58,6 +58,15 @@
       minimumGroupSize: 2,
     },
     {
+      // 3 = all three pins (.mise.toml, .kritika.yaml, image-pull.yaml).
+      // Hold until all three appear, so one pin never moves without the others.
+      description: "Flate Group",
+      groupName: "flate",
+      matchPackageNames: ["/home-operations\\/flate$/"],
+      group: { commitMessageTopic: "{{{groupName}}} group" },
+      minimumGroupSize: 3,
+    },
+    {
       description: "Immich Group",
       groupName: "Immich",
       matchDatasources: ["docker"],
