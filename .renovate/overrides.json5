@@ -14,6 +14,15 @@
       ],
     },
     {
+      // image-pull's mise-action tool_versions pin is YAML, not a mise config
+      // file, so no manager reads it; the third flate pin needs its own rule.
+      customType: "regex",
+      description: "Track the flate pin in the image-pull workflow",
+      managerFilePatterns: ["/^\\.github\\/workflows\\/image-pull\\.yaml$/"],
+      matchStrings: ["github:(?<packageName>home-operations/flate)\\s+(?<currentValue>\\S+)"],
+      datasourceTemplate: "github-releases",
+    },
+    {
       // Paseo git plugins pin a release tag; the installer resolves it to a commit SHA.
       // Release-driven on purpose: tracking main opened a PR per upstream push (#5531).
       customType: "regex",
