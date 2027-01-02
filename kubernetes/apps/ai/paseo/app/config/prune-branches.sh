@@ -8,6 +8,7 @@ set -o pipefail
 [ -n "$WORKTREES_ROOT" ] || WORKTREES_ROOT=/workspace/worktrees
 [ -n "$DRY_RUN" ] || DRY_RUN=0
 [ -n "$MIN_AGE_HOURS" ] || MIN_AGE_HOURS=24
+[ -n "$CACHE_AGE_DAYS" ] || CACHE_AGE_DAYS=30
 export GIT_TERMINAL_PROMPT=0
 
 cutoff=$(( $(date +%s) - MIN_AGE_HOURS * 3600 ))
@@ -40,7 +41,7 @@ for repo in "$PROJECTS_ROOT"/*; do
   done < <(git -C "$repo" worktree list --porcelain | sed -n 's|^branch refs/heads/||p')
 
   if command -v gh >/dev/null 2>&1 &&
-    git -C "$repo" remote get-url origin 2>/dev/null | grep -q 'github\.com'; then
+    grep -q 'github\.com' <<<"$(git -C "$repo" remote get-url origin 2>/dev/null)"; then
     while IFS=$'\t' read -r kind sha ref; do
       [ -n "$ref" ] || continue
       case $kind in
@@ -103,7 +104,7 @@ for repo in "$PROJECTS_ROOT"/*; do
       reason="merged PR"
     elif git -C "$repo" merge-base --is-ancestor "$tip" "refs/remotes/$default_ref"; then
       reason="ancestor of $default_ref"
-    elif ! git -C "$repo" cherry "refs/remotes/$default_ref" "$tip" | grep -q '^+'; then
+    elif ! grep -q '^+' <<<"$(git -C "$repo" cherry "refs/remotes/$default_ref" "$tip")"; then
       reason="patches on $default_ref"
     fi
 
@@ -137,15 +138,69 @@ if [ -d "$WORKTREES_ROOT" ]; then
   done < <(find "$WORKTREES_ROOT" -mindepth 1 -maxdepth 2 -type d -empty 2>/dev/null)
 fi
 
-# mise keeps every version a tracked config selects; this drops only superseded bumps.
+# Cache maintenance for the home PVC. Reclaim only what a tool can rebuild:
+# each cache gets its own prune (unreferenced entries only), and file sweeps
+# are age-gated so an in-use entry is never taken from under a live process.
+# Deliberately untouched: omp sessions and their blobs (history, not cache),
+# puppeteer/playwright browsers, Chrome profile state (cookies, history),
+# and mise installs (mise prune above owns those).
+sweep_old() {
+  local dir=$1
+  [ -d "$dir" ] || return 0
+  if [ "$DRY_RUN" = 1 ]; then
+    local count
+    count=$(find "$dir" -type f -mtime +"$CACHE_AGE_DAYS" 2>/dev/null | wc -l | tr -d ' ')
+    log "   would sweep $count file(s) older than $CACHE_AGE_DAYS d in $dir"
+  else
+    find "$dir" -type f -mtime +"$CACHE_AGE_DAYS" -delete 2>/dev/null || true
+    find "$dir" -depth -type d -empty -delete 2>/dev/null || true
+  fi
+}
+
+log "home PVC: $(df -h "$HOME" 2>/dev/null | awk 'NR == 2 {print $4" free ("$5" used)"}')"
+
 if [ "$DRY_RUN" = 1 ]; then
-  log "would prune superseded mise tool versions and the npx cache"
+  log "would prune superseded mise tool versions, mise cache, and rebuildable caches"
 else
-  if command -v mise >/dev/null 2>&1 && mise prune >/dev/null 2>&1; then
-    log "pruned superseded mise tool versions"
+  # mise prune drops superseded installs; mise cache prune drops stale
+  # version-list and downloads-cas entries by atime, not installed tools.
+  if command -v mise >/dev/null 2>&1; then
+    mise prune >/dev/null 2>&1 && log "pruned superseded mise tool versions"
+    mise cache prune >/dev/null 2>&1 && log "pruned stale mise cache (incl. downloads-cas)"
+  fi
+  # pnpm ships only via corepack here; store prune drops unreferenced packages.
+  if command -v corepack >/dev/null 2>&1; then
+    timeout 120 corepack pnpm store prune >/dev/null 2>&1 && log "pruned unreferenced pnpm store packages"
+  fi
+  uv_bin=$(command -v uv 2>/dev/null || printf '%s' "$HOME/.local/share/mise/shims/uv")
+  if [ -x "$uv_bin" ]; then
+    "$uv_bin" cache prune >/dev/null 2>&1 && log "pruned dangling uv cache entries"
   fi
   rm -rf "$HOME/.npm/_npx"/* 2>/dev/null || true
+  log "cleared npx cache"
+  if command -v npm >/dev/null 2>&1; then
+    npm cache verify >/dev/null 2>&1 && log "verified npm cacache"
+  fi
 fi
+
+sweep_old "$HOME/.npm/_cacache"
+sweep_old "$HOME/.cache/pnpm"
+sweep_old "$HOME/.omp/agent/cache"
+sweep_old "$HOME/.omp/cache"
+sweep_old "$HOME/.omp/logs"
+# Chrome caches only; profile state (cookies, history, logins) stays.
+# Caches sit under each profile dir (Default/, etc.), not just the root.
+for root in "$HOME/.config/google-chrome" "$HOME/.config/google-chrome-headless" \
+  "$HOME/.cache/google-chrome" "$HOME/.cache/google-chrome-headless"; do
+  for sub in Cache "Code Cache" GPUCache "Crash Reports"; do
+    sweep_old "$root/$sub"
+    for profile in "$root"/*; do
+      sweep_old "$profile/$sub"
+    done
+  done
+done
+
+log "home PVC: $(df -h "$HOME" 2>/dev/null | awk 'NR == 2 {print $4" free ("$5" used)"}')"
 
 log ""
 log "deleted $deleted_total branch(es), kept $kept_total"
